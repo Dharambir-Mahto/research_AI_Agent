@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>VEDORA — UPSC Civil Services AI Test Series with RAG</title>
+  <title>VEDORA — Smart Exam Practice &amp; Mock Test Series</title>
   
   <!-- Early Theme Init to avoid flicker -->
   <script>
@@ -59,6 +59,21 @@
   </script>
 
   <style>
+    /* Dropdown & select options visibility fix:
+       Always force black/dark text on white background for all select options and dropdowns */
+    select {
+      color: #111827;
+    }
+    .dark select {
+      color: #f3f4f6;
+    }
+    select option,
+    select optgroup {
+      background-color: #ffffff !important;
+      color: #111827 !important;
+      font-weight: 500 !important;
+    }
+
     /* Custom Scrollbar */
     ::-webkit-scrollbar {
       width: 5px;
@@ -158,23 +173,14 @@
         </button>
       </div>
 
-      <!-- Ingestion & Knowledge Base Status Button -->
-      <a href="{% url 'research_ui:ts_admin_dashboard' %}" class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-white dark:bg-[#16181d] hover:bg-gray-100 dark:hover:bg-[#1f2229] border border-gray-200/90 dark:border-white/[0.08] text-xs font-semibold text-gray-700 dark:text-gray-200 shadow-2xs transition-all cursor-pointer group">
-        <span class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>RAG Ingestion &amp; Admin</span>
-        </span>
-        <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold">Admin Panel</span>
-      </a>
-
-      <!-- Exam Modules Hierarchy (Dynamic Multi-Exam Switcher) -->
+      <!-- Courses & Exams Switcher -->
       <div class="mt-1">
         <div class="px-2 mb-1.5 flex items-center justify-between">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Exam Modules</span>
-          <span id="activeExamModuleCountBadge" class="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">4 Series</span>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500">Courses &amp; Exams</span>
+          <span id="activeExamModuleCountBadge" class="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">Active</span>
         </div>
         <div id="sidebarExamModulesList" class="space-y-1 text-xs">
-          <!-- Populated dynamically via JS: UPSC, State PCS, SSC, Banking -->
+          <!-- Populated dynamically via JS -->
         </div>
       </div>
 
@@ -208,8 +214,8 @@
         <div class="flex items-center gap-2 min-w-0">
           <div id="sidebarExamIconLetter" class="w-5 h-5 rounded-full bg-gradient-to-tr from-indigo-500 to-cyan-400 flex items-center justify-center text-[9px] font-bold text-white shrink-0">U</div>
           <div class="min-w-0">
-            <div id="sidebarRagEngineBadgeTitle" class="text-xs font-medium text-gray-800 dark:text-gray-200 truncate">UPSC RAG Engine</div>
-            <div class="text-[9px] text-emerald-600 dark:text-emerald-400 font-mono">ChromaDB Vector Store</div>
+            <div id="sidebarRagEngineBadgeTitle" class="text-xs font-medium text-gray-800 dark:text-gray-200 truncate">Smart Exam Prep</div>
+            <div class="text-[9px] text-emerald-600 dark:text-emerald-400 font-mono">Verified Syllabus &amp; PYQs</div>
           </div>
         </div>
       </div>
@@ -228,7 +234,7 @@
           </svg>
         </button>
 
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
           <a href="{% url 'research_ui:index' %}" class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-600 to-cyan-500 flex items-center justify-center shadow-md shadow-indigo-500/25 shrink-0 hover:scale-105 transition-transform" title="VEDORA.ai">
             <!-- Modern Geometric VEDORA V Emblem -->
             <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -236,53 +242,85 @@
               <path d="M12 5.5L13.8 9.5L12 11.2L10.2 9.5Z" fill="#38BDF8" />
             </svg>
           </a>
-          <div>
+          <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <span class="font-display font-bold tracking-tight text-[15px] text-gray-900 dark:text-gray-100">VEDORA<span class="text-indigo-500 dark:text-indigo-400">.ai</span></span>
-              <span id="headerExamSeriesPill" class="inline-flex items-center px-1.5 py-0.2 rounded-md text-[10px] font-mono font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">UPSC Test Series</span>
+              <span class="font-display font-bold tracking-tight text-[15px] text-gray-900 dark:text-gray-100 whitespace-nowrap">VEDORA<span class="text-indigo-500 dark:text-indigo-400">.ai</span></span>
+              <span class="inline-flex items-center px-1.5 py-0.2 rounded-md text-[10px] font-mono font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20 whitespace-nowrap">V2.5</span>
             </div>
-            <p class="text-[10px] text-gray-500 dark:text-gray-400 hidden sm:block">Subject-Wise Adaptive AI Mock Assessments &middot; Grounded via RAG Pipeline</p>
+            <p class="text-[10px] text-gray-500 dark:text-gray-400 hidden 2xl:block whitespace-nowrap">Subject-Wise Mock Tests &middot; Curated from Top Study Materials &amp; Past Papers</p>
           </div>
         </div>
       </div>
 
       <!-- Center: System Status Badge -->
-      <div class="hidden md:flex items-center gap-2">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs">
-          <span class="relative flex h-2 w-2">
+      <div class="hidden xl:flex items-center shrink-0">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs whitespace-nowrap">
+          <span class="relative flex h-2 w-2 shrink-0">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
           </span>
-          <span id="headerPipelineBadge" class="text-emerald-600 dark:text-emerald-400 font-medium">UPSC RAG Pipeline Ready</span>
+          <span id="headerPipelineBadge" class="text-emerald-600 dark:text-emerald-400 font-medium">Exam Practice Ready</span>
         </div>
       </div>
 
-      <!-- Right: Theme Switcher + Admin Panel + Switch back to Research Agent -->
-      <div class="flex items-center gap-2">
+      <!-- Right: Candidate Space & Auth + Theme Switcher + Admin Panel + Research Agent -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Signed-Out Auth Trigger -->
+        <button id="headerAuthBtn" onclick="openCandidateAuthModal('signup')" class="{% if candidate %}hidden {% endif %}h-8 flex items-center gap-1.5 px-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-bold shadow-xs transition-all cursor-pointer whitespace-nowrap shrink-0">
+          <span>Sign Up / Sign In</span>
+        </button>
+
+        <!-- Signed-In Candidate Controls -->
+        <div id="headerCandidateControls" class="{% if not candidate %}hidden {% endif %}flex items-center gap-1.5 shrink-0">
+          <button onclick="openCandidateTestsModal()" class="h-8 flex items-center gap-1.5 px-2.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/25 text-xs font-semibold text-indigo-600 dark:text-indigo-300 transition-colors cursor-pointer whitespace-nowrap shrink-0" title="Your Personal Test History">
+            <span>📝</span>
+            <span class="hidden sm:inline">My Tests</span>
+          </button>
+
+          <div class="relative shrink-0" id="tsProfileMenuWrap">
+            <button type="button" onclick="toggleTsProfileMenu()" class="h-8 flex items-center gap-1.5 px-2.5 rounded-xl bg-gray-100 dark:bg-white/[0.06] hover:bg-gray-200/80 dark:hover:bg-white/[0.1] border border-gray-200 dark:border-white/[0.08] text-xs whitespace-nowrap cursor-pointer transition-colors">
+              <span id="headerCandidateAvatar" class="w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0">{% if candidate %}{{ candidate.name|slice:":1"|upper }}{% else %}C{% endif %}</span>
+              <span id="headerCandidateName" class="hidden sm:inline font-semibold text-gray-900 dark:text-gray-200 max-w-[100px] truncate">{% if candidate %}{{ candidate.name }}{% else %}Candidate{% endif %}</span>
+              <svg class="w-3 h-3 text-gray-500 dark:text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+
+            <div id="tsProfileDropdown" class="hidden absolute right-0 mt-2 w-48 rounded-2xl bg-white dark:bg-[#16181d] border border-gray-200 dark:border-white/[0.08] shadow-xl py-1.5 z-50 text-xs">
+              <div class="px-3 py-2 border-b border-gray-100 dark:border-white/[0.06]">
+                <div id="tsProfileDropName" class="font-bold text-gray-900 dark:text-white truncate">{% if candidate %}{{ candidate.name }}{% else %}Candidate{% endif %}</div>
+                <div id="tsProfileDropEmail" class="text-[10px] text-gray-500 dark:text-gray-400 truncate">{% if candidate %}{{ candidate.email }}{% endif %}</div>
+              </div>
+              <button type="button" onclick="candidateLogout()" class="w-full text-left px-3 py-2 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 font-semibold flex items-center gap-2 cursor-pointer transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <!-- Admin Dashboard Link -->
-        <a href="{% url 'research_ui:ts_admin_dashboard' %}" title="Admin Panel: Manage Ingestion & MCQs" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-100/90 dark:bg-[#16181d] hover:bg-gray-200/80 dark:hover:bg-[#1f2229] border border-gray-200/90 dark:border-white/[0.08] text-xs font-semibold text-gray-700 dark:text-gray-200 transition-colors shadow-2xs">
-          <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          <span class="hidden sm:inline">Admin</span>
+        <a href="{% url 'research_ui:ts_admin_dashboard' %}" title="Admin Panel: Manage Courses &amp; Tests" class="h-8 flex items-center gap-1.5 px-2.5 rounded-xl bg-gray-100/90 dark:bg-[#16181d] hover:bg-gray-200/80 dark:hover:bg-[#1f2229] border border-gray-200/90 dark:border-white/[0.08] text-xs font-semibold text-gray-700 dark:text-gray-200 transition-colors shadow-2xs whitespace-nowrap shrink-0">
+          <svg class="w-3.5 h-3.5 text-indigo-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span class="hidden lg:inline">Admin</span>
         </a>
 
         <!-- Theme Mode Cycle Button -->
-        <button onclick="cycleTheme()" id="themeCycleBtn" title="Switch Theme: Obsidian / Midnight / Light" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-gray-100/90 dark:bg-[#16181d] hover:bg-gray-200/80 dark:hover:bg-[#1f2229] border border-gray-200/90 dark:border-white/[0.08] text-xs font-medium text-gray-600 dark:text-gray-300 transition-colors cursor-pointer">
-          <svg id="themeIcon" class="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <button onclick="cycleTheme()" id="themeCycleBtn" title="Switch Theme: Obsidian / Midnight / Light" class="h-8 flex items-center gap-1.5 px-2.5 rounded-xl bg-gray-100/90 dark:bg-[#16181d] hover:bg-gray-200/80 dark:hover:bg-[#1f2229] border border-gray-200/90 dark:border-white/[0.08] text-xs font-medium text-gray-600 dark:text-gray-300 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+          <svg id="themeIcon" class="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
           </svg>
-          <span id="themeLabel" class="hidden sm:inline text-[11px]">Midnight</span>
+          <span id="themeLabel" class="hidden xl:inline text-[11px]">Midnight</span>
         </button>
 
         <!-- Switch Control: Switch back to Research Agent -->
-        <a href="{% url 'research_ui:index' %}" title="Switch back to Research Agent" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-xs font-medium text-indigo-600 dark:text-indigo-300 transition-all cursor-pointer group shadow-xs">
+        <a href="{% url 'research_ui:index' %}" title="Switch back to Research Agent" class="h-8 flex items-center gap-2 px-2.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-xs font-medium text-indigo-600 dark:text-indigo-300 transition-all cursor-pointer group shadow-xs whitespace-nowrap shrink-0">
           <div class="flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <svg class="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
-            <span class="font-medium text-xs">Research Agent</span>
+            <span class="hidden sm:inline font-medium text-xs">Research Agent</span>
           </div>
           <!-- Toggle switch UI in active/switched state -->
-          <div class="w-7 h-4 bg-indigo-600 rounded-full p-0.5 flex items-center transition-colors">
+          <div class="w-7 h-4 bg-indigo-600 rounded-full p-0.5 flex items-center transition-colors shrink-0">
             <div class="w-3 h-3 bg-white rounded-full shadow-xs transform translate-x-3 transition-transform duration-200 ease-in-out"></div>
           </div>
         </a>
@@ -302,19 +340,19 @@
               <span id="heroTaglinePill">Prelims Paper-I General Studies</span>
             </div>
             <h1 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
-              Subject-Wise AI Test Series &middot; <span class="headline-gradient">RAG Grounded</span>
+              Master Every Subject &middot; <span class="headline-gradient">Exam-Ready Practice</span>
             </h1>
             <p id="heroDescription" class="text-xs sm:text-sm text-gray-300 max-w-2xl leading-relaxed">
-              Every question is dynamically synthesized using an independent RAG pipeline over curated <span id="heroExamName">UPSC</span> study materials and calibrated against official Previous Year Question (PYQ) patterns.
+              Practice with fresh, exam-focused questions crafted from trusted <span id="heroExamName">UPSC</span> textbooks and aligned with official Previous Year Question (PYQ) trends.
             </p>
             <div class="pt-2 flex flex-wrap items-center gap-4 text-xs font-mono text-gray-300">
               <span class="flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-                <span>Dual Source: Study Material + PYQ Calibrated</span>
+                <span>Standard Textbooks &amp; Past Papers</span>
               </span>
               <span class="flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                <span>ChromaDB Vector Store Isolated per Subject</span>
+                <span>Subject-Wise Focused Practice</span>
               </span>
               <span class="flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-purple-400"></span>
@@ -327,14 +365,9 @@
         <!-- Subject Cards Section Header -->
         <div class="flex items-center justify-between">
           <div>
-            <h2 id="subjectGridTitle" class="font-display text-lg font-bold text-gray-900 dark:text-white">UPSC General Studies Subjects</h2>
-            <p id="subjectGridSubtitle" class="text-xs text-gray-500 dark:text-gray-400">Select any subject below to configure question count and launch test</p>
+            <h2 id="subjectGridTitle" class="font-display text-lg font-bold text-gray-900 dark:text-white">Available Subjects</h2>
+            <p id="subjectGridSubtitle" class="text-xs text-gray-500 dark:text-gray-400">Select any subject below to customize your test and start practicing</p>
           </div>
-          <a href="{% url 'research_ui:ts_admin_dashboard' %}" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white dark:bg-[#16181d] hover:bg-gray-100 dark:hover:bg-[#1f2229] border border-gray-200/90 dark:border-white/[0.08] text-xs font-semibold text-gray-700 dark:text-gray-200 shadow-2xs transition-colors cursor-pointer" title="Admin PDF Ingestion &amp; Section MCQ Management">
-            <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-            <span>Ingestion &amp; Vector Store</span>
-            <span class="text-[9px] font-mono px-1 py-0.2 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold ml-1">Admin</span>
-          </a>
         </div>
 
         <!-- Subject Cards Grid (8 Subjects) -->
@@ -355,7 +388,7 @@
           <span id="modalSubjectIcon" class="text-2xl">⚖️</span>
           <div>
             <h3 id="modalSubjectTitle" class="font-display font-bold text-base text-gray-900 dark:text-white">Subject Title</h3>
-            <span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">● RAG Vector Pipeline Active</span>
+            <span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">● Ready for Practice</span>
           </div>
         </div>
         <button onclick="closeConfigModal()" class="text-gray-400 hover:text-gray-700 dark:hover:text-white p-1 rounded-lg cursor-pointer">
@@ -395,14 +428,14 @@
         <div>
           <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Topic Focus (Optional)</label>
           <select id="topicSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500">
-            <option value="">All Topics in Subject (Comprehensive)</option>
+            <option value="" class="bg-white text-gray-900" style="background-color: #ffffff; color: #111827;">All Topics in Subject (Comprehensive)</option>
           </select>
         </div>
 
         <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-[11px] text-indigo-700 dark:text-indigo-300 flex items-start gap-2">
           <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           <div>
-            <strong id="modalExamRulesPrefix">UPSC Exam Rules:</strong> Correct answers and explanations remain strictly hidden during the test. Questions are generated dynamically via RAG. Full scorecard &amp; citations are unlocked upon submission.
+            <strong id="modalExamRulesPrefix">Exam Rules:</strong> Correct answers and explanations remain hidden during the test. Your detailed scorecard and answer solutions will be unlocked right after you submit.
           </div>
         </div>
       </div>
@@ -460,7 +493,7 @@
           </div>
 
           <div id="examQuestionText" class="font-sans text-base sm:text-lg font-medium text-gray-900 dark:text-white leading-relaxed whitespace-pre-line">
-            Loading question from RAG pipeline...
+            Preparing your next question...
           </div>
         </div>
 
@@ -548,8 +581,8 @@
         <!-- Question by Question Review Header -->
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
           <div>
-            <h3 id="resultsReviewHeaderTitle" class="font-display font-bold text-lg text-gray-900 dark:text-white">Question-by-Question Review &amp; RAG Explanations</h3>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Scroll through each question to inspect correct answers, your selection, and grounded source references</p>
+            <h3 id="resultsReviewHeaderTitle" class="font-display font-bold text-lg text-gray-900 dark:text-white">Question-by-Question Review &amp; Detailed Solutions</h3>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Scroll through each question to check the correct answers, your choices, and textbook page references</p>
           </div>
           <div class="flex items-center gap-2">
             <span class="text-xs font-mono px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 font-semibold" id="reviewCountBadge">
@@ -633,6 +666,181 @@
     </div>
   </div>
 
+  <!-- =========================================================
+       CANDIDATE SIGN UP / SIGN IN POPUP MODAL (Non-dismissible until signed in)
+       ========================================================= -->
+  <div id="candidateAuthModal" class="fixed inset-0 bg-black/75 backdrop-blur-md z-50 {% if candidate %}hidden {% endif %}flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#121418] border border-gray-200 dark:border-white/[0.09] rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl space-y-5 relative">
+
+      <!-- Header -->
+      <div class="text-center space-y-1.5">
+        <div class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-600 to-cyan-500 shadow-md shadow-indigo-500/25 mb-1">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 4.5L12 20L20 4.5H15.8L12 13.5L8.2 4.5H4Z" fill="white" />
+            <path d="M12 5.5L13.8 9.5L12 11.2L10.2 9.5Z" fill="#38BDF8" />
+          </svg>
+        </div>
+        <h3 id="authModalTitle" class="font-display font-bold text-lg text-gray-900 dark:text-white">Welcome to VEDORA</h3>
+        <p id="authModalSubtitle" class="text-xs text-gray-500 dark:text-gray-400">Create your personal space for PDFs &amp; Mock Tests</p>
+      </div>
+
+      <!-- Tabs: Sign Up vs Sign In -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-gray-100 dark:bg-white/[0.05] text-xs font-semibold">
+        <button type="button" id="authTab-signup" onclick="switchAuthTab('signup')" class="py-2 rounded-xl bg-indigo-600 text-white shadow-xs transition-all cursor-pointer">
+          Sign Up (First Time)
+        </button>
+        <button type="button" id="authTab-signin" onclick="switchAuthTab('signin')" class="py-2 rounded-xl text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-all cursor-pointer">
+          Sign In
+        </button>
+      </div>
+
+      <!-- Error / Status Box -->
+      <div id="authErrorBox" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-medium"></div>
+
+      <!-- SIGN UP FORM (Name + Email + Password -> Send OTP -> Verify OTP -> Enter Portal) -->
+      <div id="authPanel-signup" class="space-y-3.5">
+        <div id="tsSignupStep1" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Full Name</label>
+            <input type="text" id="signupName" autocomplete="name" required placeholder="Enter your full name" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Email Address</label>
+            <input type="email" id="signupEmail" autocomplete="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Password</label>
+            <input type="password" id="signupPassword" autocomplete="new-password" required minlength="4" placeholder="Create a password (min 4 chars)" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <button type="button" id="tsSignupSendOtpBtn" onclick="sendTsOtp('signup')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold shadow-md shadow-indigo-500/20 transition-all cursor-pointer">
+            Send OTP to Email &rarr;
+          </button>
+        </div>
+
+        <div id="tsSignupStep2" class="hidden space-y-3 text-xs">
+          <div id="tsSignupOtpInfo" class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-medium"></div>
+          <div>
+            <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Enter 6-Digit OTP</label>
+            <input type="text" id="tsSignupOtpInput" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white font-mono text-center tracking-widest text-sm focus:outline-none focus:border-indigo-500" />
+          </div>
+          <button type="button" id="tsSignupVerifyOtpBtn" onclick="verifyTsOtp('signup')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-md shadow-emerald-500/20 transition-all cursor-pointer">
+            Verify OTP &amp; Enter Portal &rarr;
+          </button>
+          <div class="flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400">
+            <button type="button" onclick="resetTsOtpStep('signup')" class="hover:text-indigo-500 cursor-pointer">&larr; Change Email</button>
+            <button type="button" onclick="sendTsOtp('signup')" class="text-indigo-500 font-semibold hover:underline cursor-pointer">Resend OTP</button>
+          </div>
+        </div>
+
+        <div class="relative flex items-center py-1">
+          <div class="flex-grow border-t border-gray-200 dark:border-white/[0.08]"></div>
+          <span class="shrink mx-3 text-[10px] uppercase tracking-wider text-gray-400 font-semibold">OR</span>
+          <div class="flex-grow border-t border-gray-200 dark:border-white/[0.08]"></div>
+        </div>
+
+        <!-- Sign up with Google -->
+        <button type="button" onclick="redirectTsGoogleOAuth('signup')" class="w-full flex items-center justify-center gap-2.5 py-2.5 rounded-xl bg-white hover:bg-gray-50 border border-gray-300 text-gray-900 text-xs font-bold shadow-xs transition-all cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.5 3.8-5.4 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z"/></svg>
+          <span>Sign up with Google</span>
+        </button>
+
+        <p class="text-center text-[11px] text-gray-500 dark:text-gray-400">
+          Already registered? <button type="button" onclick="switchAuthTab('signin')" class="text-indigo-500 font-semibold hover:underline cursor-pointer">Sign In here</button>
+        </p>
+      </div>
+
+      <!-- SIGN IN FORM (Email + Password, No OTP) -->
+      <div id="authPanel-signin" class="hidden space-y-3.5">
+        <form onsubmit="handleCandidateLogin(event)" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Email Address</label>
+            <input type="email" id="loginEmail" autocomplete="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Password</label>
+            <input type="password" id="loginPassword" autocomplete="current-password" required placeholder="Enter your password" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <button type="submit" id="loginSubmitBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold shadow-md shadow-indigo-500/20 transition-all cursor-pointer">
+            Sign In to My Space &rarr;
+          </button>
+        </form>
+
+        <div class="relative flex items-center py-1">
+          <div class="flex-grow border-t border-gray-200 dark:border-white/[0.08]"></div>
+          <span class="shrink mx-3 text-[10px] uppercase tracking-wider text-gray-400 font-semibold">OR</span>
+          <div class="flex-grow border-t border-gray-200 dark:border-white/[0.08]"></div>
+        </div>
+
+        <!-- Sign in with Google -->
+        <button type="button" onclick="redirectTsGoogleOAuth('signin')" class="w-full flex items-center justify-center gap-2.5 py-2.5 rounded-xl bg-white hover:bg-gray-50 border border-gray-300 text-gray-900 text-xs font-bold shadow-xs transition-all cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.5 3.8-5.4 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z"/></svg>
+          <span>Sign in with Google</span>
+        </button>
+
+        <p class="text-center text-[11px] text-gray-500 dark:text-gray-400">
+          Appearing for the first time? <button type="button" onclick="switchAuthTab('signup')" class="text-indigo-500 font-semibold hover:underline cursor-pointer">Create an account</button>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PERSONAL CANDIDATE PDF SPACE MODAL
+       ========================================================= -->
+  <div id="candidatePdfSpaceModal" class="fixed inset-0 bg-black/65 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#121418] border border-gray-200 dark:border-white/[0.09] rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-white/[0.06]">
+        <div>
+          <h3 class="font-display font-bold text-base text-gray-900 dark:text-white flex items-center gap-2">
+            <span>📁</span>
+            <span>My Personal PDF Space</span>
+          </h3>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Private study notes &amp; PDFs stored exclusively for your account</p>
+        </div>
+        <button onclick="closeCandidatePdfSpace()" class="text-gray-400 hover:text-gray-700 dark:hover:text-white p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Upload PDF Form -->
+      <form onsubmit="handleCandidatePdfUpload(event)" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3.5 rounded-2xl bg-gray-50 dark:bg-white/[0.03] border border-gray-200 dark:border-white/[0.08]">
+        <input type="file" id="candidatePdfInput" accept=".pdf" multiple required class="flex-1 text-xs text-gray-900 dark:text-white file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer" />
+        <button type="submit" id="candidatePdfUploadBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer shrink-0">
+          Upload PDF &rarr;
+        </button>
+      </form>
+
+      <!-- Candidate PDFs List -->
+      <div id="candidatePdfList" class="max-h-72 overflow-y-auto space-y-2 pr-1 review-scrollbar">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PERSONAL CANDIDATE TEST HISTORY MODAL
+       ========================================================= -->
+  <div id="candidateTestsModal" class="fixed inset-0 bg-black/65 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#121418] border border-gray-200 dark:border-white/[0.09] rounded-3xl max-w-3xl w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-white/[0.06]">
+        <div>
+          <h3 class="font-display font-bold text-base text-gray-900 dark:text-white flex items-center gap-2">
+            <span>📝</span>
+            <span>My Test Series History</span>
+          </h3>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Your personal attempts, scores, and detailed solutions</p>
+        </div>
+        <button onclick="closeCandidateTestsModal()" class="text-gray-400 hover:text-gray-700 dark:hover:text-white p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="candidateTestsList" class="max-h-80 overflow-y-auto space-y-2.5 pr-1 review-scrollbar">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </div>
+
   <script>
     // Theme Cycle Script
     const themes = [
@@ -673,60 +881,10 @@
       }
     };
 
-    // Scalable Multi-Exam Series Registry
-    const EXAM_SERIES_DEFINITIONS = {
-      "UPSC": {
-        id: "UPSC",
-        short_name: "UPSC",
-        name: "UPSC Civil Services",
-        full_name: "UPSC Civil Services Examination (CSE)",
-        tagline: "Prelims Paper-I General Studies",
-        icon: "🇮🇳",
-        marking_scheme: "UPSC Prelims Marking (+2.00 / -0.66)",
-        marks_per_correct: "+2.00",
-        negative_penalty: "-0.66",
-        subject_count: 8
-      },
-      "State_PCS": {
-        id: "State_PCS",
-        short_name: "State PCS",
-        name: "State PCS Exams",
-        full_name: "State Public Service Commission (State PCS / Combined Administrative Exam)",
-        tagline: "General Studies & State Administration Paper-I",
-        icon: "🏛️",
-        marking_scheme: "State PCS Marking (+2.00 / -0.66)",
-        marks_per_correct: "+2.00",
-        negative_penalty: "-0.66",
-        subject_count: 8
-      },
-      "SSC": {
-        id: "SSC",
-        short_name: "SSC CGL",
-        name: "SSC CGL / CHSL",
-        full_name: "Staff Selection Commission (SSC CGL / CHSL)",
-        tagline: "Tier-I General Awareness & Studies",
-        icon: "📋",
-        marking_scheme: "SSC CGL Marking (+2.00 / -0.50)",
-        marks_per_correct: "+2.00",
-        negative_penalty: "-0.50",
-        subject_count: 8
-      },
-      "Banking": {
-        id: "Banking",
-        short_name: "Banking & RBI",
-        name: "Banking & RBI Grade B",
-        full_name: "Banking & RBI Grade B Examinations",
-        tagline: "Economic, Social Issues & General Financial Awareness",
-        icon: "🏦",
-        marking_scheme: "Banking Marking (+1.00 / -0.25)",
-        marks_per_correct: "+1.00",
-        negative_penalty: "-0.25",
-        subject_count: 8
-      }
-    };
-
-    let currentExamId = localStorage.getItem('selected_exam_series') || 'UPSC';
-    let currentExam = EXAM_SERIES_DEFINITIONS[currentExamId] || EXAM_SERIES_DEFINITIONS["UPSC"];
+    // Dynamic Exam Series loaded strictly from Admin-enabled Courses
+    let EXAM_SERIES_DEFINITIONS = {};
+    let currentExamId = localStorage.getItem('selected_exam_series') || '';
+    let currentExam = null;
 
     // Global Subjects & Exam State
     let currentExamSubjects = [];
@@ -735,6 +893,75 @@
     let currentExamIndex = 0;
     let examTimerInterval = null;
     let examRemainingSecs = 600;
+
+    async function loadEnabledCourses() {
+      try {
+        const res = await fetch('/api/test-series/exams/');
+        const data = await res.json();
+        EXAM_SERIES_DEFINITIONS = {};
+        const exams = (data.status === 'success' && Array.isArray(data.exams)) ? data.exams : [];
+        exams.forEach(ex => {
+          EXAM_SERIES_DEFINITIONS[ex.id] = ex;
+        });
+        const badge = document.getElementById('activeExamModuleCountBadge');
+        if (badge) badge.textContent = `${exams.length} Active`;
+
+        if (exams.length === 0) {
+          currentExamId = '';
+          currentExam = null;
+          currentExamSubjects = [];
+          renderNoCoursesEmptyState();
+          renderSidebarExamModules();
+          renderSidebarSubjects();
+          return;
+        }
+
+        if (!currentExamId || !EXAM_SERIES_DEFINITIONS[currentExamId]) {
+          currentExamId = exams[0].id;
+        }
+        currentExam = EXAM_SERIES_DEFINITIONS[currentExamId];
+        applyDynamicExamUI();
+        renderSidebarExamModules();
+        await loadSubjects(currentExamId);
+      } catch (e) {
+        console.error('Failed to load enabled courses:', e);
+      }
+    }
+
+    function renderNoCoursesEmptyState() {
+      const headerPill = document.getElementById('headerExamSeriesPill');
+      if (headerPill) headerPill.textContent = 'Test Series';
+      const heroCategory = document.getElementById('heroCategoryPill');
+      if (heroCategory) heroCategory.textContent = '🎓 VEDORA Test Series Portal';
+      const heroExamName = document.getElementById('heroExamName');
+      if (heroExamName) heroExamName.textContent = 'Test Series';
+      const gridTitle = document.getElementById('subjectGridTitle');
+      if (gridTitle) gridTitle.textContent = 'Available Courses & Subjects';
+      const gridSubtitle = document.getElementById('subjectGridSubtitle');
+      if (gridSubtitle) gridSubtitle.textContent = 'Courses and subjects enabled by the administrator will appear here.';
+
+      const countEl = document.getElementById('sidebarSubjectCount');
+      if (countEl) countEl.textContent = '0';
+
+      const grid = document.getElementById('subjectGrid');
+      if (grid) {
+        grid.innerHTML = `
+          <div class="col-span-full p-8 sm:p-12 rounded-3xl bg-white dark:bg-[#16181d] border border-dashed border-gray-300 dark:border-white/[0.12] text-center space-y-3">
+            <div class="text-4xl">📭</div>
+            <h3 class="font-display font-bold text-base text-gray-900 dark:text-white">No Courses or Subjects Enabled Yet</h3>
+            <p class="text-xs text-gray-500 dark:text-gray-400 max-w-md mx-auto leading-relaxed">
+              Currently no test series courses are published. Please enable courses and their subjects from the Admin Panel to make them visible here.
+            </p>
+            <div class="pt-2">
+              <a href="/test-series/admin/courses/" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors">
+                <span>Open Admin Panel</span>
+                <span>&rarr;</span>
+              </a>
+            </div>
+          </div>
+        `;
+      }
+    }
 
     // Switch Selected Exam Series Dynamically
     window.switchExamSeries = function(examId) {
@@ -752,14 +979,14 @@
 
     function applyDynamicExamUI() {
       // 1. Page Title
-      document.title = `VEDORA — ${currentExam.name} AI Test Series with RAG`;
+      document.title = `VEDORA — ${currentExam.name} Practice & Mock Test Series`;
 
       // 2. Header
       const headerPill = document.getElementById('headerExamSeriesPill');
       if (headerPill) headerPill.textContent = `${currentExam.short_name} Test Series`;
 
       const headerPipeline = document.getElementById('headerPipelineBadge');
-      if (headerPipeline) headerPipeline.textContent = `${currentExam.short_name} RAG Pipeline Ready`;
+      if (headerPipeline) headerPipeline.textContent = `${currentExam.short_name} Practice Ready`;
 
       // 3. Hero Banner
       const heroCategory = document.getElementById('heroCategoryPill');
@@ -779,7 +1006,7 @@
       if (sidebarHeading) sidebarHeading.textContent = `${currentExam.short_name} Subjects`;
 
       const sidebarRag = document.getElementById('sidebarRagEngineBadgeTitle');
-      if (sidebarRag) sidebarRag.textContent = `${currentExam.short_name} RAG Engine`;
+      if (sidebarRag) sidebarRag.textContent = `${currentExam.short_name} Smart Prep`;
 
       const sidebarIconLetter = document.getElementById('sidebarExamIconLetter');
       if (sidebarIconLetter) sidebarIconLetter.textContent = currentExam.short_name.charAt(0);
@@ -819,7 +1046,7 @@
       if (resultsCutoff) resultsCutoff.textContent = `${currentExam.short_name} Cutoff Benchmark`;
 
       const resultsReviewHeader = document.getElementById('resultsReviewHeaderTitle');
-      if (resultsReviewHeader) resultsReviewHeader.textContent = `Question-by-Question Review & ${currentExam.short_name} RAG Explanations`;
+      if (resultsReviewHeader) resultsReviewHeader.textContent = `Question-by-Question Review & ${currentExam.short_name} Detailed Solutions`;
     }
 
     function renderSidebarExamModules() {
@@ -827,7 +1054,19 @@
       if (!container) return;
       container.innerHTML = '';
 
-      Object.values(EXAM_SERIES_DEFINITIONS).forEach(exam => {
+      const examsList = Object.values(EXAM_SERIES_DEFINITIONS);
+      if (examsList.length > 5) {
+        container.className = "space-y-1 text-xs max-h-[212px] overflow-y-auto pr-1 review-scrollbar";
+      } else {
+        container.className = "space-y-1 text-xs";
+      }
+
+      if (examsList.length === 0) {
+        container.innerHTML = `<div class="px-3 py-2 text-[11px] text-gray-400 italic">No active courses</div>`;
+        return;
+      }
+
+      examsList.forEach(exam => {
         const isSelected = exam.id === currentExamId;
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -878,6 +1117,24 @@
       if (!grid) return;
       grid.innerHTML = '';
 
+      if (!currentExam) {
+        renderNoCoursesEmptyState();
+        return;
+      }
+
+      if (currentExamSubjects.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full p-8 rounded-3xl bg-white dark:bg-[#16181d] border border-dashed border-gray-300 dark:border-white/[0.12] text-center space-y-2.5">
+            <div class="text-3xl">${currentExam.icon || '📚'}</div>
+            <h3 class="font-display font-bold text-sm text-gray-900 dark:text-white">No Subjects Enabled for ${currentExam.name}</h3>
+            <p class="text-xs text-gray-500 dark:text-gray-400 max-w-md mx-auto">
+              This course is active, but no subjects have been enabled yet. Enable subjects from the Admin Panel to start testing.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
       currentExamSubjects.forEach(s => {
         const card = document.createElement('div');
         card.className = "bento-card p-5 rounded-2xl bg-white dark:bg-[#16181d] border border-gray-200/80 dark:border-white/[0.08] hover:border-indigo-500/40 flex flex-col justify-between shadow-xs transition-all";
@@ -887,7 +1144,7 @@
             <div class="flex items-center justify-between">
               <span class="text-2xl">${s.icon}</span>
               <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-semibold">
-                ${s.is_indexed ? 'RAG Ready' : 'Indexed'}
+                ${s.is_indexed ? 'Ready to Practice' : 'Available'}
               </span>
             </div>
 
@@ -903,8 +1160,8 @@
             </div>
 
             <div class="pt-2 text-[11px] text-gray-400 font-mono flex items-center justify-between border-t border-gray-100 dark:border-white/[0.04]">
-              <span>${s.total_chunks || 3} Chunks</span>
-              <span class="text-indigo-500 font-semibold">PYQ Calibrated</span>
+              <span>${(s.topics || []).length || 5} Core Topics</span>
+              <span class="text-indigo-500 font-semibold">Exam Pattern</span>
             </div>
           </div>
 
@@ -923,6 +1180,17 @@
       const container = document.getElementById('sidebarSubjectList');
       if (!container) return;
       container.innerHTML = '';
+
+      if (currentExamSubjects.length > 10) {
+        container.className = "space-y-0.5 text-xs max-h-[320px] overflow-y-auto pr-1 review-scrollbar";
+      } else {
+        container.className = "space-y-0.5 text-xs";
+      }
+
+      if (currentExamSubjects.length === 0) {
+        container.innerHTML = `<div class="px-2.5 py-1.5 text-[11px] text-gray-400 italic">No subjects enabled</div>`;
+        return;
+      }
 
       currentExamSubjects.forEach(s => {
         const item = document.createElement('button');
@@ -991,6 +1259,11 @@
 
     // Config Modal
     window.openConfigModal = function(subjectId) {
+      if (!currentCandidate) {
+        pendingSubjectId = subjectId;
+        openCandidateAuthModal('signup');
+        return;
+      }
       activeSubject = currentExamSubjects.find(s => s.id === subjectId) || currentExamSubjects[0];
       if (!activeSubject) return;
 
@@ -1000,12 +1273,14 @@
       renderQuestionCountOptions(activeSubject.id);
 
       const topicSelect = document.getElementById('topicSelect');
-      topicSelect.innerHTML = `<option value="">All Topics in Subject (${currentExam.short_name} Comprehensive)</option>`;
+      topicSelect.innerHTML = `<option value="" class="bg-white text-gray-900" style="background-color: #ffffff; color: #111827;">All Topics in Subject (${currentExam.short_name} Comprehensive)</option>`;
       (activeSubject.topics || []).forEach(t => {
         const opt = document.createElement('option');
         opt.value = t;
         opt.textContent = t;
-        opt.className = "bg-white dark:bg-[#16181d]";
+        opt.className = "bg-white text-gray-900";
+        opt.style.backgroundColor = "#ffffff";
+        opt.style.color = "#111827";
         topicSelect.appendChild(opt);
       });
 
@@ -1041,7 +1316,7 @@
       if (!activeSubject) return;
       const btn = document.getElementById('startTestBtn');
       btn.disabled = true;
-      btn.innerHTML = `<span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full"></span> <span>Synthesizing Q1...</span>`;
+      btn.innerHTML = `<span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full"></span> <span>Preparing Test...</span>`;
 
       const qCount = parseInt(document.getElementById('selectedQCount').value) || 5;
       const diff = document.getElementById('selectedDifficulty').value || 'Medium';
@@ -1296,7 +1571,7 @@
       if (cutoffEl) cutoffEl.textContent = `${examName} Cutoff Benchmark`;
 
       const reviewHeaderEl = document.getElementById('resultsReviewHeaderTitle');
-      if (reviewHeaderEl) reviewHeaderEl.textContent = `Question-by-Question Review & ${examName} RAG Explanations`;
+      if (reviewHeaderEl) reviewHeaderEl.textContent = `Question-by-Question Review & ${examName} Detailed Solutions`;
 
       const reviewBadge = document.getElementById('reviewCountBadge');
       if (reviewBadge) {
@@ -1437,11 +1712,429 @@
       }
     });
 
+    // =========================================================
+    // CANDIDATE AUTH & PERSONAL PDF / TEST SERIES SPACE
+    // =========================================================
+    let currentCandidate = {% if candidate %}{ candidate_id: "{{ candidate.candidate_id|escapejs }}", name: "{{ candidate.name|escapejs }}", email: "{{ candidate.email|escapejs }}" }{% else %}null{% endif %};
+    let pendingSubjectId = null;
+    let pendingTsOAuthError = null;
+    try {
+      const _tsParams = new URLSearchParams(window.location.search);
+      pendingTsOAuthError = _tsParams.get('oauth_error');
+      if (pendingTsOAuthError) {
+        _tsParams.delete('oauth_error');
+        const _cleanTsUrl = window.location.pathname + (_tsParams.toString() ? '?' + _tsParams.toString() : '');
+        window.history.replaceState({}, '', _cleanTsUrl);
+      }
+    } catch (e) {}
+
+    async function loadCandidateSession() {
+      try {
+        const res = await fetch('/api/candidate/me/');
+        const data = await res.json();
+        if (data.authenticated && data.candidate) {
+          setSignedInCandidate(data.candidate);
+        } else {
+          setSignedOutCandidate();
+          // First-time / signed-out candidate: show Sign Up / Sign In popup
+          openCandidateAuthModal('signup');
+          if (pendingTsOAuthError) {
+            showAuthError(pendingTsOAuthError);
+            pendingTsOAuthError = null;
+          }
+        }
+      } catch (e) {
+        console.error('Failed to check candidate session:', e);
+      }
+    }
+
+    function setSignedInCandidate(cand) {
+      currentCandidate = cand;
+      const authBtn = document.getElementById('headerAuthBtn');
+      const controls = document.getElementById('headerCandidateControls');
+      const nameEl = document.getElementById('headerCandidateName');
+      const avatarEl = document.getElementById('headerCandidateAvatar');
+
+      if (authBtn) authBtn.classList.add('hidden');
+      if (controls) controls.classList.remove('hidden');
+      if (nameEl) nameEl.textContent = cand.name || cand.email;
+      if (avatarEl) avatarEl.textContent = (cand.name || cand.email || 'C').charAt(0).toUpperCase();
+      const dropName = document.getElementById('tsProfileDropName');
+      const dropEmail = document.getElementById('tsProfileDropEmail');
+      if (dropName) dropName.textContent = cand.name || 'Candidate';
+      if (dropEmail) dropEmail.textContent = cand.email || '';
+    }
+
+    window.toggleTsProfileMenu = function() {
+      document.getElementById('tsProfileDropdown')?.classList.toggle('hidden');
+    };
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('tsProfileMenuWrap');
+      if (wrap && !wrap.contains(e.target)) {
+        document.getElementById('tsProfileDropdown')?.classList.add('hidden');
+      }
+    });
+
+    function setSignedOutCandidate() {
+      currentCandidate = null;
+      const authBtn = document.getElementById('headerAuthBtn');
+      const controls = document.getElementById('headerCandidateControls');
+      if (authBtn) authBtn.classList.remove('hidden');
+      if (controls) controls.classList.add('hidden');
+    }
+
+    window.openCandidateAuthModal = function(tab = 'signup') {
+      switchAuthTab(tab);
+      hideAuthError();
+      document.getElementById('candidateAuthModal').classList.remove('hidden');
+    };
+
+    window.closeCandidateAuthModal = function() {
+      document.getElementById('candidateAuthModal').classList.add('hidden');
+    };
+
+    window.switchAuthTab = function(tab) {
+      const isSignup = tab === 'signup';
+      document.getElementById('authPanel-signup').classList.toggle('hidden', !isSignup);
+      document.getElementById('authPanel-signin').classList.toggle('hidden', isSignup);
+
+      const signupBtn = document.getElementById('authTab-signup');
+      const signinBtn = document.getElementById('authTab-signin');
+      if (isSignup) {
+        signupBtn.className = 'py-2 rounded-xl bg-indigo-600 text-white shadow-xs transition-all cursor-pointer';
+        signinBtn.className = 'py-2 rounded-xl text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-all cursor-pointer';
+        document.getElementById('authModalTitle').textContent = 'Create Your Candidate Account';
+        document.getElementById('authModalSubtitle').textContent = 'First time here? Sign up to get your personal PDF & Test space';
+      } else {
+        signinBtn.className = 'py-2 rounded-xl bg-indigo-600 text-white shadow-xs transition-all cursor-pointer';
+        signupBtn.className = 'py-2 rounded-xl text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-all cursor-pointer';
+        document.getElementById('authModalTitle').textContent = 'Welcome Back, Candidate';
+        document.getElementById('authModalSubtitle').textContent = 'Sign in to access your personal PDFs & Test Series history';
+      }
+      hideAuthError();
+    };
+
+    function showAuthError(msg) {
+      const box = document.getElementById('authErrorBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function hideAuthError() {
+      const box = document.getElementById('authErrorBox');
+      if (box) box.classList.add('hidden');
+    }
+
+    window.toggleGmailBox = function(mode) {
+      const box = document.getElementById(`gmailBox-${mode}`);
+      if (box) box.classList.toggle('hidden');
+      hideAuthError();
+    };
+
+    function onAuthSuccess(cand) {
+      setSignedInCandidate(cand);
+      closeCandidateAuthModal();
+      if (pendingSubjectId) {
+        const sid = pendingSubjectId;
+        pendingSubjectId = null;
+        openConfigModal(sid);
+      }
+    }
+
+    window.sendTsOtp = async function(mode) {
+      hideAuthError();
+      const email = document.getElementById('signupEmail').value.trim();
+      const name = document.getElementById('signupName').value.trim();
+      const password = document.getElementById('signupPassword').value;
+
+      const btn = document.getElementById('tsSignupSendOtpBtn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending OTP...'; }
+
+      try {
+        const res = await fetch('/api/candidate/otp/send/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: 'signup', email, name, password })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          document.getElementById('tsSignupStep1').classList.add('hidden');
+          document.getElementById('tsSignupStep2').classList.remove('hidden');
+          const infoBox = document.getElementById('tsSignupOtpInfo');
+          infoBox.innerHTML = `OTP has been sent to <strong>${data.email}</strong>. Please check your Gmail inbox.`;
+        } else {
+          showAuthError(data.message || 'Could not send OTP.');
+        }
+      } catch (err) {
+        showAuthError('Network error: ' + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Send OTP to Email →';
+        }
+      }
+    };
+
+    window.verifyTsOtp = async function() {
+      hideAuthError();
+      const email = document.getElementById('signupEmail').value.trim();
+      const otp = document.getElementById('tsSignupOtpInput').value.trim();
+
+      try {
+        const res = await fetch('/api/candidate/otp/verify/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: 'signup', email, otp })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          onAuthSuccess(data.candidate);
+        } else {
+          showAuthError(data.message || 'Invalid OTP.');
+        }
+      } catch (err) {
+        showAuthError('Network error: ' + err.message);
+      }
+    };
+
+    window.resetTsOtpStep = function() {
+      document.getElementById('tsSignupStep1').classList.remove('hidden');
+      document.getElementById('tsSignupStep2').classList.add('hidden');
+      hideAuthError();
+    };
+
+    window.handleCandidateLogin = async function(e) {
+      e.preventDefault();
+      hideAuthError();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      try {
+        const res = await fetch('/api/candidate/login/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          onAuthSuccess(data.candidate);
+        } else {
+          showAuthError(data.message || 'Sign in failed.');
+        }
+      } catch (err) {
+        showAuthError('Network error: ' + err.message);
+      }
+    };
+
+    window.redirectTsGoogleOAuth = function(mode) {
+      const nextPath = encodeURIComponent(window.location.pathname || '/test-series/');
+      window.location.href = `/api/candidate/google-oauth/start/?mode=${encodeURIComponent(mode)}&next=${nextPath}`;
+    };
+
+    window.submitGmailAuth = async function(mode) {
+      hideAuthError();
+      const email = document.getElementById(mode === 'signup' ? 'gmailSignupEmail' : 'gmailSigninEmail').value.trim();
+      const name = mode === 'signup' ? document.getElementById('gmailSignupName').value.trim() : '';
+
+      try {
+        const res = await fetch('/api/candidate/gmail-auth/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode, email, name })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          onAuthSuccess(data.candidate);
+        } else {
+          showAuthError(data.message || 'Gmail authentication failed.');
+        }
+      } catch (err) {
+        showAuthError('Network error: ' + err.message);
+      }
+    };
+
+    window.candidateLogout = async function() {
+      try {
+        await fetch('/api/candidate/logout/', { method: 'POST' });
+      } catch (e) {}
+      setSignedOutCandidate();
+      openCandidateAuthModal('signin');
+    };
+
+    // Personal PDF Space
+    window.openCandidatePdfSpace = function() {
+      if (!currentCandidate) {
+        openCandidateAuthModal('signin');
+        return;
+      }
+      document.getElementById('candidatePdfSpaceModal').classList.remove('hidden');
+      loadCandidatePdfs();
+    };
+
+    window.closeCandidatePdfSpace = function() {
+      document.getElementById('candidatePdfSpaceModal').classList.add('hidden');
+    };
+
+    async function loadCandidatePdfs() {
+      const listEl = document.getElementById('candidatePdfList');
+      listEl.innerHTML = '<div class="text-xs text-gray-400 py-4 text-center">Loading your PDFs...</div>';
+      try {
+        const res = await fetch('/api/candidate/pdfs/');
+        const data = await res.json();
+        const files = data.files || [];
+        if (files.length === 0) {
+          listEl.innerHTML = '<div class="p-6 rounded-2xl border border-dashed border-gray-300 dark:border-white/[0.1] text-center text-xs text-gray-400">Your personal PDF space is empty. Upload study PDFs above!</div>';
+          return;
+        }
+        listEl.innerHTML = '';
+        files.forEach(f => {
+          const row = document.createElement('div');
+          row.className = 'p-3 rounded-2xl bg-gray-50 dark:bg-white/[0.03] border border-gray-200 dark:border-white/[0.08] flex items-center justify-between gap-3 text-xs';
+          row.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-lg shrink-0">📄</span>
+              <div class="min-w-0">
+                <div class="font-semibold text-gray-900 dark:text-white truncate">${f.filename}</div>
+                <div class="text-[10px] text-gray-400 font-mono">${f.size_human} &middot; ${f.uploaded_at}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <a href="${f.preview_url}" target="_blank" class="px-2.5 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-semibold">Preview</a>
+              <a href="${f.download_url}" class="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-semibold">Download</a>
+              <button onclick="deleteCandidatePdfFile('${f.filename}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 font-semibold cursor-pointer">Delete</button>
+            </div>
+          `;
+          listEl.appendChild(row);
+        });
+      } catch (e) {
+        listEl.innerHTML = '<div class="text-xs text-rose-500 py-4 text-center">Failed to load PDFs.</div>';
+      }
+    }
+
+    window.handleCandidatePdfUpload = async function(e) {
+      e.preventDefault();
+      const input = document.getElementById('candidatePdfInput');
+      if (!input.files || input.files.length === 0) return;
+
+      const btn = document.getElementById('candidatePdfUploadBtn');
+      btn.disabled = true;
+      btn.textContent = 'Uploading...';
+
+      const formData = new FormData();
+      Array.from(input.files).forEach(f => formData.append('file', f));
+
+      try {
+        const res = await fetch('/api/candidate/pdfs/upload/', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          input.value = '';
+          loadCandidatePdfs();
+        } else {
+          alert(data.message || 'Upload failed');
+        }
+      } catch (err) {
+        alert('Upload error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Upload PDF →';
+      }
+    };
+
+    window.deleteCandidatePdfFile = async function(filename) {
+      if (!confirm(`Delete "${filename}" from your personal PDF space?`)) return;
+      try {
+        await fetch('/api/candidate/pdfs/delete/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filename })
+        });
+        loadCandidatePdfs();
+      } catch (e) {
+        alert('Delete failed: ' + e.message);
+      }
+    };
+
+    // Personal Test History Space
+    window.openCandidateTestsModal = function() {
+      if (!currentCandidate) {
+        openCandidateAuthModal('signin');
+        return;
+      }
+      document.getElementById('candidateTestsModal').classList.remove('hidden');
+      loadCandidateTests();
+    };
+
+    window.closeCandidateTestsModal = function() {
+      document.getElementById('candidateTestsModal').classList.add('hidden');
+    };
+
+    async function loadCandidateTests() {
+      const listEl = document.getElementById('candidateTestsList');
+      listEl.innerHTML = '<div class="text-xs text-gray-400 py-4 text-center">Loading your test history...</div>';
+      try {
+        const res = await fetch('/api/candidate/my-sessions/');
+        const data = await res.json();
+        const sessions = data.sessions || [];
+        if (sessions.length === 0) {
+          listEl.innerHTML = '<div class="p-6 rounded-2xl border border-dashed border-gray-300 dark:border-white/[0.1] text-center text-xs text-gray-400">You have not taken any tests yet. Pick a subject to start your first test!</div>';
+          return;
+        }
+        listEl.innerHTML = '';
+        sessions.forEach(s => {
+          const card = document.createElement('div');
+          card.className = 'p-3.5 rounded-2xl bg-gray-50 dark:bg-white/[0.03] border border-gray-200 dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs';
+          card.innerHTML = `
+            <div>
+              <div class="font-bold text-gray-900 dark:text-white">${s.subject_name || s.subject} <span class="font-mono text-[10px] text-indigo-500 ml-1">${s.session_id}</span></div>
+              <div class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+                ${s.attempted_count}/${s.total_questions} attempted &middot; ${s.difficulty} &middot; ${s.created_at ? s.created_at.slice(0, 16).replace('T', ' ') : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <div class="text-right">
+                <div class="font-mono font-bold ${s.upsc_marks !== null && s.upsc_marks >= 0 ? 'text-emerald-500' : 'text-gray-400'}">
+                  ${s.upsc_marks !== null ? (s.upsc_marks >= 0 ? '+' + s.upsc_marks : s.upsc_marks) + ' marks' : 'In Progress'}
+                </div>
+                <div class="text-[10px] text-gray-400">${s.score_percentage !== null ? s.score_percentage + '% accuracy' : s.status}</div>
+              </div>
+              <button onclick="viewCandidateScorecard('${s.session_id}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold cursor-pointer">
+                View Result
+              </button>
+            </div>
+          `;
+          listEl.appendChild(card);
+        });
+      } catch (e) {
+        listEl.innerHTML = '<div class="text-xs text-rose-500 py-4 text-center">Failed to load test history.</div>';
+      }
+    }
+
+    window.viewCandidateScorecard = async function(sessionId) {
+      closeCandidateTestsModal();
+      try {
+        const res = await fetch(`/api/test-series/session/${sessionId}/results/`);
+        const data = await res.json();
+        if (data.status === 'success') {
+          renderResults(data);
+        } else {
+          alert(data.message || 'Could not load results');
+        }
+      } catch (e) {
+        alert('Error loading scorecard: ' + e.message);
+      }
+    };
+
     // On Load Init
     document.addEventListener('DOMContentLoaded', () => {
-      applyDynamicExamUI();
-      renderSidebarExamModules();
-      loadSubjects(currentExamId);
+      if (pendingTsOAuthError) {
+        showAuthError(pendingTsOAuthError);
+      }
+      loadCandidateSession();
+      loadEnabledCourses();
       loadTestConfig();
     });
   </script>

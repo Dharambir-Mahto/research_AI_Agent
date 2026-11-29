@@ -26,7 +26,7 @@ class VoiceConfig(BaseModel):
     
     # Model & Voice persona
     model: str = Field(
-        default_factory=lambda: os.getenv("GEMINI_VOICE_MODEL", "gemini-2.5-flash-native-audio-latest"),
+        default_factory=lambda: os.getenv("GEMINI_VOICE_MODEL", "gemini-3.8-live"),
         description="Gemini model supporting Live bidirectional audio (bidiGenerateContent)."
     )
     voice_name: str = Field(

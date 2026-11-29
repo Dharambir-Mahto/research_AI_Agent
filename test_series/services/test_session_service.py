@@ -10,6 +10,7 @@ from datetime import datetime
 from typing import Dict, Any, Optional
 
 from test_series.models import TestSession, MCQQuestion, UPSC_SUBJECTS
+from test_series.admin_config import get_all_subjects_merged
 from test_series.services.mcq_generation_service import generate_upsc_mcq
 from test_series.services.evaluation_service import evaluate_test_session
 
@@ -110,7 +111,7 @@ async def start_test_session(
     session_id = f"{exam_clean.lower()}_{uuid.uuid4().hex[:10]}"
 
     # Setup randomized topic ordering per test session
-    subj_info = UPSC_SUBJECTS.get(subject, {})
+    subj_info = get_all_subjects_merged().get(subject, {})
     all_subj_topics = list(subj_info.get("topics", [subject.replace("_", " ")]))
     random.shuffle(all_subj_topics)
     topic_order = [topic] if topic else all_subj_topics
@@ -149,7 +150,7 @@ async def start_test_session(
         "session_id": session_id,
         "exam": session.exam,
         "subject": subject,
-        "subject_name": UPSC_SUBJECTS.get(subject, {}).get("display_name", subject),
+        "subject_name": get_all_subjects_merged().get(subject, {}).get("display_name", subject),
         "total_questions": total_questions,
         "current_index": 0,
         "question": q1.to_dict(include_answer=False),
@@ -283,7 +284,7 @@ def get_test_results(session_id: str) -> Dict[str, Any]:
         "status": "success",
         "session_id": session_id,
         "subject": session.subject,
-        "subject_name": UPSC_SUBJECTS.get(session.subject, {}).get("display_name", session.subject),
+        "subject_name": get_all_subjects_merged().get(session.subject, {}).get("display_name", session.subject),
         "difficulty": session.difficulty,
         "created_at": session.created_at,
         "submitted_at": session.submitted_at,
@@ -292,16 +293,18 @@ def get_test_results(session_id: str) -> Dict[str, Any]:
     }
 
 
-def get_all_sessions_summary() -> list:
-    """Return a summary of all test sessions for the admin dashboard."""
+def get_all_sessions_summary(user_id: Optional[str] = None) -> list:
+    """Return a summary of test sessions (optionally filtered to a single candidate's user_id)."""
     _load_sessions_from_disk()
     summary = []
     for sid, sess in _active_sessions.items():
+        if user_id and sess.user_id != user_id:
+            continue
         summary.append({
             "session_id": sid,
             "user_id": sess.user_id,
             "subject": sess.subject,
-            "subject_name": UPSC_SUBJECTS.get(sess.subject, {}).get("display_name", sess.subject),
+            "subject_name": get_all_subjects_merged().get(sess.subject, {}).get("display_name", sess.subject),
             "difficulty": sess.difficulty,
             "total_questions": sess.total_questions,
             "attempted_count": len(sess.user_answers),

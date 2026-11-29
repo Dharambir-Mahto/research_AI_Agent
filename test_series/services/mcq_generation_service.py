@@ -10,6 +10,7 @@ import logging
 from typing import List, Dict, Any, Optional
 
 from test_series.models import MCQQuestion, UPSC_SUBJECTS
+from test_series.admin_config import get_all_subjects_merged
 from test_series.services.retrieval_service import retrieve_context_for_subject
 from test_series.services.pyq_analysis_service import extract_pyq_patterns_for_subject
 
@@ -195,7 +196,7 @@ def synthesize_rag_fallback_mcq(
     Guarantees non-repeating MCQs, varied UPSC question styles, and dynamic option distribution (A/B/C/D).
     """
     previous_questions = previous_questions or []
-    subj_info = UPSC_SUBJECTS.get(subject, {})
+    subj_info = get_all_subjects_merged().get(subject, {})
     subj_name = subj_info.get("display_name", subject.replace("_", " "))
 
     propositions = extract_clean_propositions(context_chunks, subject, topic)
@@ -395,7 +396,7 @@ async def generate_upsc_mcq(
     5. Return verified MCQQuestion
     """
     previous_questions = previous_questions or []
-    subj_info = UPSC_SUBJECTS.get(subject, {})
+    subj_info = get_all_subjects_merged().get(subject, {})
     topics_list = list(subj_info.get("topics", [subject.replace("_", " ")]))
 
     if not topic:

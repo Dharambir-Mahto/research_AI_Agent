@@ -842,3 +842,15 @@ html.light .source-pill {
 .voice-orb-active {
   animation: orb-breathe 2.4s infinite ease-in-out;
 }
+
+/* =========================================
+   DROPDOWN & SELECT OPTIONS CONTRAST FIX
+   Ensure options and dropdown menus always display
+   dark/black text on white backgrounds for clarity.
+   ========================================= */
+select option,
+select optgroup {
+  background-color: #ffffff !important;
+  color: #111827 !important;
+  font-weight: 500 !important;
+}

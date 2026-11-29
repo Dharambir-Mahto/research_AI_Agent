@@ -3,15 +3,35 @@ Django API Routes for UPSC Subject-Wise AI Test Series.
 """
 import json
 import asyncio
+import os
+import secrets
+import urllib.parse
+import urllib.request
 from django.shortcuts import render, redirect
-from django.http import JsonResponse, HttpResponseBadRequest, Http404
+from django.http import JsonResponse, HttpResponseBadRequest, Http404, FileResponse
 from django.views.decorators.csrf import csrf_exempt
 
 from test_series.models import UPSC_SUBJECTS, EXAM_SERIES_REGISTRY
+from test_series.candidate_auth import (
+    get_authenticated_candidate,
+    set_candidate_cookie,
+    clear_candidate_cookie,
+    signup_candidate,
+    login_candidate,
+    send_email_otp,
+    verify_email_otp,
+    gmail_auth_candidate,
+    list_candidate_pdfs,
+    save_candidate_pdf,
+    resolve_candidate_pdf_path,
+    delete_candidate_pdf,
+)
 from test_series.admin_config import (
     load_admin_config,
     save_admin_config,
     verify_admin_credentials,
+    get_all_subjects_merged,
+    get_all_courses_merged,
 )
 from test_series.services.vector_store_service import get_subject_stats, clear_subject_chunks
 from test_series.services.pdf_ingestion_service import (
@@ -72,23 +92,38 @@ def admin_logout_view(request):
     return resp
 
 
-def admin_dashboard_view(request):
+VALID_ADMIN_SECTIONS = {"overview", "courses", "mcq-config", "pdf-ingestion", "analytics"}
+
+
+def admin_dashboard_view(request, section="overview"):
     """
-    GET /test-series/admin/
-    Renders Admin Panel for managing PDF ingestion, vector store, and section MCQ counts.
+    GET /test-series/admin/ or /test-series/admin/<section>/
+    Renders Admin Panel with Left-Side Drawer and individual pages for Courses/Subjects,
+    MCQ Configuration, PDF Ingestion, and Candidate Analytics.
     Protected: Requires admin login.
     """
     if not is_admin_authenticated(request):
         return redirect(f"/test-series/admin/login/?next={request.path}")
 
+    active_section = section if section in VALID_ADMIN_SECTIONS else "overview"
+
     cfg = load_admin_config()
     stats = get_subject_stats()
     manifest = load_manifest()
     sessions = get_all_sessions_summary()
+    all_subjects = get_all_subjects_merged()
+    all_courses = get_all_courses_merged()
+
+    enabled_courses_count = sum(1 for c in all_courses.values() if c.get("enabled"))
+    enabled_subjects_total = sum(len(c.get("enabled_subjects", [])) for c in all_courses.values() if c.get("enabled"))
 
     context = {
+        "active_section": active_section,
         "config": cfg,
-        "subjects": UPSC_SUBJECTS,
+        "subjects": all_subjects,
+        "courses": all_courses,
+        "enabled_courses_count": enabled_courses_count,
+        "enabled_subjects_total": enabled_subjects_total,
         "stats": stats,
         "manifest": manifest,
         "sessions": sessions,
@@ -151,7 +186,8 @@ def upload_pdf_api(request):
     category = request.POST.get("category", "study_material")
     uploaded_file = request.FILES.get("file")
 
-    if not subject or subject not in UPSC_SUBJECTS:
+    all_subjects = get_all_subjects_merged()
+    if not subject or subject not in all_subjects:
         return JsonResponse({"status": "error", "message": f"Invalid subject: '{subject}'"}, status=400)
 
     if category not in ["study_material", "previous_year_questions"]:
@@ -206,7 +242,8 @@ def clear_subject_api(request):
         body = {}
 
     subject = body.get("subject")
-    if not subject or subject not in UPSC_SUBJECTS:
+    all_subjects = get_all_subjects_merged()
+    if not subject or subject not in all_subjects:
         return JsonResponse({"status": "error", "message": "Invalid subject"}, status=400)
 
     clear_subject_chunks(subject)
@@ -222,13 +259,217 @@ def get_admin_sessions_api(request):
 
 
 
+def admin_get_courses_api(request):
+    """
+    GET /api/test-series/admin/courses/
+    Returns all courses, all subjects, and their current visibility/enabled state for Admin Panel.
+    """
+    if not is_admin_authenticated(request):
+        return JsonResponse({"status": "error", "message": "Unauthorized. Admin login required."}, status=401)
+
+    all_courses = get_all_courses_merged()
+    all_subjects = get_all_subjects_merged()
+    stats = get_subject_stats().get("subjects", {})
+
+    courses_list = []
+    for cid, cinfo in all_courses.items():
+        courses_list.append({
+            "id": cinfo["id"],
+            "short_name": cinfo["short_name"],
+            "name": cinfo["name"],
+            "full_name": cinfo["full_name"],
+            "tagline": cinfo["tagline"],
+            "icon": cinfo["icon"],
+            "marking_scheme": cinfo["marking_scheme"],
+            "marks_per_correct": cinfo["marks_per_correct"],
+            "negative_penalty": cinfo["negative_penalty"],
+            "enabled": cinfo.get("enabled", False),
+            "enabled_subjects": cinfo.get("enabled_subjects", []),
+            "is_custom": cinfo.get("is_custom", False),
+        })
+
+    subjects_list = []
+    for sid, sinfo in all_subjects.items():
+        st = stats.get(sid, {})
+        subjects_list.append({
+            "id": sid,
+            "display_name": sinfo["display_name"],
+            "icon": sinfo.get("icon", "📘"),
+            "color": sinfo.get("color", "indigo"),
+            "description": sinfo.get("description", ""),
+            "topics": sinfo.get("topics", []),
+            "total_chunks": st.get("total_chunks", 0),
+        })
+
+    return JsonResponse({
+        "status": "success",
+        "courses": courses_list,
+        "subjects": subjects_list,
+    })
+
+
+@csrf_exempt
+def admin_update_courses_api(request):
+    """
+    POST /api/test-series/admin/courses/update/
+    Payload: {"courses_config": {"UPSC": {"enabled": true, "enabled_subjects": ["Indian_Polity"]}, ...}}
+    """
+    if not is_admin_authenticated(request):
+        return JsonResponse({"status": "error", "message": "Unauthorized. Admin login required."}, status=401)
+
+    if request.method != "POST":
+        return HttpResponseBadRequest("POST required")
+
+    try:
+        body = json.loads(request.body.decode("utf-8")) if request.body else {}
+    except Exception:
+        return HttpResponseBadRequest("Invalid JSON")
+
+    new_courses_cfg = body.get("courses_config")
+    if not isinstance(new_courses_cfg, dict):
+        return JsonResponse({"status": "error", "message": "courses_config object required"}, status=400)
+
+    cfg = load_admin_config()
+    existing = cfg.get("courses_config") or {}
+    for cid, state in new_courses_cfg.items():
+        if isinstance(state, dict):
+            existing[cid] = {
+                "enabled": bool(state.get("enabled", False)),
+                "enabled_subjects": list(state.get("enabled_subjects", [])),
+            }
+
+    updated = save_admin_config({"courses_config": existing})
+    return JsonResponse({
+        "status": "success",
+        "message": "Course & subject visibility saved successfully!",
+        "courses_config": updated.get("courses_config", {}),
+    })
+
+
+@csrf_exempt
+def admin_add_course_api(request):
+    """
+    POST /api/test-series/admin/courses/add/
+    Creates a new custom course/exam series.
+    """
+    if not is_admin_authenticated(request):
+        return JsonResponse({"status": "error", "message": "Unauthorized. Admin login required."}, status=401)
+
+    if request.method != "POST":
+        return HttpResponseBadRequest("POST required")
+
+    try:
+        body = json.loads(request.body.decode("utf-8")) if request.body else {}
+    except Exception:
+        return HttpResponseBadRequest("Invalid JSON")
+
+    name = (body.get("name") or "").strip()
+    short_name = (body.get("short_name") or name).strip()
+    if not name:
+        return JsonResponse({"status": "error", "message": "Course name is required"}, status=400)
+
+    cid = (body.get("id") or short_name).strip().replace(" ", "_")
+    cid = "".join(c for c in cid if c.isalnum() or c == "_") or f"Course_{len(get_all_courses_merged()) + 1}"
+
+    marks = float(body.get("marks_per_correct", 2.0))
+    penalty = float(body.get("negative_penalty", 0.66))
+    icon = (body.get("icon") or "🎓").strip()
+    tagline = (body.get("tagline") or f"{short_name} Test Series").strip()
+    full_name = (body.get("full_name") or name).strip()
+    enable_immediately = bool(body.get("enabled", False))
+
+    cfg = load_admin_config()
+    custom_courses = cfg.get("custom_courses") or {}
+    custom_courses[cid] = {
+        "id": cid,
+        "short_name": short_name,
+        "name": name,
+        "full_name": full_name,
+        "tagline": tagline,
+        "icon": icon,
+        "marking_scheme": f"{short_name} Marking (+{marks:.2f} / -{penalty:.2f})",
+        "marks_per_correct": marks,
+        "negative_penalty": penalty,
+    }
+
+    courses_cfg = cfg.get("courses_config") or {}
+    if cid not in courses_cfg:
+        courses_cfg[cid] = {"enabled": enable_immediately, "enabled_subjects": []}
+
+    save_admin_config({"custom_courses": custom_courses, "courses_config": courses_cfg})
+    return JsonResponse({"status": "success", "course_id": cid, "course": custom_courses[cid]})
+
+
+@csrf_exempt
+def admin_add_subject_api(request):
+    """
+    POST /api/test-series/admin/subjects/add/
+    Creates a new custom subject and optionally enables it for a course.
+    """
+    if not is_admin_authenticated(request):
+        return JsonResponse({"status": "error", "message": "Unauthorized. Admin login required."}, status=401)
+
+    if request.method != "POST":
+        return HttpResponseBadRequest("POST required")
+
+    try:
+        body = json.loads(request.body.decode("utf-8")) if request.body else {}
+    except Exception:
+        return HttpResponseBadRequest("Invalid JSON")
+
+    display_name = (body.get("display_name") or "").strip()
+    if not display_name:
+        return JsonResponse({"status": "error", "message": "Subject display_name is required"}, status=400)
+
+    sid = (body.get("id") or display_name).strip().replace(" ", "_")
+    sid = "".join(c for c in sid if c.isalnum() or c == "_") or f"Subject_{len(get_all_subjects_merged()) + 1}"
+
+    topics_raw = body.get("topics") or []
+    if isinstance(topics_raw, str):
+        topics = [t.strip() for t in topics_raw.split(",") if t.strip()]
+    else:
+        topics = list(topics_raw)
+    if not topics:
+        topics = [display_name]
+
+    cfg = load_admin_config()
+    custom_subjects = cfg.get("custom_subjects") or {}
+    custom_subjects[sid] = {
+        "id": sid,
+        "display_name": display_name,
+        "icon": (body.get("icon") or "📘").strip(),
+        "color": (body.get("color") or "indigo").strip(),
+        "description": (body.get("description") or f"Practice MCQs and concepts for {display_name}.").strip(),
+        "topics": topics,
+    }
+
+    # Optionally enable for a specific course
+    course_id = body.get("course_id")
+    courses_cfg = cfg.get("courses_config") or {}
+    if course_id and course_id in courses_cfg:
+        enabled_list = list(courses_cfg[course_id].get("enabled_subjects", []))
+        if sid not in enabled_list:
+            enabled_list.append(sid)
+        courses_cfg[course_id]["enabled_subjects"] = enabled_list
+
+    save_admin_config({"custom_subjects": custom_subjects, "courses_config": courses_cfg})
+    return JsonResponse({"status": "success", "subject_id": sid, "subject": custom_subjects[sid]})
+
+
 def get_exams_api(request):
     """
     GET /api/test-series/exams/
-    Returns list of all supported exam series (UPSC, State PCS, SSC, Banking) for dynamic switching.
+    Returns ONLY admin-enabled courses/exam series for the Candidate Portal.
+    If ?all=true is passed (for admin), returns all courses.
     """
+    include_all = request.GET.get("all", "false").lower() == "true" and is_admin_authenticated(request)
+    all_courses = get_all_courses_merged()
+
     exams_data = []
-    for eid, einfo in EXAM_SERIES_REGISTRY.items():
+    for eid, einfo in all_courses.items():
+        if not include_all and not einfo.get("enabled", False):
+            continue
+        enabled_subj_ids = einfo.get("enabled_subjects", [])
         exams_data.append({
             "id": einfo["id"],
             "short_name": einfo["short_name"],
@@ -239,7 +480,8 @@ def get_exams_api(request):
             "marking_scheme": einfo["marking_scheme"],
             "marks_per_correct": einfo["marks_per_correct"],
             "negative_penalty": einfo["negative_penalty"],
-            "subject_count": len(einfo.get("subjects", {}))
+            "enabled": einfo.get("enabled", False),
+            "subject_count": len(enabled_subj_ids) if not include_all else len(einfo.get("subjects", {}))
         })
     return JsonResponse({
         "status": "success",
@@ -249,18 +491,51 @@ def get_exams_api(request):
 
 def get_subjects_api(request):
     """
-    GET /api/test-series/upsc/subjects/ or ?exam=State_PCS
-    Returns list of subjects for the selected exam series with metadata, topics, and indexed status.
+    GET /api/test-series/upsc/subjects/?exam=UPSC
+    Returns ONLY subjects enabled by Admin for the selected course.
     """
-    exam_id = request.GET.get("exam", "UPSC")
-    exam_info = EXAM_SERIES_REGISTRY.get(exam_id, EXAM_SERIES_REGISTRY["UPSC"])
-    exam_subjects = exam_info.get("subjects", UPSC_SUBJECTS)
+    exam_id = request.GET.get("exam", "")
+    include_all = request.GET.get("all", "false").lower() == "true" and is_admin_authenticated(request)
+    all_courses = get_all_courses_merged()
+
+    if not exam_id or exam_id not in all_courses:
+        # Pick first enabled course if exam_id not provided or invalid
+        enabled_courses = [c for c in all_courses.values() if c.get("enabled")]
+        if not enabled_courses:
+            return JsonResponse({
+                "status": "success",
+                "exam": "",
+                "exam_id": "",
+                "exam_full_name": "",
+                "tagline": "",
+                "marking_scheme": "",
+                "subjects": []
+            })
+        exam_info = enabled_courses[0]
+    else:
+        exam_info = all_courses[exam_id]
+
+    if not include_all and not exam_info.get("enabled", False):
+        return JsonResponse({
+            "status": "success",
+            "exam": exam_info["short_name"],
+            "exam_id": exam_info["id"],
+            "exam_full_name": exam_info["full_name"],
+            "tagline": exam_info["tagline"],
+            "marking_scheme": exam_info["marking_scheme"],
+            "subjects": []
+        })
+
+    exam_subjects = exam_info.get("subjects", {})
+    allowed_subject_ids = set(exam_info.get("enabled_subjects", []))
 
     stats = get_subject_stats().get("subjects", {})
     manifest = load_manifest().get("ingested_subjects", {})
 
     subjects_list = []
     for sid, sinfo in exam_subjects.items():
+        if not include_all and sid not in allowed_subject_ids:
+            continue
         sub_stat = stats.get(sid, {})
         man_stat = manifest.get(sid, {})
         
@@ -269,10 +544,10 @@ def get_subjects_api(request):
         subjects_list.append({
             "id": sid,
             "display_name": sinfo["display_name"],
-            "icon": sinfo["icon"],
-            "color": sinfo["color"],
-            "description": sinfo["description"],
-            "topics": sinfo["topics"],
+            "icon": sinfo.get("icon", "📘"),
+            "color": sinfo.get("color", "indigo"),
+            "description": sinfo.get("description", ""),
+            "topics": sinfo.get("topics", []),
             "is_indexed": is_indexed,
             "total_chunks": sub_stat.get("total_chunks", man_stat.get("total_chunks", 0)),
             "study_material_chunks": sub_stat.get("study_material_chunks", 0),
@@ -297,10 +572,11 @@ def get_subject_detail_api(request, subject):
     GET /api/test-series/upsc/<subject>/
     Returns single subject details, study materials, topics, and ingestion status.
     """
-    if subject not in UPSC_SUBJECTS:
+    all_subjects = get_all_subjects_merged()
+    if subject not in all_subjects:
         return JsonResponse({"status": "error", "message": f"Subject '{subject}' not found"}, status=404)
 
-    sinfo = UPSC_SUBJECTS[subject]
+    sinfo = all_subjects[subject]
     stats = get_subject_stats().get("subjects", {}).get(subject, {})
     manifest = load_manifest().get("ingested_subjects", {}).get(subject, {})
 
@@ -309,10 +585,10 @@ def get_subject_detail_api(request, subject):
         "subject": {
             "id": subject,
             "display_name": sinfo["display_name"],
-            "icon": sinfo["icon"],
-            "color": sinfo["color"],
-            "description": sinfo["description"],
-            "topics": sinfo["topics"],
+            "icon": sinfo.get("icon", "📘"),
+            "color": sinfo.get("color", "indigo"),
+            "description": sinfo.get("description", ""),
+            "topics": sinfo.get("topics", []),
             "total_chunks": stats.get("total_chunks", manifest.get("total_chunks", 0)),
             "documents": stats.get("documents", []),
             "verified": manifest.get("verified", True)
@@ -330,7 +606,8 @@ def start_test_api(request, subject):
     if request.method != "POST":
         return HttpResponseBadRequest("POST required")
 
-    if subject not in UPSC_SUBJECTS:
+    all_subjects = get_all_subjects_merged()
+    if subject not in all_subjects:
         return JsonResponse({"status": "error", "message": f"Invalid subject '{subject}'"}, status=400)
 
     try:
@@ -338,7 +615,8 @@ def start_test_api(request, subject):
     except Exception:
         body = {}
 
-    user_id = body.get("user_id", "candidate_1")
+    cand = get_authenticated_candidate(request)
+    user_id = cand["candidate_id"] if cand else body.get("user_id", "candidate_1")
     difficulty = body.get("difficulty", "Medium")
     total_q = int(body.get("total_questions", 5))
     topic = body.get("topic")
@@ -492,3 +770,347 @@ def trigger_ingest_api(request):
         result = ingest_subject_documents(target, delete_after_ingest=delete_after)
 
     return JsonResponse(result)
+
+
+# =========================================================
+# CANDIDATE AUTH & PERSONAL SPACE ENDPOINTS
+# =========================================================
+def candidate_me_api(request):
+    """GET /api/candidate/me/ - Return currently signed-in candidate or authenticated=False."""
+    cand = get_authenticated_candidate(request)
+    if not cand:
+        return JsonResponse({"status": "success", "authenticated": False, "candidate": None})
+    return JsonResponse({"status": "success", "authenticated": True, "candidate": cand})
+
+
+@csrf_exempt
+def candidate_signup_api(request):
+    """POST /api/candidate/signup/ - First-time candidate registration."""
+    if request.method != "POST":
+        return HttpResponseBadRequest("POST required")
+    try:
+        body = json.loads(request.body.decode("utf-8")) if request.body else {}
+    except Exception:
+        return HttpResponseBadRequest("Invalid JSON")
+
+    result = signup_candidate(
+        name=body.get("name", ""),
+        email=body.get("email", ""),
+        password=body.get("password", ""),
+    )
+    if result["status"] != "success":
+        return JsonResponse(result, status=400)
+
+    resp = JsonResponse(result)
+    set_candidate_cookie(resp, result["candidate"]["candidate_id"])
+    return resp
+
+
+@csrf_exempt
+def candidate_login_api(request):
+    """POST /api/candidate/login/ - Returning candidate sign in."""
+    if request.method != "POST":
+        return HttpResponseBadRequest("POST required")
+    try:
+        body = json.loads(request.body.decode("utf-8")) if request.body else {}
+    except Exception:
+        return HttpResponseBadRequest("Invalid JSON")
+
+    result = login_candidate(
+        email=body.get("email", ""),
+        password=body.get("password", ""),
+    )
+    if result["status"] != "success":
+        return JsonResponse(result, status=401)
+
+    resp = JsonResponse(result)
+    set_candidate_cookie(resp, result["candidate"]["candidate_id"])
+    return resp
+
+
+@csrf_exempt
+def candidate_send_otp_api(request):
+    """POST /api/candidate/otp/send/ - Send 6-digit OTP to candidate email."""
+    if request.method != "POST":
+        return HttpResponseBadRequest("POST required")
+    try:
+        body = json.loads(request.body.decode("utf-8")) if request.body else {}
+    except Exception:
+        return HttpResponseBadRequest("Invalid JSON")
+
+    result = send_email_otp(
+        email=body.get("email", ""),
+        name=body.get("name", ""),
+        password=body.get("password", ""),
+        mode=body.get("mode", "signup"),
+    )
+    status_code = 200 if result["status"] == "success" else 400
+    return JsonResponse(result, status=status_code)
+
+
+@csrf_exempt
+def candidate_verify_otp_api(request):
+    """POST /api/candidate/otp/verify/ - Verify 6-digit OTP and sign in candidate."""
+    if request.method != "POST":
+        return HttpResponseBadRequest("POST required")
+    try:
+        body = json.loads(request.body.decode("utf-8")) if request.body else {}
+    except Exception:
+        return HttpResponseBadRequest("Invalid JSON")
+
+    result = verify_email_otp(
+        email=body.get("email", ""),
+        otp=body.get("otp", ""),
+        mode=body.get("mode", "signup"),
+    )
+    if result["status"] != "success":
+        return JsonResponse(result, status=400)
+
+    resp = JsonResponse(result)
+    set_candidate_cookie(resp, result["candidate"]["candidate_id"])
+    return resp
+
+
+@csrf_exempt
+def candidate_gmail_auth_api(request):
+    """POST /api/candidate/gmail-auth/ - Sign up with Gmail or Sign in with Gmail."""
+    if request.method != "POST":
+        return HttpResponseBadRequest("POST required")
+    try:
+        body = json.loads(request.body.decode("utf-8")) if request.body else {}
+    except Exception:
+        return HttpResponseBadRequest("Invalid JSON")
+
+    mode = body.get("mode", "signin")
+    result = gmail_auth_candidate(
+        email=body.get("email", ""),
+        name=body.get("name"),
+        mode=mode,
+    )
+    if result["status"] != "success":
+        return JsonResponse(result, status=400)
+
+    resp = JsonResponse(result)
+    set_candidate_cookie(resp, result["candidate"]["candidate_id"])
+    return resp
+
+
+OAUTH_STATE_COOKIE = "vedora_google_oauth_state"
+
+
+def _get_google_oauth_config(request):
+    try:
+        from dotenv import load_dotenv
+        load_dotenv(override=True)
+    except Exception:
+        pass
+    client_id = os.getenv("GOOGLE_OAUTH_CLIENT_ID", "").strip()
+    client_secret = os.getenv("GOOGLE_OAUTH_CLIENT_SECRET", "").strip()
+    redirect_uri = os.getenv("GOOGLE_OAUTH_REDIRECT_URI", "").strip()
+    if not redirect_uri:
+        redirect_uri = request.build_absolute_uri("/api/candidate/google-oauth/callback/")
+    return client_id, client_secret, redirect_uri
+
+
+def candidate_google_oauth_start_api(request):
+    """
+    GET /api/candidate/google-oauth/start/?mode=signup&next=/test-series/
+    Redirects candidate to Google's OAuth 2.0 Sign-In / Sign-Up consent screen.
+    """
+    next_url = request.GET.get("next", "/")
+    if not next_url.startswith("/"):
+        next_url = "/"
+
+    client_id, client_secret, redirect_uri = _get_google_oauth_config(request)
+    if not (client_id and client_secret):
+        msg = (
+            "Google OAuth is not configured yet. Add GOOGLE_OAUTH_CLIENT_ID and "
+            f"GOOGLE_OAUTH_CLIENT_SECRET in .env (Authorized redirect URI: {redirect_uri})."
+        )
+        sep = "&" if "?" in next_url else "?"
+        return redirect(f"{next_url}{sep}oauth_error={urllib.parse.quote(msg)}")
+
+    nonce = secrets.token_urlsafe(24)
+    state_payload = json.dumps({"nonce": nonce, "next": next_url})
+    params = urllib.parse.urlencode({
+        "client_id": client_id,
+        "redirect_uri": redirect_uri,
+        "response_type": "code",
+        "scope": "openid email profile",
+        "access_type": "online",
+        "prompt": "select_account",
+        "state": nonce,
+    })
+    auth_url = f"https://accounts.google.com/o/oauth2/v2/auth?{params}"
+    resp = redirect(auth_url)
+    resp.set_signed_cookie(OAUTH_STATE_COOKIE, state_payload, max_age=600, httponly=True, samesite="Lax")
+    return resp
+
+
+def candidate_google_oauth_callback_api(request):
+    """
+    GET /api/candidate/google-oauth/callback/
+    Exchanges Google authorization code for user profile, signs in/up candidate, and redirects back.
+    """
+    fallback_next = "/"
+    try:
+        raw_state = request.get_signed_cookie(OAUTH_STATE_COOKIE)
+        state_data = json.loads(raw_state)
+        expected_nonce = state_data.get("nonce", "")
+        next_url = state_data.get("next", "/")
+        if not next_url.startswith("/"):
+            next_url = "/"
+    except Exception:
+        expected_nonce = ""
+        next_url = fallback_next
+
+    def _error_redirect(msg: str):
+        sep = "&" if "?" in next_url else "?"
+        resp = redirect(f"{next_url}{sep}oauth_error={urllib.parse.quote(msg)}")
+        resp.delete_cookie(OAUTH_STATE_COOKIE)
+        return resp
+
+    if request.GET.get("error"):
+        return _error_redirect(f"Google sign-in cancelled or failed: {request.GET.get('error')}")
+
+    code = request.GET.get("code", "")
+    state = request.GET.get("state", "")
+    if not code or not expected_nonce or state != expected_nonce:
+        return _error_redirect("Invalid or expired Google OAuth session. Please try again.")
+
+    client_id, client_secret, redirect_uri = _get_google_oauth_config(request)
+    if not (client_id and client_secret):
+        return _error_redirect("Google OAuth credentials are missing in .env.")
+
+    try:
+        token_data = urllib.parse.urlencode({
+            "code": code,
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "redirect_uri": redirect_uri,
+            "grant_type": "authorization_code",
+        }).encode("utf-8")
+        token_req = urllib.request.Request(
+            "https://oauth2.googleapis.com/token",
+            data=token_data,
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
+            method="POST",
+        )
+        with urllib.request.urlopen(token_req, timeout=15) as token_resp:
+            tokens = json.loads(token_resp.read().decode("utf-8"))
+
+        access_token = tokens.get("access_token")
+        if not access_token:
+            return _error_redirect("Failed to obtain access token from Google.")
+
+        info_req = urllib.request.Request(
+            "https://www.googleapis.com/oauth2/v3/userinfo",
+            headers={"Authorization": f"Bearer {access_token}"},
+        )
+        with urllib.request.urlopen(info_req, timeout=15) as info_resp:
+            profile = json.loads(info_resp.read().decode("utf-8"))
+
+        email = (profile.get("email") or "").strip().lower()
+        name = (profile.get("name") or "").strip()
+        if not email:
+            return _error_redirect("Google did not return an email address.")
+
+        auth_res = gmail_auth_candidate(email=email, name=name, mode="oauth")
+        if auth_res.get("status") != "success":
+            return _error_redirect(auth_res.get("message", "Google account sign-in failed."))
+
+        resp = redirect(next_url)
+        resp.delete_cookie(OAUTH_STATE_COOKIE)
+        set_candidate_cookie(resp, auth_res["candidate"]["candidate_id"])
+        return resp
+    except Exception as e:
+        return _error_redirect(f"Google OAuth error: {e}")
+
+
+@csrf_exempt
+def candidate_logout_api(request):
+    """POST /api/candidate/logout/ - Sign out current candidate."""
+    resp = JsonResponse({"status": "success", "message": "Signed out"})
+    clear_candidate_cookie(resp)
+    return resp
+
+
+def candidate_my_sessions_api(request):
+    """GET /api/candidate/my-sessions/ - Return only this candidate's test sessions."""
+    cand = get_authenticated_candidate(request)
+    if not cand:
+        return JsonResponse({"status": "error", "message": "Please sign in first."}, status=401)
+    sessions = get_all_sessions_summary(user_id=cand["candidate_id"])
+    return JsonResponse({"status": "success", "sessions": sessions})
+
+
+def candidate_pdfs_list_api(request):
+    """GET /api/candidate/pdfs/ - List PDFs inside this candidate's own personal space."""
+    cand = get_authenticated_candidate(request)
+    if not cand:
+        return JsonResponse({"status": "error", "message": "Please sign in first."}, status=401)
+    files = list_candidate_pdfs(cand["candidate_id"])
+    return JsonResponse({"status": "success", "files": files})
+
+
+@csrf_exempt
+def candidate_pdfs_upload_api(request):
+    """POST /api/candidate/pdfs/upload/ - Upload PDFs into this candidate's private folder."""
+    cand = get_authenticated_candidate(request)
+    if not cand:
+        return JsonResponse({"status": "error", "message": "Please sign in first."}, status=401)
+    if request.method != "POST":
+        return HttpResponseBadRequest("POST required")
+
+    files = request.FILES.getlist("file") or request.FILES.getlist("files")
+    if not files:
+        return JsonResponse({"status": "error", "message": "Please select a PDF file to upload."}, status=400)
+
+    saved = []
+    for f in files:
+        res = save_candidate_pdf(cand["candidate_id"], f)
+        if res["status"] != "success":
+            return JsonResponse(res, status=400)
+        saved.append(res["file"])
+
+    return JsonResponse({"status": "success", "uploaded": saved})
+
+
+def candidate_pdfs_download_api(request, filename):
+    """GET /api/candidate/pdfs/download/<filename>/ - Download a PDF from the candidate's own space."""
+    cand = get_authenticated_candidate(request)
+    if not cand:
+        return JsonResponse({"status": "error", "message": "Unauthorized"}, status=401)
+    path = resolve_candidate_pdf_path(cand["candidate_id"], filename)
+    if not path:
+        raise Http404("File not found")
+    return FileResponse(open(path, "rb"), as_attachment=True, filename=path.name)
+
+
+def candidate_pdfs_preview_api(request, filename):
+    """GET /api/candidate/pdfs/preview/<filename>/ - Preview a PDF inline from the candidate's own space."""
+    cand = get_authenticated_candidate(request)
+    if not cand:
+        return JsonResponse({"status": "error", "message": "Unauthorized"}, status=401)
+    path = resolve_candidate_pdf_path(cand["candidate_id"], filename)
+    if not path:
+        raise Http404("File not found")
+    return FileResponse(open(path, "rb"), content_type="application/pdf")
+
+
+@csrf_exempt
+def candidate_pdfs_delete_api(request):
+    """POST /api/candidate/pdfs/delete/ - Delete a PDF from the candidate's own space."""
+    cand = get_authenticated_candidate(request)
+    if not cand:
+        return JsonResponse({"status": "error", "message": "Unauthorized"}, status=401)
+    if request.method != "POST":
+        return HttpResponseBadRequest("POST required")
+    try:
+        body = json.loads(request.body.decode("utf-8")) if request.body else {}
+    except Exception:
+        body = {}
+    filename = body.get("filename", "")
+    if not filename or not delete_candidate_pdf(cand["candidate_id"], filename):
+        return JsonResponse({"status": "error", "message": "File not found"}, status=404)
+    return JsonResponse({"status": "success", "message": "Deleted"})

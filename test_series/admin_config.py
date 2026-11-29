@@ -1,12 +1,20 @@
 """
 Admin Configuration for UPSC Test Series:
-Manages global MCQ counts, section allocations, passing criteria, and credentials.
+Manages global MCQ counts, section allocations, passing criteria, course/subject visibility, and credentials.
 """
 import json
 from pathlib import Path
 from typing import Dict, Any, List
+from test_series.models import UPSC_SUBJECTS, EXAM_SERIES_REGISTRY
 
 CONFIG_FILE = Path(__file__).resolve().parent / "admin_config.json"
+
+DEFAULT_COURSES_CONFIG = {
+    "UPSC": {"enabled": False, "enabled_subjects": []},
+    "State_PCS": {"enabled": False, "enabled_subjects": []},
+    "SSC": {"enabled": False, "enabled_subjects": []},
+    "Banking": {"enabled": False, "enabled_subjects": []},
+}
 
 DEFAULT_CONFIG = {
     "admin_username": "admin_1112",
@@ -19,6 +27,9 @@ DEFAULT_CONFIG = {
     "passing_percentage": 60.0,
     "time_per_question_seconds": 120,
     "allow_dynamic_rag_fallback": True,
+    "courses_config": DEFAULT_COURSES_CONFIG,
+    "custom_courses": {},
+    "custom_subjects": {},
     "subject_mcq_limits": {
         "Indian_Polity": {"max_questions": 50, "default_questions": 10},
         "History": {"max_questions": 50, "default_questions": 10},
@@ -41,6 +52,10 @@ def load_admin_config() -> Dict[str, Any]:
                 # Merge defaults for any missing keys
                 cfg = dict(DEFAULT_CONFIG)
                 cfg.update(data)
+                if "courses_config" not in data:
+                    cfg["courses_config"] = {
+                        k: dict(v) for k, v in DEFAULT_COURSES_CONFIG.items()
+                    }
                 return cfg
         except Exception:
             pass
@@ -57,6 +72,45 @@ def save_admin_config(new_config: Dict[str, Any]) -> Dict[str, Any]:
     except Exception as e:
         print("[ADMIN CONFIG] Failed to save config:", e)
     return cfg
+
+
+def get_all_subjects_merged() -> Dict[str, Any]:
+    """Return built-in UPSC_SUBJECTS merged with any admin-created custom subjects."""
+    cfg = load_admin_config()
+    merged = {k: dict(v) for k, v in UPSC_SUBJECTS.items()}
+    custom_subjects = cfg.get("custom_subjects") or {}
+    for sid, sinfo in custom_subjects.items():
+        merged[sid] = dict(sinfo)
+    return merged
+
+
+def get_all_courses_merged() -> Dict[str, Any]:
+    """Return built-in EXAM_SERIES_REGISTRY merged with custom courses and visibility config."""
+    cfg = load_admin_config()
+    courses_cfg = cfg.get("courses_config") or {}
+    all_subjects = get_all_subjects_merged()
+
+    merged = {}
+    for cid, cinfo in EXAM_SERIES_REGISTRY.items():
+        entry = dict(cinfo)
+        entry["subjects"] = all_subjects
+        c_state = courses_cfg.get(cid, {"enabled": False, "enabled_subjects": []})
+        entry["enabled"] = bool(c_state.get("enabled", False))
+        entry["enabled_subjects"] = list(c_state.get("enabled_subjects", []))
+        entry["is_custom"] = False
+        merged[cid] = entry
+
+    custom_courses = cfg.get("custom_courses") or {}
+    for cid, cinfo in custom_courses.items():
+        entry = dict(cinfo)
+        entry["subjects"] = all_subjects
+        c_state = courses_cfg.get(cid, {"enabled": False, "enabled_subjects": []})
+        entry["enabled"] = bool(c_state.get("enabled", False))
+        entry["enabled_subjects"] = list(c_state.get("enabled_subjects", []))
+        entry["is_custom"] = True
+        merged[cid] = entry
+
+    return merged
 
 
 def verify_admin_credentials(username: str, password: str) -> bool:

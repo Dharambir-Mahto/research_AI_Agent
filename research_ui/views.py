@@ -97,6 +97,9 @@ async def get_or_create_agent():
 
 def index(request):
     """Main dashboard page."""
+    from test_series.candidate_auth import get_authenticated_candidate
+    candidate = get_authenticated_candidate(request)
+
     reports_count = len(_get_reports_list())
     uploads_count = 0
     if UPLOAD_DIR.exists():
@@ -108,12 +111,16 @@ def index(request):
         "research_dir": str(RESEARCH_DIR),
         "upload_dir": str(UPLOAD_DIR),
         "vault_count": vault_count,
+        "candidate": candidate,
     }
     return render(request, "research_ui/index.html", context)
 
 
 def test_series_view(request):
     """Test Series dashboard page."""
+    from test_series.candidate_auth import get_authenticated_candidate
+    candidate = get_authenticated_candidate(request)
+
     reports_count = len(_get_reports_list())
     uploads_count = 0
     if UPLOAD_DIR.exists():
@@ -125,6 +132,7 @@ def test_series_view(request):
         "research_dir": str(RESEARCH_DIR),
         "upload_dir": str(UPLOAD_DIR),
         "vault_count": vault_count,
+        "candidate": candidate,
     }
     return render(request, "research_ui/test_series.html", context)
 
@@ -813,6 +821,8 @@ async def chat_api(request):
             "conversation_title": conv_record.get("title", ""),
         })
     except Exception as error:
+        import traceback
+        traceback.print_exc()
         return JsonResponse({
             "status": "error",
             "message": str(error),

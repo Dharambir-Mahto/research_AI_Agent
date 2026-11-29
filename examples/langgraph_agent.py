@@ -80,7 +80,7 @@ async def main():
     graph = build_agent_graph()
 
     config = VoiceConfig(
-        model=os.getenv("GEMINI_VOICE_MODEL", "gemini-2.5-flash-native-audio-latest"),
+        model=os.getenv("GEMINI_VOICE_MODEL", "gemini-3.8-live"),
         voice_name="Kore",
         system_instruction=(
             "You are the voice interface for an enterprise workflow agent. "

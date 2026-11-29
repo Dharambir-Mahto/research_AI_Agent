@@ -45,7 +45,7 @@ chromadb
 langchain-chroma
 neo4j
 langchain-neo4j
-neurotrace
+# neurotrace (not available on PyPI and not referenced in codebase)
 
 # Testing & Quality Assurance
 pytest

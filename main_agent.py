@@ -17,7 +17,7 @@ BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env", override=True)
 
 API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
-MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
 
 if not API_KEY:
     raise ValueError("GEMINI_API_KEY not found. Check your .env file.")
@@ -65,12 +65,12 @@ async def initialize_agent():
     - Failure: Return the exact SAVE_FAILED error.
 
     SECTION 2: DOCUMENT OPERATIONS & INSPECTION
-    - Always inspect or modify active documents in 'uploads/' using the document tools: 'run_saved_script', 'write_and_execute_script', 'list_available_scripts'.
-    - Script Reuse Rule: Always check 'doc_scripts/' first. If an existing script already handles the requested operation (such as remove_pages.py, revert_pages.py, edit_text.py, convert_document.py, add_signature.py, compress_pdf.py, get_doc_info.py, or any previously saved script), you MUST call 'run_saved_script' and NEVER create a new one. Only use 'write_and_execute_script' when no existing script can perform the task.
-    - Document Info & Questions: If the user asks about the document's file size, page count, structure, or content, execute 'get_doc_info.py' (or a quick inspection script) and directly answer their question with the exact file size and details.
+    - Always inspect or modify active documents in 'uploads/' using 'write_and_execute_script'.
+    - Single Script Rule: Only ONE Python file ('doc_scripts/doc_operation.py') is used in 'doc_scripts/'. Always call 'write_and_execute_script' to update 'doc_scripts/doc_operation.py' with the Python code for the current operation and execute it. Never create multiple .py files in 'doc_scripts/'.
+    - Document Info & Questions: If the user asks about the document's file size, page count, structure, or content, execute an inspection script via 'write_and_execute_script' and directly answer their question with the exact file size and details.
     - When compressing or resizing a document, always clearly state the original size, the compressed size (in KB/MB), and the percentage saved in your response.
     - When removing pages, strictly use the actual page count numbers returned by the script execution stdout. State the exact original page count, how many and which pages were removed, and the exact remaining page count. Do not fabricate or invent page numbers.
-    - When the user asks to revert or restore pages (e.g., "revert back page 3"), look at documents in 'uploads/'. If 'uploads/trimmed_...pdf' is active and an earlier version exists, use 'revert_pages.py' or generate a script to restore the page from the original into the active document.
+    - When the user asks to revert or restore pages (e.g., "revert back page 3"), look at documents in 'uploads/'. If 'uploads/trimmed_...pdf' is active and an earlier version exists, write and execute a script to restore the page from the original into the active document.
     - Modification scripts must save the output file inside the 'uploads/' directory with a descriptive prefix (e.g., 'reverted_', 'trimmed_', 'edited_', 'signed_', 'converted_', 'compressed_').
     - Modification scripts must print: SAVED: uploads/<output_filename>
     - In your conversational response to the user, do not show folder paths (such as 'uploads/'). Do not output markdown links, download links, or phrases like 'You can download the file below'. Refer to files only by their clean filename. The UI automatically renders the dedicated Download and Preview buttons for the modified document.
@@ -156,7 +156,10 @@ async def initialize_agent():
     """
 
 
-    await browser.start()
+    try:
+        await browser.start()
+    except Exception as e:
+        print(f"[BROWSER] Warning: could not start headless browser: {e}")
     try:
         await mcp.connect()
     except Exception as e:
@@ -184,8 +187,8 @@ async def initialize_agent():
 
     summarizer = SummarizationMiddleware(
         model=llm,
-        trigger=("tokens", 4000),
-        keep=("messages", 5),
+        trigger=("tokens", 32000),   # 32000 tokens trigger so page reads don't trigger constant summarization
+        keep=("messages", 8),
     )
 
     agent = create_agent(
@@ -241,6 +244,7 @@ async def ask_gemini(
         user_content = base_content
 
     config = {"configurable": {"thread_id": thread_id}}
+    print(f"\n[AGENT] Processing query on thread '{thread_id}': '{user_content[:80]}...'")
 
     response = await agent.ainvoke(
         {"messages": [{"role": "user", "content": user_content}]},

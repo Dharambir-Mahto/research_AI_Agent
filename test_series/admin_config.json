@@ -18,6 +18,35 @@
   "passing_percentage": 60.0,
   "time_per_question_seconds": 120,
   "allow_dynamic_rag_fallback": true,
+  "courses_config": {
+    "UPSC": {
+      "enabled": true,
+      "enabled_subjects": [
+        "Indian_Polity",
+        "History",
+        "Geography",
+        "Economy",
+        "Environment",
+        "Science_and_Technology",
+        "Art_and_Culture",
+        "Ethics"
+      ]
+    },
+    "State_PCS": {
+      "enabled": false,
+      "enabled_subjects": []
+    },
+    "SSC": {
+      "enabled": false,
+      "enabled_subjects": []
+    },
+    "Banking": {
+      "enabled": false,
+      "enabled_subjects": []
+    }
+  },
+  "custom_courses": {},
+  "custom_subjects": {},
   "subject_mcq_limits": {
     "Indian_Polity": {
       "max_questions": 50,

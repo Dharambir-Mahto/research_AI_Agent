@@ -1383,25 +1383,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Universal progression that fits ANY task (web, directory, files, math, Q&A)
         const universalPhases = [
-            { sec: 0, text: "Understanding instructions and planning actions...", mode: "Intent Analysis" },
-            { sec: 3, text: "Executing operations with active tools & environment...", mode: "Tool Execution" },
-            { sec: 8, text: "Processing data and cross-referencing context...", mode: "Context Synthesis" },
-            { sec: 14, text: "Synthesizing output and preparing response...", mode: "Response Formulation" },
+            { sec: 0, text: "Understanding instructions and planning research...", mode: "Intent Analysis" },
+            { sec: 3, text: "Searching web sources and compiling links...", mode: "Web Intelligence" },
+            { sec: 8, text: "Reading web pages and extracting evidence...", mode: "Source Ingestion" },
+            { sec: 18, text: "Cross-referencing data and analyzing insights...", mode: "Deep Synthesis" },
+            { sec: 28, text: "Synthesizing comprehensive executive report...", mode: "Report Generation" },
+            { sec: 45, text: "Formatting citations, formulas and references...", mode: "Finalizing Output" },
         ];
 
         progressTimer = setInterval(() => {
             currentSeconds++;
             if (timerElem) timerElem.textContent = `${currentSeconds}s`;
 
-            if (currentSeconds === 3 && statusText && modeBadge) {
-                statusText.textContent = universalPhases[1].text;
-                modeBadge.textContent = universalPhases[1].mode;
-            } else if (currentSeconds === 8 && statusText && modeBadge) {
-                statusText.textContent = universalPhases[2].text;
-                modeBadge.textContent = universalPhases[2].mode;
-            } else if (currentSeconds === 14 && statusText && modeBadge) {
-                statusText.textContent = universalPhases[3].text;
-                modeBadge.textContent = universalPhases[3].mode;
+            for (let i = universalPhases.length - 1; i >= 0; i--) {
+                if (currentSeconds >= universalPhases[i].sec) {
+                    if (statusText && statusText.textContent !== universalPhases[i].text) {
+                        statusText.textContent = universalPhases[i].text;
+                    }
+                    if (modeBadge && modeBadge.textContent !== universalPhases[i].mode) {
+                        modeBadge.textContent = universalPhases[i].mode;
+                    }
+                    break;
+                }
             }
         }, 1000);
     }
@@ -2081,7 +2084,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 recognition = new SpeechRecognition();
                 recognition.continuous = true;
                 recognition.interimResults = true;
-                recognition.lang = 'en-US';
+                recognition.lang = navigator.language || 'en-US';
 
                 recognition.onstart = () => {
                     isListening = true;
@@ -2299,6 +2302,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 closeVoicePopup();
             }
         });
+
+        window.openVoicePopup = openVoicePopup;
+        window.closeVoicePopup = closeVoicePopup;
+        window.toggleVoiceModal = function(open) {
+            if (open) {
+                openVoicePopup();
+            } else {
+                closeVoicePopup();
+            }
+        };
     }
 
     // --- Window Global Bindings for VEDORA AI V2.5 UI & Inline Triggers ---
@@ -2407,40 +2420,6 @@ document.addEventListener('DOMContentLoaded', () => {
             drawer.classList.add('translate-x-full');
             if (backdrop) setTimeout(() => backdrop.classList.add('hidden'), 280);
         }
-    };
-
-    window.toggleVoiceModal = function(open) {
-        const modal = document.getElementById('voiceModal');
-        if (!modal) return;
-        if (open) {
-            const transcript = document.getElementById('voiceLiveTranscript');
-            if (transcript) transcript.textContent = '"Say a research prompt or document operation..."';
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        } else {
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-    };
-
-    window.simulateVoiceTranscript = function() {
-        const transcriptEl = document.getElementById('voiceLiveTranscript');
-        if (!transcriptEl) return;
-        const sampleText = 'Compare latest research findings and synthesize into executive summary.';
-        let idx = 0;
-        transcriptEl.textContent = '"';
-        const interval = setInterval(() => {
-            transcriptEl.textContent += sampleText[idx];
-            idx++;
-            if (idx >= sampleText.length) {
-                clearInterval(interval);
-                transcriptEl.textContent += '"';
-                setTimeout(() => {
-                    window.toggleVoiceModal(false);
-                    window.executePrompt(sampleText);
-                }, 500);
-            }
-        }, 18);
     };
 
     window.toggleCapability = function(btn) {

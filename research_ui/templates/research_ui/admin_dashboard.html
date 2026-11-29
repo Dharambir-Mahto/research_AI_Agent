@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Admin Dashboard — VEDORA UPSC Test Series Management</title>
-  
+  <title>Admin Panel — VEDORA Test Series Management</title>
+
   <script>
     (function() {
       try {
@@ -42,368 +42,739 @@
       }
     };
   </script>
-</head>
-<body class="bg-canvas-light dark:bg-canvas-dark text-gray-900 dark:text-gray-100 font-sans min-h-screen flex flex-col selection:bg-indigo-500/30">
 
-  <!-- Admin Top Header -->
-  <header class="h-16 border-b border-gray-200/80 dark:border-white/[0.08] bg-white/70 dark:bg-[#0c0d0f]/80 backdrop-blur-xl px-4 sm:px-8 flex items-center justify-between shrink-0 sticky top-0 z-30">
-    <div class="flex items-center gap-3.5">
-      <a href="{% url 'research_ui:index' %}" class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-600 to-cyan-500 flex items-center justify-center shadow-md shadow-indigo-500/25 shrink-0 hover:scale-105 transition-transform" title="VEDORA.ai">
-        <!-- Modern Geometric VEDORA V Emblem -->
-        <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M4 4.5L12 20L20 4.5H15.8L12 13.5L8.2 4.5H4Z" fill="white" />
-          <path d="M12 5.5L13.8 9.5L12 11.2L10.2 9.5Z" fill="#38BDF8" />
-        </svg>
-      </a>
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="font-display font-bold tracking-tight text-[15px] text-gray-900 dark:text-gray-100">VEDORA<span class="text-indigo-500 dark:text-indigo-400">.ai</span></span>
-          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/20">Admin Panel</span>
+  <style>
+    /* Dropdown & Select Options Visibility Fix:
+       Always force black/dark text on white background for all select options and dropdowns */
+    select {
+      color: #111827;
+    }
+    .dark select {
+      color: #f3f4f6;
+    }
+    select option,
+    select optgroup {
+      background-color: #ffffff !important;
+      color: #111827 !important;
+      font-weight: 500 !important;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.3); border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); }
+  </style>
+</head>
+<body class="bg-gray-50 dark:bg-canvas-dark text-gray-900 dark:text-gray-100 font-sans h-screen overflow-hidden flex selection:bg-indigo-500/30">
+
+  <!-- Mobile Drawer Backdrop -->
+  <div id="adminDrawerBackdrop" onclick="toggleAdminDrawer(false)" class="fixed inset-0 bg-black/60 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+  <!-- LEFT SIDEBAR DRAWER -->
+  <aside id="adminDrawer" class="fixed lg:static inset-y-0 left-0 z-50 w-72 shrink-0 bg-white dark:bg-[#0c0d0f] border-r border-gray-200/90 dark:border-white/[0.08] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+    <!-- Brand Header -->
+    <div class="h-16 px-5 border-b border-gray-200/80 dark:border-white/[0.08] flex items-center justify-between shrink-0">
+      <div class="flex items-center gap-3">
+        <a href="{% url 'research_ui:index' %}" class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-600 to-cyan-500 flex items-center justify-center shadow-md shadow-indigo-500/25 shrink-0 hover:scale-105 transition-transform" title="VEDORA.ai">
+          <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 4.5L12 20L20 4.5H15.8L12 13.5L8.2 4.5H4Z" fill="white" />
+            <path d="M12 5.5L13.8 9.5L12 11.2L10.2 9.5Z" fill="#38BDF8" />
+          </svg>
+        </a>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-display font-bold tracking-tight text-sm text-gray-900 dark:text-white">VEDORA<span class="text-indigo-500">.ai</span></span>
+            <span class="px-1.5 py-0.5 rounded-md text-[9px] font-mono font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/20">ADMIN</span>
+          </div>
+          <p class="text-[10px] text-gray-500 dark:text-gray-400">Test Series Control</p>
         </div>
-        <p class="text-[10px] text-gray-500 dark:text-gray-400 hidden sm:block">UPSC RAG Pipeline &amp; MCQ Management</p>
       </div>
+      <button onclick="toggleAdminDrawer(false)" class="lg:hidden p-1.5 rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-white/[0.06] cursor-pointer">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
     </div>
 
-    <!-- Header Actions -->
-    <div class="flex items-center gap-3">
-      <a href="{% url 'research_ui:test_series' %}" target="_blank" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-white/[0.04] hover:bg-gray-200 dark:hover:bg-white/[0.08] text-xs font-semibold text-gray-700 dark:text-gray-200 transition-colors">
-        <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-        <span>Open Candidate Portal</span>
-      </a>
+    <!-- Drawer Navigation Sections -->
+    <nav class="flex-1 overflow-y-auto px-3.5 py-4 space-y-1.5">
+      <div class="px-3 pb-1.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-gray-400">Admin Sections</div>
 
-      <!-- Theme Switcher -->
-      <button onclick="cycleTheme()" id="themeCycleBtn" class="p-2 rounded-xl bg-gray-100 dark:bg-white/[0.04] text-gray-600 dark:text-gray-300 hover:text-indigo-500 transition-colors cursor-pointer" title="Switch Theme">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+      <button type="button" onclick="navigateSection('overview')" id="navBtn-overview" class="drawer-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-left">
+        <span class="text-base">📊</span>
+        <div class="flex-1 min-w-0">
+          <div class="truncate">Dashboard Overview</div>
+          <div class="text-[10px] opacity-75 font-normal truncate">Live status &amp; summary</div>
+        </div>
       </button>
 
-      <!-- Admin Identity & Logout -->
-      <div class="flex items-center gap-2 pl-2 border-l border-gray-200 dark:border-white/[0.08]">
-        <div class="hidden sm:block text-right">
-          <div class="text-xs font-bold text-gray-900 dark:text-white">admin_1112</div>
-          <div class="text-[9px] text-emerald-500 font-mono">Authenticated</div>
+      <button type="button" onclick="navigateSection('courses')" id="navBtn-courses" class="drawer-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-left">
+        <span class="text-base">🎓</span>
+        <div class="flex-1 min-w-0">
+          <div class="truncate">Courses &amp; Subjects</div>
+          <div class="text-[10px] opacity-75 font-normal truncate">Enable/disable portal visibility</div>
         </div>
-        <a href="{% url 'research_ui:ts_admin_logout' %}" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold transition-colors cursor-pointer" title="Sign Out">
-          Sign Out
+        <span id="drawerEnabledCoursesBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-indigo-500/15 text-indigo-500">{{ enabled_courses_count }}</span>
+      </button>
+
+      <button type="button" onclick="navigateSection('mcq-config')" id="navBtn-mcq-config" class="drawer-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-left">
+        <span class="text-base">⚙️</span>
+        <div class="flex-1 min-w-0">
+          <div class="truncate">MCQ &amp; Marking Config</div>
+          <div class="text-[10px] opacity-75 font-normal truncate">Counts, limits &amp; cutoffs</div>
+        </div>
+      </button>
+
+      <button type="button" onclick="navigateSection('pdf-ingestion')" id="navBtn-pdf-ingestion" class="drawer-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-left">
+        <span class="text-base">📚</span>
+        <div class="flex-1 min-w-0">
+          <div class="truncate">PDF Ingestion &amp; RAG</div>
+          <div class="text-[10px] opacity-75 font-normal truncate">Upload materials &amp; vector store</div>
+        </div>
+      </button>
+
+      <button type="button" onclick="navigateSection('analytics')" id="navBtn-analytics" class="drawer-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-left">
+        <span class="text-base">📈</span>
+        <div class="flex-1 min-w-0">
+          <div class="truncate">Candidate Sessions</div>
+          <div class="text-[10px] opacity-75 font-normal truncate">Results &amp; attempt logs</div>
+        </div>
+      </button>
+
+      <div class="pt-4 mt-4 border-t border-gray-200/80 dark:border-white/[0.06]">
+        <div class="px-3 pb-1.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-gray-400">Quick Links</div>
+        <a href="{% url 'research_ui:test_series' %}" target="_blank" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.05] transition-colors">
+          <span class="flex items-center gap-2.5">
+            <span>🌐</span>
+            <span>Candidate Portal</span>
+          </span>
+          <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
         </a>
       </div>
+    </nav>
+
+    <!-- Drawer Footer: Admin Identity -->
+    <div class="p-4 border-t border-gray-200/80 dark:border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
+      <div class="min-w-0">
+        <div class="text-xs font-bold text-gray-900 dark:text-white truncate">admin_1112</div>
+        <div class="text-[10px] text-emerald-500 font-mono">Authenticated</div>
+      </div>
+      <a href="{% url 'research_ui:ts_admin_logout' %}" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold transition-colors cursor-pointer shrink-0">
+        Sign Out
+      </a>
     </div>
-  </header>
+  </aside>
 
-  <!-- Main Container -->
-  <main class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-8 space-y-7">
-    
-    <!-- Top Stats Overview -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-      <div class="p-5 rounded-2xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-xs">
-        <div class="text-xs text-gray-400">UPSC Subjects</div>
-        <div class="text-2xl font-bold font-display text-gray-900 dark:text-white mt-1">8 Core</div>
-        <div class="text-[11px] text-indigo-500 font-medium mt-1">Syllabus Complete</div>
+  <!-- MAIN CONTENT AREA -->
+  <div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+
+    <!-- Top Header Bar -->
+    <header class="h-16 border-b border-gray-200/80 dark:border-white/[0.08] bg-white/80 dark:bg-[#0c0d0f]/80 backdrop-blur-xl px-4 sm:px-7 flex items-center justify-between shrink-0 z-30">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleAdminDrawer(true)" class="lg:hidden p-2 rounded-xl bg-gray-100 dark:bg-white/[0.05] text-gray-700 dark:text-gray-200 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div>
+          <h1 id="pageHeaderTitle" class="font-display font-bold text-base sm:text-lg text-gray-900 dark:text-white leading-tight">Dashboard Overview</h1>
+          <p id="pageHeaderSubtitle" class="text-[11px] text-gray-500 dark:text-gray-400 hidden sm:block">Control courses, subjects, MCQs, and RAG ingestion from one place</p>
+        </div>
       </div>
 
-      <div class="p-5 rounded-2xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-xs">
-        <div class="text-xs text-gray-400">Total Chunks Indexed</div>
-        <div id="statTotalChunks" class="text-2xl font-bold font-display text-emerald-500 mt-1">{{ stats.total_chunks|default:"24" }}</div>
-        <div class="text-[11px] text-gray-400 mt-1">ChromaDB Vector Store</div>
+      <div class="flex items-center gap-2.5">
+        <a href="{% url 'research_ui:test_series' %}" target="_blank" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 text-xs font-semibold text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/20 transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          <span>Preview Candidate Portal</span>
+        </a>
+
+        <button onclick="cycleTheme()" id="themeCycleBtn" class="p-2 rounded-xl bg-gray-100 dark:bg-white/[0.05] text-gray-700 dark:text-gray-300 hover:text-indigo-500 transition-colors cursor-pointer" title="Switch Theme">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Section Pages Container -->
+    <main class="flex-1 overflow-y-auto p-4 sm:p-7 space-y-6">
+
+      <!-- Toast Notification Banner -->
+      <div id="adminToast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-semibold shadow-xl flex items-center gap-2.5 transition-all">
+        <span id="adminToastIcon">✅</span>
+        <span id="adminToastText">Saved successfully</span>
       </div>
 
-      <div class="p-5 rounded-2xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-xs">
-        <div class="text-xs text-gray-400">Configured Max MCQs</div>
-        <div id="statMaxMCQs" class="text-2xl font-bold font-display text-cyan-500 mt-1">{{ config.max_questions_per_test|default:"50" }} Qs</div>
-        <div class="text-[11px] text-gray-400 mt-1">Per Section Limit</div>
-      </div>
-
-      <div class="p-5 rounded-2xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-xs">
-        <div class="text-xs text-gray-400">Candidate Test Sessions</div>
-        <div id="statTotalSessions" class="text-2xl font-bold font-display text-purple-500 mt-1">{{ sessions|length|default:"0" }}</div>
-        <div class="text-[11px] text-gray-400 mt-1">Attempts Logged</div>
-      </div>
-    </div>
-
-    <!-- Tab Navigation -->
-    <div class="flex items-center gap-2 border-b border-gray-200 dark:border-white/[0.08] pb-1">
-      <button onclick="switchTab('mcq-config')" id="tabBtn-mcq-config" class="tab-nav px-4 py-2.5 rounded-xl text-xs font-bold transition-all bg-indigo-600 text-white shadow-xs cursor-pointer">
-        ⚙️ Section MCQ Configuration
-      </button>
-      <button onclick="switchTab('pdf-ingestion')" id="tabBtn-pdf-ingestion" class="tab-nav px-4 py-2.5 rounded-xl text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all cursor-pointer">
-        📚 PDF Ingestion &amp; Vector Store
-      </button>
-      <button onclick="switchTab('analytics')" id="tabBtn-analytics" class="tab-nav px-4 py-2.5 rounded-xl text-xs font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all cursor-pointer">
-        📊 Candidate Sessions &amp; Results
-      </button>
-    </div>
-
-    <!-- TAB 1: MCQ CONFIGURATION (INCREASE MCQs IN EVERY SECTION) -->
-    <div id="tabContent-mcq-config" class="space-y-6">
-      
-      <!-- General MCQ Count Increase Card -->
-      <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-sm space-y-6">
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-gray-100 dark:border-white/[0.06]">
-          <div>
-            <h3 class="font-display font-bold text-base text-gray-900 dark:text-white flex items-center gap-2">
-              <span>📈</span>
-              <span>Increase &amp; Configure MCQ Counts in Every Section</span>
-            </h3>
-            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-              Customize the selectable question counts, section maximums, and scoring parameters available to candidates.
-            </p>
+      <!-- =========================================================
+           PAGE 1: DASHBOARD OVERVIEW
+           ========================================================= -->
+      <section id="sectionPage-overview" class="admin-section-page space-y-6">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-5 rounded-2xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-xs">
+            <div class="text-xs text-gray-500 dark:text-gray-400">Active Courses on Portal</div>
+            <div id="overviewActiveCourses" class="text-2xl font-bold font-display text-indigo-600 dark:text-indigo-400 mt-1">{{ enabled_courses_count }} / {{ courses|length }}</div>
+            <div class="text-[11px] text-gray-400 mt-1">Visible to Candidates</div>
           </div>
-          <button onclick="saveMCQConfig()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition-all cursor-pointer">
-            Save &amp; Apply Changes Live
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-xs">
+            <div class="text-xs text-gray-500 dark:text-gray-400">Enabled Subjects</div>
+            <div id="overviewActiveSubjects" class="text-2xl font-bold font-display text-cyan-600 dark:text-cyan-400 mt-1">{{ enabled_subjects_total }}</div>
+            <div class="text-[11px] text-gray-400 mt-1">Across Active Courses</div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-xs">
+            <div class="text-xs text-gray-500 dark:text-gray-400">Total Chunks Indexed</div>
+            <div id="statTotalChunks" class="text-2xl font-bold font-display text-emerald-600 dark:text-emerald-400 mt-1">{{ stats.total_chunks|default:"0" }}</div>
+            <div class="text-[11px] text-gray-400 mt-1">ChromaDB Vector Store</div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-xs">
+            <div class="text-xs text-gray-500 dark:text-gray-400">Candidate Sessions</div>
+            <div id="statTotalSessions" class="text-2xl font-bold font-display text-purple-600 dark:text-purple-400 mt-1">{{ sessions|length|default:"0" }}</div>
+            <div class="text-[11px] text-gray-400 mt-1">Attempts Logged</div>
+          </div>
+        </div>
+
+        <!-- Candidate Portal Live Status Card -->
+        <div class="p-6 rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display font-bold text-base text-gray-900 dark:text-white">Candidate Portal Visibility Status</h2>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Only the courses and subjects enabled below are visible on the Candidate Portal.</p>
+            </div>
+            <button onclick="navigateSection('courses')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-colors cursor-pointer shrink-0">
+              Manage Courses &amp; Subjects &rarr;
+            </button>
+          </div>
+
+          <div id="overviewVisibilityGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Quick Navigation Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <button onclick="navigateSection('courses')" class="p-5 rounded-2xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] hover:border-indigo-500/50 text-left transition-all cursor-pointer group">
+            <div class="text-2xl mb-2">🎓</div>
+            <div class="font-display font-bold text-sm text-gray-900 dark:text-white group-hover:text-indigo-500">Courses &amp; Subjects</div>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Enable/disable courses or add new subjects for candidates.</p>
+          </button>
+
+          <button onclick="navigateSection('mcq-config')" class="p-5 rounded-2xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] hover:border-indigo-500/50 text-left transition-all cursor-pointer group">
+            <div class="text-2xl mb-2">⚙️</div>
+            <div class="font-display font-bold text-sm text-gray-900 dark:text-white group-hover:text-indigo-500">MCQ &amp; Marking</div>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Configure question counts, negative marking &amp; cutoffs.</p>
+          </button>
+
+          <button onclick="navigateSection('pdf-ingestion')" class="p-5 rounded-2xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] hover:border-indigo-500/50 text-left transition-all cursor-pointer group">
+            <div class="text-2xl mb-2">📚</div>
+            <div class="font-display font-bold text-sm text-gray-900 dark:text-white group-hover:text-indigo-500">PDF Ingestion</div>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Upload study materials &amp; PYQs to ChromaDB RAG.</p>
+          </button>
+
+          <button onclick="navigateSection('analytics')" class="p-5 rounded-2xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] hover:border-indigo-500/50 text-left transition-all cursor-pointer group">
+            <div class="text-2xl mb-2">📈</div>
+            <div class="font-display font-bold text-sm text-gray-900 dark:text-white group-hover:text-indigo-500">Candidate Sessions</div>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Inspect test attempts, scores &amp; accuracy logs.</p>
           </button>
         </div>
+      </section>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 text-xs">
+      <!-- =========================================================
+           PAGE 2: COURSES & SUBJECTS MANAGER
+           ========================================================= -->
+      <section id="sectionPage-courses" class="admin-section-page hidden space-y-6">
+        <!-- Top Action Bar -->
+        <div class="p-5 rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-              Available Question Count Options
-            </label>
-            <input type="text" id="cfgAvailableCounts" value="{{ config.available_question_counts|join:', ' }}" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-sm text-gray-900 dark:text-white font-mono focus:outline-none focus:border-indigo-500" placeholder="5, 10, 15, 20, 25, 30, 50" />
-            <span class="text-[10px] text-gray-400 mt-1 block">Comma-separated question numbers candidates can pick from (e.g. 5, 10, 20, 25, 50, 100)</span>
+            <h2 class="font-display font-bold text-base text-gray-900 dark:text-white">Course &amp; Subject Visibility Manager</h2>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              By default, nothing is shown on the Candidate Portal. Enable a course and check the subjects you want candidates to see.
+            </p>
           </div>
-
-          <div>
-            <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-              Default Questions per Test
-            </label>
-            <input type="number" id="cfgDefaultCount" value="{{ config.default_question_count|default:10 }}" min="1" max="100" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-sm text-gray-900 dark:text-white font-mono focus:outline-none focus:border-indigo-500" />
-            <span class="text-[10px] text-gray-400 mt-1 block">Pre-selected count when candidate starts a test</span>
-          </div>
-
-          <div>
-            <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
-              Global Maximum MCQs per Test
-            </label>
-            <input type="number" id="cfgMaxQuestions" value="{{ config.max_questions_per_test|default:50 }}" min="5" max="100" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-sm text-gray-900 dark:text-white font-mono focus:outline-none focus:border-indigo-500" />
-            <span class="text-[10px] text-gray-400 mt-1 block">Upper limit cap on generated MCQs</span>
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button type="button" onclick="openAddCourseModal()" class="px-3.5 py-2 rounded-xl bg-gray-100 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/[0.1] text-gray-900 dark:text-white text-xs font-semibold transition-colors cursor-pointer">
+              + Add Course
+            </button>
+            <button type="button" onclick="openAddSubjectModal()" class="px-3.5 py-2 rounded-xl bg-gray-100 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/[0.1] text-gray-900 dark:text-white text-xs font-semibold transition-colors cursor-pointer">
+              + Add Subject
+            </button>
+            <button type="button" onclick="saveCoursesVisibility()" id="saveCoursesBtn" class="px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition-all cursor-pointer">
+              Save &amp; Publish Changes
+            </button>
           </div>
         </div>
 
-        <!-- Marking Scheme Section -->
-        <div class="pt-2 border-t border-gray-100 dark:border-white/[0.06]">
-          <h4 class="text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-3">UPSC Marking &amp; Passing Parameters</h4>
+        <!-- Split Pane: Courses List (Left) + Subject Toggle Matrix (Right) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Courses List -->
+          <div class="lg:col-span-5 p-5 rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-sm space-y-3">
+            <div class="flex items-center justify-between pb-2 border-b border-gray-100 dark:border-white/[0.06]">
+              <h3 class="font-display font-bold text-sm text-gray-900 dark:text-white">All Test Series Courses</h3>
+              <span class="text-[11px] font-mono text-gray-400">Toggle to Enable</span>
+            </div>
+            <div id="adminCoursesList" class="space-y-2.5">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Selected Course Subjects Matrix -->
+          <div class="lg:col-span-7 p-5 rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-gray-100 dark:border-white/[0.06]">
+              <div>
+                <h3 id="selectedCourseHeader" class="font-display font-bold text-sm text-gray-900 dark:text-white">Select a Course</h3>
+                <p id="selectedCourseSubheader" class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Choose which subjects appear under this course</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="toggleAllSubjectsForSelected(true)" class="px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[11px] font-semibold cursor-pointer">
+                  Enable All
+                </button>
+                <button type="button" onclick="toggleAllSubjectsForSelected(false)" class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-[11px] font-semibold cursor-pointer">
+                  Disable All
+                </button>
+              </div>
+            </div>
+
+            <div id="courseSubjectsMatrix" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           PAGE 3: MCQ & MARKING CONFIGURATION
+           ========================================================= -->
+      <section id="sectionPage-mcq-config" class="admin-section-page hidden space-y-6">
+        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-sm space-y-6">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-gray-100 dark:border-white/[0.06]">
+            <div>
+              <h3 class="font-display font-bold text-base text-gray-900 dark:text-white flex items-center gap-2">
+                <span>📈</span>
+                <span>Configure MCQ Counts &amp; Marking Scheme</span>
+              </h3>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                Customize selectable question counts, section maximums, and scoring parameters available to candidates.
+              </p>
+            </div>
+            <button onclick="saveMCQConfig()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition-all cursor-pointer">
+              Save &amp; Apply Changes Live
+            </button>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 text-xs">
             <div>
-              <label class="block font-medium text-gray-700 dark:text-gray-300 mb-1.5">Marks for Correct Answer</label>
-              <input type="number" id="cfgMarksCorrect" step="0.1" value="{{ config.upsc_marks_per_correct|default:2.0 }}" class="w-full px-3.5 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] font-mono text-sm" />
-              <span class="text-[10px] text-gray-400">Standard UPSC: +2.00 marks</span>
+              <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Available Question Count Options</label>
+              <input type="text" id="cfgAvailableCounts" value="{{ config.available_question_counts|join:', ' }}" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-sm text-gray-900 dark:text-white font-mono focus:outline-none focus:border-indigo-500" placeholder="5, 10, 15, 20, 25, 30, 50" />
+              <span class="text-[10px] text-gray-400 mt-1 block">Comma-separated options (e.g. 5, 10, 20, 25, 50, 100)</span>
             </div>
 
             <div>
-              <label class="block font-medium text-gray-700 dark:text-gray-300 mb-1.5">Negative Marking Penalty</label>
-              <input type="number" id="cfgNegativePenalty" step="0.01" value="{{ config.upsc_negative_penalty|default:0.66 }}" class="w-full px-3.5 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] font-mono text-sm" />
-              <span class="text-[10px] text-gray-400">Standard UPSC penalty: -0.66 (1/3rd)</span>
+              <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Default Questions per Test</label>
+              <input type="number" id="cfgDefaultCount" value="{{ config.default_question_count|default:10 }}" min="1" max="100" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-sm text-gray-900 dark:text-white font-mono focus:outline-none focus:border-indigo-500" />
+              <span class="text-[10px] text-gray-400 mt-1 block">Pre-selected count when candidate starts a test</span>
             </div>
 
             <div>
-              <label class="block font-medium text-gray-700 dark:text-gray-300 mb-1.5">Passing Cutoff Percentage (%)</label>
-              <input type="number" id="cfgPassingPct" value="{{ config.passing_percentage|default:60.0 }}" class="w-full px-3.5 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] font-mono text-sm" />
-              <span class="text-[10px] text-gray-400">Benchmark for "Qualified" status</span>
+              <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Global Maximum MCQs per Test</label>
+              <input type="number" id="cfgMaxQuestions" value="{{ config.max_questions_per_test|default:50 }}" min="5" max="100" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-sm text-gray-900 dark:text-white font-mono focus:outline-none focus:border-indigo-500" />
+              <span class="text-[10px] text-gray-400 mt-1 block">Upper limit cap on generated MCQs</span>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-gray-100 dark:border-white/[0.06]">
+            <h4 class="text-xs font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-3">Marking &amp; Passing Parameters</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 text-xs">
+              <div>
+                <label class="block font-medium text-gray-700 dark:text-gray-300 mb-1.5">Marks for Correct Answer</label>
+                <input type="number" id="cfgMarksCorrect" step="0.1" value="{{ config.upsc_marks_per_correct|default:2.0 }}" class="w-full px-3.5 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] font-mono text-sm text-gray-900 dark:text-white" />
+                <span class="text-[10px] text-gray-400">Standard UPSC: +2.00 marks</span>
+              </div>
+
+              <div>
+                <label class="block font-medium text-gray-700 dark:text-gray-300 mb-1.5">Negative Marking Penalty</label>
+                <input type="number" id="cfgNegativePenalty" step="0.01" value="{{ config.upsc_negative_penalty|default:0.66 }}" class="w-full px-3.5 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] font-mono text-sm text-gray-900 dark:text-white" />
+                <span class="text-[10px] text-gray-400">Standard UPSC penalty: -0.66 (1/3rd)</span>
+              </div>
+
+              <div>
+                <label class="block font-medium text-gray-700 dark:text-gray-300 mb-1.5">Passing Cutoff Percentage (%)</label>
+                <input type="number" id="cfgPassingPct" value="{{ config.passing_percentage|default:60.0 }}" class="w-full px-3.5 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] font-mono text-sm text-gray-900 dark:text-white" />
+                <span class="text-[10px] text-gray-400">Benchmark for "Qualified" status</span>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Subject-Wise MCQ Allocations Table -->
-      <div class="p-6 rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-sm space-y-4">
-        <div>
-          <h4 class="font-display font-bold text-sm text-gray-900 dark:text-white">Section-Wise Question Limits &amp; Topic Bank</h4>
-          <p class="text-xs text-gray-500 dark:text-gray-400">Configure questions scale for each individual UPSC subject section</p>
-        </div>
+        <!-- Subject-Wise MCQ Allocations Table -->
+        <div class="p-6 rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-sm space-y-4">
+          <div>
+            <h4 class="font-display font-bold text-sm text-gray-900 dark:text-white">Section-Wise Question Limits &amp; Topic Bank</h4>
+            <p class="text-xs text-gray-500 dark:text-gray-400">Configure question scale for each subject section</p>
+          </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-gray-50 dark:bg-white/[0.02] text-gray-400 border-b border-gray-100 dark:border-white/[0.06]">
-              <tr>
-                <th class="py-2.5 px-3">Subject</th>
-                <th class="py-2.5 px-3">Curated Topics</th>
-                <th class="py-2.5 px-3">Max MCQs Allowed</th>
-                <th class="py-2.5 px-3">Status</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-100 dark:divide-white/[0.04]">
-              {% for sid, sinfo in subjects.items %}
-              <tr>
-                <td class="py-3 px-3 font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                  <span>{{ sinfo.icon }}</span>
-                  <span>{{ sinfo.display_name }}</span>
-                </td>
-                <td class="py-3 px-3 text-gray-500 dark:text-gray-400">
-                  {{ sinfo.topics|slice:":3"|join:", " }}...
-                </td>
-                <td class="py-3 px-3">
-                  <input type="number" id="subjectLimit_{{ sid }}" value="50" min="5" max="100" class="w-20 px-2 py-1 rounded-lg bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] font-mono text-center text-xs" />
-                </td>
-                <td class="py-3 px-3">
-                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-semibold">Active &middot; RAG Ready</span>
-                </td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- TAB 2: PDF INGESTION & DOCUMENT MANAGER -->
-    <div id="tabContent-pdf-ingestion" class="space-y-6 hidden">
-      
-      <!-- Direct PDF Uploader -->
-      <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-sm space-y-5">
-        <div>
-          <h3 class="font-display font-bold text-base text-gray-900 dark:text-white flex items-center gap-2">
-            <span>📤</span>
-            <span>Upload Real UPSC Study Materials &amp; PYQs</span>
-          </h3>
-          <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-            Upload subject textbooks or previous year question papers. They will be stored directly into the subject repository and ingested into the vector store.
-          </p>
-        </div>
-
-        <form id="pdfUploadForm" onsubmit="handlePDFUpload(event)" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div>
-              <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Target UPSC Subject</label>
-              <select id="uploadSubjectSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-gray-50 dark:bg-white/[0.02] text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-white/[0.06]">
+                <tr>
+                  <th class="py-2.5 px-3">Subject</th>
+                  <th class="py-2.5 px-3">Curated Topics</th>
+                  <th class="py-2.5 px-3">Max MCQs Allowed</th>
+                  <th class="py-2.5 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100 dark:divide-white/[0.04]">
                 {% for sid, sinfo in subjects.items %}
-                <option value="{{ sid }}">{{ sinfo.icon }} {{ sinfo.display_name }}</option>
+                <tr>
+                  <td class="py-3 px-3 font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                    <span>{{ sinfo.icon }}</span>
+                    <span>{{ sinfo.display_name }}</span>
+                  </td>
+                  <td class="py-3 px-3 text-gray-500 dark:text-gray-400">
+                    {{ sinfo.topics|slice:":3"|join:", " }}...
+                  </td>
+                  <td class="py-3 px-3">
+                    <input type="number" id="subjectLimit_{{ sid }}" value="50" min="5" max="100" class="w-20 px-2 py-1 rounded-lg bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] font-mono text-center text-xs text-gray-900 dark:text-white" />
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-semibold">Active &middot; RAG Ready</span>
+                  </td>
+                </tr>
                 {% endfor %}
-              </select>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           PAGE 4: PDF INGESTION & VECTOR STORE
+           ========================================================= -->
+      <section id="sectionPage-pdf-ingestion" class="admin-section-page hidden space-y-6">
+        <!-- Direct PDF Uploader -->
+        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-sm space-y-5">
+          <div>
+            <h3 class="font-display font-bold text-base text-gray-900 dark:text-white flex items-center gap-2">
+              <span>📤</span>
+              <span>Upload Study Materials &amp; PYQs</span>
+            </h3>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              Upload subject textbooks or previous year question papers. They will be stored directly into the subject repository and ingested into the vector store.
+            </p>
+          </div>
+
+          <form id="pdfUploadForm" onsubmit="handlePDFUpload(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div>
+                <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Target Subject</label>
+                <select id="uploadSubjectSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-xs text-gray-900 dark:text-white">
+                  {% for sid, sinfo in subjects.items %}
+                  <option value="{{ sid }}" class="bg-white text-gray-900" style="background-color: #ffffff; color: #111827;">{{ sinfo.icon }} {{ sinfo.display_name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div>
+                <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Document Category</label>
+                <select id="uploadCategorySelect" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-xs text-gray-900 dark:text-white">
+                  <option value="study_material" class="bg-white text-gray-900" style="background-color: #ffffff; color: #111827;">Study Material (Conceptual Knowledge for MCQs)</option>
+                  <option value="previous_year_questions" class="bg-white text-gray-900" style="background-color: #ffffff; color: #111827;">Previous Year Questions (PYQs for Pattern Reference)</option>
+                </select>
+              </div>
             </div>
 
             <div>
-              <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Document Category</label>
-              <select id="uploadCategorySelect" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-xs">
-                <option value="study_material">Study Material (Conceptual Knowledge for MCQs)</option>
-                <option value="previous_year_questions">Previous Year Questions (PYQs for Pattern Reference)</option>
-              </select>
+              <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Select PDF Document</label>
+              <input type="file" id="pdfFileInput" accept=".pdf" required class="w-full px-3.5 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-xs text-gray-900 dark:text-white file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer" />
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+              <label class="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400 cursor-pointer">
+                <input type="checkbox" id="autoIngestCheckbox" checked class="rounded text-indigo-600 focus:ring-0" />
+                <span>Automatically chunk, embed, and index into Vector Store immediately</span>
+              </label>
+              <button type="submit" id="uploadSubmitBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all shadow-xs cursor-pointer">
+                Upload Document &rarr;
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Subject Vector Index Table & Action Bar -->
+        <div class="p-6 rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div>
+              <h4 class="font-display font-bold text-sm text-gray-900 dark:text-white">Subject Vector Stores &amp; Chunks</h4>
+              <p class="text-xs text-gray-500 dark:text-gray-400">Subject-level isolated vector collections in ChromaDB</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400 cursor-pointer">
+                <input type="checkbox" id="deleteSourceAfterIngest" class="rounded text-indigo-600" />
+                <span>Delete source PDFs after verified indexing</span>
+              </label>
+              <button onclick="reingestAllSubjects()" id="batchIngestBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all cursor-pointer">
+                Batch Re-Ingest All Subjects
+              </button>
             </div>
           </div>
 
-          <div>
-            <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Select PDF Document</label>
-            <input type="file" id="pdfFileInput" accept=".pdf" required class="w-full px-3.5 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-xs file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer" />
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-gray-50 dark:bg-white/[0.02] text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-white/[0.06]">
+                <tr>
+                  <th class="py-2.5 px-3">Subject</th>
+                  <th class="py-2.5 px-3">Total Chunks</th>
+                  <th class="py-2.5 px-3">Study Chunks</th>
+                  <th class="py-2.5 px-3">PYQ Chunks</th>
+                  <th class="py-2.5 px-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminSubjectTableBody" class="divide-y divide-gray-100 dark:divide-white/[0.04]">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
           </div>
 
-          <div class="flex items-center justify-between pt-2">
-            <label class="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400 cursor-pointer">
-              <input type="checkbox" id="autoIngestCheckbox" checked class="rounded text-indigo-600 focus:ring-0" />
-              <span>Automatically chunk, embed, and index into Vector Store immediately</span>
-            </label>
-            <button type="submit" id="uploadSubmitBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all shadow-xs cursor-pointer">
-              Upload Document &rarr;
-            </button>
+          <div class="pt-3">
+            <label class="block text-xs font-semibold text-gray-500 mb-1">Ingestion Activity Log</label>
+            <div id="ingestLogBox" class="p-3 rounded-xl bg-gray-50 dark:bg-black/50 border border-gray-200 dark:border-white/[0.06] font-mono text-[11px] text-gray-700 dark:text-gray-400 max-h-36 overflow-y-auto space-y-1">
+              <div>[STATUS] RAG Vector Engine Active &middot; ChromaDB collection 'upsc_knowledge_base' ready.</div>
+            </div>
           </div>
-        </form>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           PAGE 5: CANDIDATE SESSIONS & RESULTS
+           ========================================================= -->
+      <section id="sectionPage-analytics" class="admin-section-page hidden space-y-6">
+        <div class="p-6 rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display font-bold text-base text-gray-900 dark:text-white">Candidate Test Sessions Log</h3>
+              <p class="text-xs text-gray-500 dark:text-gray-400">View real attempts, scores, and performance analytics</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <select id="analyticsStatusFilter" onchange="renderSessionsFiltered()" class="px-3 py-1.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-xs text-gray-900 dark:text-white">
+                <option value="all" class="bg-white text-gray-900" style="background-color: #ffffff; color: #111827;">All Statuses</option>
+                <option value="submitted" class="bg-white text-gray-900" style="background-color: #ffffff; color: #111827;">Submitted</option>
+                <option value="active" class="bg-white text-gray-900" style="background-color: #ffffff; color: #111827;">Active</option>
+              </select>
+              <button onclick="loadSessionsTable()" class="px-3.5 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-semibold cursor-pointer">
+                Refresh
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-gray-50 dark:bg-white/[0.02] text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-white/[0.06]">
+                <tr>
+                  <th class="py-2.5 px-3">Session ID</th>
+                  <th class="py-2.5 px-3">Candidate</th>
+                  <th class="py-2.5 px-3">Subject</th>
+                  <th class="py-2.5 px-3">MCQ Count</th>
+                  <th class="py-2.5 px-3">Marks</th>
+                  <th class="py-2.5 px-3">Accuracy</th>
+                  <th class="py-2.5 px-3">Status</th>
+                  <th class="py-2.5 px-3">Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="sessionsTableBody" class="divide-y divide-gray-100 dark:divide-white/[0.04]">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL: ADD NEW COURSE -->
+  <div id="addCourseModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200 dark:border-white/[0.08] p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-base text-gray-900 dark:text-white">Add New Course / Exam</h3>
+        <button onclick="closeAddCourseModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-white cursor-pointer">&times;</button>
       </div>
-
-      <!-- Subject Vector Index Table & Action Bar -->
-      <div class="p-6 rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <form onsubmit="submitAddCourse(event)" class="space-y-3 text-xs">
+        <div class="grid grid-cols-4 gap-3">
+          <div class="col-span-1">
+            <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Icon</label>
+            <input type="text" id="newCourseIcon" value="🎓" class="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-center text-base text-gray-900 dark:text-white" />
+          </div>
+          <div class="col-span-3">
+            <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Course Name *</label>
+            <input type="text" id="newCourseName" required placeholder="e.g. GATE Computer Science" class="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
           <div>
-            <h4 class="font-display font-bold text-sm text-gray-900 dark:text-white">Subject Vector Stores &amp; Chunks</h4>
-            <p class="text-xs text-gray-500 dark:text-gray-400">Subject-level isolated vector collections in ChromaDB</p>
+            <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Short Name *</label>
+            <input type="text" id="newCourseShortName" required placeholder="e.g. GATE CS" class="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white" />
           </div>
-          <div class="flex items-center gap-3">
-            <label class="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400 cursor-pointer">
-              <input type="checkbox" id="deleteSourceAfterIngest" class="rounded text-indigo-600" />
-              <span>Delete source PDFs after verified indexing</span>
-            </label>
-            <button onclick="reingestAllSubjects()" id="batchIngestBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-all cursor-pointer">
-              Batch Re-Ingest All Subjects
-            </button>
+          <div>
+            <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Tagline</label>
+            <input type="text" id="newCourseTagline" placeholder="e.g. Technical & Aptitude" class="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white" />
           </div>
         </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-gray-50 dark:bg-white/[0.02] text-gray-400 border-b border-gray-100 dark:border-white/[0.06]">
-              <tr>
-                <th class="py-2.5 px-3">Subject</th>
-                <th class="py-2.5 px-3">Total Chunks</th>
-                <th class="py-2.5 px-3">Study Chunks</th>
-                <th class="py-2.5 px-3">PYQ Chunks</th>
-                <th class="py-2.5 px-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="adminSubjectTableBody" class="divide-y divide-gray-100 dark:divide-white/[0.04]">
-              <!-- Populated via JS -->
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Ingestion Status Output Log -->
-        <div class="pt-3">
-          <label class="block text-xs font-semibold text-gray-500 mb-1">Ingestion Activity Log</label>
-          <div id="ingestLogBox" class="p-3 rounded-xl bg-gray-50 dark:bg-black/50 border border-gray-200 dark:border-white/[0.06] font-mono text-[11px] text-gray-600 dark:text-gray-400 max-h-36 overflow-y-auto space-y-1">
-            <div>[STATUS] RAG Vector Engine Active &middot; ChromaDB collection 'upsc_knowledge_base' ready.</div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Marks / Correct</label>
+            <input type="number" step="0.1" id="newCourseMarks" value="2.0" class="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] font-mono text-gray-900 dark:text-white" />
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Negative Penalty</label>
+            <input type="number" step="0.01" id="newCoursePenalty" value="0.66" class="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] font-mono text-gray-900 dark:text-white" />
           </div>
         </div>
-      </div>
-
+        <label class="flex items-center gap-2 text-gray-600 dark:text-gray-400 pt-1 cursor-pointer">
+          <input type="checkbox" id="newCourseEnabled" checked class="rounded text-indigo-600" />
+          <span>Enable immediately on Candidate Portal</span>
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddCourseModal()" class="px-4 py-2 rounded-xl bg-gray-100 dark:bg-white/[0.06] text-gray-700 dark:text-gray-300 font-semibold cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold cursor-pointer">Create Course</button>
+        </div>
+      </form>
     </div>
+  </div>
 
-    <!-- TAB 3: CANDIDATE SESSIONS & ANALYTICS -->
-    <div id="tabContent-analytics" class="space-y-6 hidden">
-      <div class="p-6 rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-sm space-y-4">
+  <!-- MODAL: ADD NEW SUBJECT -->
+  <div id="addSubjectModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200 dark:border-white/[0.08] p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-base text-gray-900 dark:text-white">Add New Subject</h3>
+        <button onclick="closeAddSubjectModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-white cursor-pointer">&times;</button>
+      </div>
+      <form onsubmit="submitAddSubject(event)" class="space-y-3 text-xs">
+        <div class="grid grid-cols-4 gap-3">
+          <div class="col-span-1">
+            <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Icon</label>
+            <input type="text" id="newSubjectIcon" value="📘" class="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-center text-base text-gray-900 dark:text-white" />
+          </div>
+          <div class="col-span-3">
+            <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Subject Name *</label>
+            <input type="text" id="newSubjectName" required placeholder="e.g. Current Affairs & International" class="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white" />
+          </div>
+        </div>
         <div>
-          <h3 class="font-display font-bold text-base text-gray-900 dark:text-white">Candidate Test Sessions Log</h3>
-          <p class="text-xs text-gray-500 dark:text-gray-400">View real attempts, scores, and UPSC performance analytics</p>
+          <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Description</label>
+          <input type="text" id="newSubjectDesc" placeholder="Short syllabus description" class="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white" />
         </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-gray-50 dark:bg-white/[0.02] text-gray-400 border-b border-gray-100 dark:border-white/[0.06]">
-              <tr>
-                <th class="py-2.5 px-3">Session ID</th>
-                <th class="py-2.5 px-3">Candidate</th>
-                <th class="py-2.5 px-3">Subject</th>
-                <th class="py-2.5 px-3">MCQ Count</th>
-                <th class="py-2.5 px-3">UPSC Marks</th>
-                <th class="py-2.5 px-3">Accuracy</th>
-                <th class="py-2.5 px-3">Status</th>
-                <th class="py-2.5 px-3">Timestamp</th>
-              </tr>
-            </thead>
-            <tbody id="sessionsTableBody" class="divide-y divide-gray-100 dark:divide-white/[0.04]">
-              <!-- Populated via JS -->
-            </tbody>
-          </table>
+        <div>
+          <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Topics (comma-separated)</label>
+          <input type="text" id="newSubjectTopics" placeholder="e.g. Summits, Bilateral Ties, Defence" class="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white" />
         </div>
-      </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddSubjectModal()" class="px-4 py-2 rounded-xl bg-gray-100 dark:bg-white/[0.06] text-gray-700 dark:text-gray-300 font-semibold cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold cursor-pointer">Create Subject</button>
+        </div>
+      </form>
     </div>
-
-  </main>
+  </div>
 
   <script>
-    // Tab Switching
-    function switchTab(tabId) {
-      document.querySelectorAll('[id^="tabContent-"]').forEach(el => el.classList.add('hidden'));
-      document.querySelectorAll('[id^="tabBtn-"]').forEach(el => {
-        el.classList.remove('bg-indigo-600', 'text-white', 'shadow-xs');
-        el.classList.add('text-gray-500', 'dark:text-gray-400');
-      });
+    const INITIAL_SECTION = "{{ active_section|default:'overview'|escapejs }}";
 
-      const activeContent = document.getElementById(`tabContent-${tabId}`);
-      const activeBtn = document.getElementById(`tabBtn-${tabId}`);
-      if (activeContent) activeContent.classList.remove('hidden');
-      if (activeBtn) {
-        activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-xs');
-        activeBtn.classList.remove('text-gray-500', 'dark:text-gray-400');
+    const SECTION_META = {
+      'overview': {
+        title: 'Dashboard Overview',
+        subtitle: 'Live summary of active courses, enabled subjects, RAG chunks, and sessions'
+      },
+      'courses': {
+        title: 'Courses & Subjects Manager',
+        subtitle: 'Enable courses and choose which subjects are visible on the Candidate Portal'
+      },
+      'mcq-config': {
+        title: 'MCQ & Marking Configuration',
+        subtitle: 'Configure question count options, limits, negative marking, and cutoffs'
+      },
+      'pdf-ingestion': {
+        title: 'PDF Ingestion & Vector Store',
+        subtitle: 'Upload study materials & PYQs and manage ChromaDB vector collections'
+      },
+      'analytics': {
+        title: 'Candidate Sessions & Results',
+        subtitle: 'Review candidate attempts, marks, and accuracy metrics'
+      }
+    };
+
+    let adminCourses = [];
+    let adminSubjects = [];
+    let selectedCourseId = null;
+    let cachedSessions = [];
+
+    // Mobile Drawer Toggle
+    window.toggleAdminDrawer = function(open) {
+      const drawer = document.getElementById('adminDrawer');
+      const backdrop = document.getElementById('adminDrawerBackdrop');
+      if (open) {
+        drawer.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        drawer.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    };
+
+    // Toast Helper
+    function showToast(msg, icon = '✅') {
+      const toast = document.getElementById('adminToast');
+      document.getElementById('adminToastIcon').textContent = icon;
+      document.getElementById('adminToastText').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    // Section Navigation (Individual Pages via Left Drawer)
+    window.navigateSection = function(sectionId, pushUrl = true) {
+      if (!SECTION_META[sectionId]) sectionId = 'overview';
+
+      document.querySelectorAll('.admin-section-page').forEach(el => el.classList.add('hidden'));
+      const activePage = document.getElementById(`sectionPage-${sectionId}`);
+      if (activePage) activePage.classList.remove('hidden');
+
+      document.querySelectorAll('.drawer-nav-btn').forEach(btn => {
+        btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-md', 'shadow-indigo-500/20');
+        btn.classList.add('text-gray-700', 'dark:text-gray-300', 'hover:bg-gray-100', 'dark:hover:bg-white/[0.05]');
+      });
+      const activeNav = document.getElementById(`navBtn-${sectionId}`);
+      if (activeNav) {
+        activeNav.classList.add('bg-indigo-600', 'text-white', 'shadow-md', 'shadow-indigo-500/20');
+        activeNav.classList.remove('text-gray-700', 'dark:text-gray-300', 'hover:bg-gray-100', 'dark:hover:bg-white/[0.05]');
       }
 
-      if (tabId === 'pdf-ingestion') {
+      document.getElementById('pageHeaderTitle').textContent = SECTION_META[sectionId].title;
+      document.getElementById('pageHeaderSubtitle').textContent = SECTION_META[sectionId].subtitle;
+
+      if (pushUrl && window.history && window.history.pushState) {
+        const targetUrl = sectionId === 'overview' ? '/test-series/admin/' : `/test-series/admin/${sectionId}/`;
+        if (window.location.pathname !== targetUrl) {
+          window.history.pushState({ section: sectionId }, '', targetUrl);
+        }
+      }
+
+      // Close mobile drawer after navigation
+      if (window.innerWidth < 1024) toggleAdminDrawer(false);
+
+      // Load data for active section
+      if (sectionId === 'overview' || sectionId === 'courses') {
+        loadCoursesAndSubjects();
+      } else if (sectionId === 'pdf-ingestion') {
         loadIngestionTable();
-      } else if (tabId === 'analytics') {
+      } else if (sectionId === 'analytics') {
         loadSessionsTable();
       }
-    }
+    };
+
+    window.addEventListener('popstate', (e) => {
+      const sec = (e.state && e.state.section) || 'overview';
+      navigateSection(sec, false);
+    });
 
     // Theme Switcher
     const themes = [
       { name: 'Midnight', mode: 'dark', bg: '#0e0f12' },
       { name: 'Obsidian', mode: 'dark', bg: '#050507' },
-      { name: 'Light', mode: 'light', bg: '#ffffff' }
+      { name: 'Light', mode: 'light', bg: '#f9fafb' }
     ];
     let currentThemeIndex = 0;
     window.cycleTheme = function() {
@@ -420,11 +791,308 @@
       document.body.style.backgroundColor = theme.bg;
     };
 
-    // Save MCQ Configuration
+    // =========================================================
+    // COURSES & SUBJECTS MANAGER
+    // =========================================================
+    async function loadCoursesAndSubjects() {
+      try {
+        const res = await fetch('/api/test-series/admin/courses/');
+        const data = await res.json();
+        if (data.status === 'success') {
+          adminCourses = data.courses || [];
+          adminSubjects = data.subjects || [];
+          if (!selectedCourseId && adminCourses.length > 0) {
+            selectedCourseId = adminCourses[0].id;
+          }
+          renderCoursesList();
+          renderSelectedCourseSubjects();
+          renderOverviewVisibility();
+          refreshUploadSubjectDropdown();
+        }
+      } catch (e) {
+        console.error('Failed to load courses:', e);
+      }
+    }
+
+    function refreshUploadSubjectDropdown() {
+      const sel = document.getElementById('uploadSubjectSelect');
+      if (!sel || adminSubjects.length === 0) return;
+      const prev = sel.value;
+      sel.innerHTML = '';
+      adminSubjects.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = `${s.icon} ${s.display_name}`;
+        opt.className = 'bg-white text-gray-900';
+        opt.style.backgroundColor = '#ffffff';
+        opt.style.color = '#111827';
+        sel.appendChild(opt);
+      });
+      if (prev && adminSubjects.some(s => s.id === prev)) sel.value = prev;
+    }
+
+    function renderOverviewVisibility() {
+      const activeCourses = adminCourses.filter(c => c.enabled);
+      const totalEnabledSubjs = activeCourses.reduce((acc, c) => acc + (c.enabled_subjects ? c.enabled_subjects.length : 0), 0);
+
+      const badge = document.getElementById('drawerEnabledCoursesBadge');
+      if (badge) badge.textContent = activeCourses.length;
+
+      const kpiCourses = document.getElementById('overviewActiveCourses');
+      if (kpiCourses) kpiCourses.textContent = `${activeCourses.length} / ${adminCourses.length}`;
+
+      const kpiSubjs = document.getElementById('overviewActiveSubjects');
+      if (kpiSubjs) kpiSubjs.textContent = totalEnabledSubjs;
+
+      const grid = document.getElementById('overviewVisibilityGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      adminCourses.forEach(c => {
+        const subCount = (c.enabled_subjects || []).length;
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-2xl border transition-all ${
+          c.enabled
+            ? 'bg-emerald-500/5 border-emerald-500/30'
+            : 'bg-gray-50 dark:bg-white/[0.02] border-gray-200 dark:border-white/[0.06]'
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-xl">${c.icon}</span>
+              <div class="min-w-0">
+                <div class="font-bold text-xs text-gray-900 dark:text-white truncate">${c.name}</div>
+                <div class="text-[11px] text-gray-500 dark:text-gray-400">${subCount} / ${adminSubjects.length} subjects enabled</div>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+              c.enabled ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-gray-200 dark:bg-white/[0.08] text-gray-600 dark:text-gray-400'
+            }">
+              ${c.enabled ? 'LIVE' : 'HIDDEN'}
+            </span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderCoursesList() {
+      const container = document.getElementById('adminCoursesList');
+      if (!container) return;
+      container.innerHTML = '';
+
+      adminCourses.forEach(course => {
+        const isSelected = course.id === selectedCourseId;
+        const subCount = (course.enabled_subjects || []).length;
+
+        const row = document.createElement('div');
+        row.className = `p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
+          isSelected
+            ? 'border-indigo-500 bg-indigo-500/10'
+            : 'border-gray-200 dark:border-white/[0.08] bg-gray-50 dark:bg-white/[0.02] hover:border-indigo-400/50'
+        }`;
+        row.onclick = (e) => {
+          if (e.target.closest('.course-toggle-wrap')) return;
+          selectedCourseId = course.id;
+          renderCoursesList();
+          renderSelectedCourseSubjects();
+        };
+
+        row.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="text-xl shrink-0">${course.icon}</span>
+            <div class="min-w-0">
+              <div class="font-bold text-xs text-gray-900 dark:text-white truncate">${course.name}</div>
+              <div class="text-[11px] text-gray-500 dark:text-gray-400">${subCount} subjects enabled</div>
+            </div>
+          </div>
+
+          <div class="course-toggle-wrap flex items-center gap-2 shrink-0">
+            <label class="relative inline-flex items-center cursor-pointer" title="Enable/Disable Course on Candidate Portal">
+              <input type="checkbox" ${course.enabled ? 'checked' : ''} onchange="toggleCourseEnabled('${course.id}', this.checked)" class="sr-only peer">
+              <div class="w-10 h-5 bg-gray-300 dark:bg-white/15 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function renderSelectedCourseSubjects() {
+      const course = adminCourses.find(c => c.id === selectedCourseId);
+      const header = document.getElementById('selectedCourseHeader');
+      const subheader = document.getElementById('selectedCourseSubheader');
+      const matrix = document.getElementById('courseSubjectsMatrix');
+      if (!course || !matrix) return;
+
+      header.textContent = `${course.icon} ${course.name} — Subjects`;
+      subheader.textContent = course.enabled
+        ? 'Course is LIVE. Checked subjects below will appear on the Candidate Portal.'
+        : 'Course is currently HIDDEN. Enable the course toggle on the left to publish these subjects.';
+
+      matrix.innerHTML = '';
+      const enabledSet = new Set(course.enabled_subjects || []);
+
+      adminSubjects.forEach(subj => {
+        const isChecked = enabledSet.has(subj.id);
+        const card = document.createElement('label');
+        card.className = `p-3.5 rounded-2xl border flex items-start gap-3 cursor-pointer transition-all ${
+          isChecked
+            ? 'border-indigo-500/60 bg-indigo-500/10'
+            : 'border-gray-200 dark:border-white/[0.08] bg-gray-50 dark:bg-white/[0.02] hover:border-gray-300 dark:hover:border-white/20'
+        }`;
+        card.innerHTML = `
+          <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSubjectForCourse('${course.id}', '${subj.id}', this.checked)" class="mt-0.5 rounded text-indigo-600 focus:ring-0 cursor-pointer" />
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 font-semibold text-xs text-gray-900 dark:text-white">
+              <span>${subj.icon}</span>
+              <span class="truncate">${subj.display_name}</span>
+            </div>
+            <div class="text-[10px] text-gray-500 dark:text-gray-400 mt-1 font-mono">
+              ${(subj.topics || []).length} topics &middot; ${subj.total_chunks || 0} chunks
+            </div>
+          </div>
+        `;
+        matrix.appendChild(card);
+      });
+    }
+
+    window.toggleCourseEnabled = function(courseId, isEnabled) {
+      const course = adminCourses.find(c => c.id === courseId);
+      if (!course) return;
+      course.enabled = isEnabled;
+      selectedCourseId = courseId;
+      renderCoursesList();
+      renderSelectedCourseSubjects();
+      renderOverviewVisibility();
+    };
+
+    window.toggleSubjectForCourse = function(courseId, subjectId, isChecked) {
+      const course = adminCourses.find(c => c.id === courseId);
+      if (!course) return;
+      const set = new Set(course.enabled_subjects || []);
+      if (isChecked) set.add(subjectId);
+      else set.delete(subjectId);
+      course.enabled_subjects = Array.from(set);
+      renderCoursesList();
+      renderSelectedCourseSubjects();
+      renderOverviewVisibility();
+    };
+
+    window.toggleAllSubjectsForSelected = function(enableAll) {
+      const course = adminCourses.find(c => c.id === selectedCourseId);
+      if (!course) return;
+      course.enabled_subjects = enableAll ? adminSubjects.map(s => s.id) : [];
+      renderCoursesList();
+      renderSelectedCourseSubjects();
+      renderOverviewVisibility();
+    };
+
+    window.saveCoursesVisibility = async function() {
+      const btn = document.getElementById('saveCoursesBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const coursesConfig = {};
+      adminCourses.forEach(c => {
+        coursesConfig[c.id] = {
+          enabled: !!c.enabled,
+          enabled_subjects: c.enabled_subjects || []
+        };
+      });
+
+      try {
+        const res = await fetch('/api/test-series/admin/courses/update/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ courses_config: coursesConfig })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          showToast('Courses & subjects visibility updated on Candidate Portal!');
+        } else {
+          showToast(data.message || 'Save failed', '⚠️');
+        }
+      } catch (e) {
+        showToast('Error: ' + e.message, '⚠️');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save & Publish Changes';
+      }
+    };
+
+    // Add Course / Subject Modals
+    window.openAddCourseModal = () => document.getElementById('addCourseModal').classList.remove('hidden');
+    window.closeAddCourseModal = () => document.getElementById('addCourseModal').classList.add('hidden');
+    window.openAddSubjectModal = () => document.getElementById('addSubjectModal').classList.remove('hidden');
+    window.closeAddSubjectModal = () => document.getElementById('addSubjectModal').classList.add('hidden');
+
+    window.submitAddCourse = async function(e) {
+      e.preventDefault();
+      const payload = {
+        icon: document.getElementById('newCourseIcon').value.trim() || '🎓',
+        name: document.getElementById('newCourseName').value.trim(),
+        short_name: document.getElementById('newCourseShortName').value.trim(),
+        tagline: document.getElementById('newCourseTagline').value.trim(),
+        marks_per_correct: parseFloat(document.getElementById('newCourseMarks').value) || 2.0,
+        negative_penalty: parseFloat(document.getElementById('newCoursePenalty').value) || 0.66,
+        enabled: document.getElementById('newCourseEnabled').checked
+      };
+      try {
+        const res = await fetch('/api/test-series/admin/courses/add/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          closeAddCourseModal();
+          selectedCourseId = data.course_id;
+          await loadCoursesAndSubjects();
+          showToast(`Course "${payload.name}" added!`);
+        } else {
+          alert(data.message || 'Failed to add course');
+        }
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    };
+
+    window.submitAddSubject = async function(e) {
+      e.preventDefault();
+      const payload = {
+        icon: document.getElementById('newSubjectIcon').value.trim() || '📘',
+        display_name: document.getElementById('newSubjectName').value.trim(),
+        description: document.getElementById('newSubjectDesc').value.trim(),
+        topics: document.getElementById('newSubjectTopics').value.trim(),
+        course_id: selectedCourseId
+      };
+      try {
+        const res = await fetch('/api/test-series/admin/subjects/add/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          closeAddSubjectModal();
+          await loadCoursesAndSubjects();
+          showToast(`Subject "${payload.display_name}" added!`);
+        } else {
+          alert(data.message || 'Failed to add subject');
+        }
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    };
+
+    // =========================================================
+    // MCQ CONFIGURATION
+    // =========================================================
     async function saveMCQConfig() {
       const countsRaw = document.getElementById('cfgAvailableCounts').value;
       const parsedCounts = countsRaw.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n) && n > 0);
-      
+
       const payload = {
         available_question_counts: parsedCounts.length > 0 ? parsedCounts : [5, 10, 15, 20, 25, 30, 50],
         default_question_count: parseInt(document.getElementById('cfgDefaultCount').value) || 10,
@@ -442,35 +1110,42 @@
         });
         const data = await res.json();
         if (data.status === 'success') {
-          alert("MCQ configuration saved successfully! Candidates will see the updated question counts immediately.");
-          document.getElementById('statMaxMCQs').textContent = `${payload.max_questions_per_test} Qs`;
+          showToast('MCQ configuration saved successfully!');
         } else {
-          alert("Error saving: " + data.message);
+          showToast('Error: ' + data.message, '⚠️');
         }
       } catch (e) {
-        alert("Save failed: " + e.message);
+        showToast('Save failed: ' + e.message, '⚠️');
       }
     }
 
-    // Load Ingestion Table
+    // =========================================================
+    // PDF INGESTION & VECTOR STORE
+    // =========================================================
     async function loadIngestionTable() {
       try {
-        const res = await fetch('/api/test-series/ingest/status/');
-        const data = await res.json();
+        const [statusRes, coursesRes] = await Promise.all([
+          fetch('/api/test-series/ingest/status/'),
+          fetch('/api/test-series/admin/courses/')
+        ]);
+        const data = await statusRes.json();
+        const coursesData = await coursesRes.json();
         const subjectsStats = (data.vector_store && data.vector_store.subjects) || {};
+        const subjectsList = (coursesData.subjects && coursesData.subjects.length > 0)
+          ? coursesData.subjects
+          : [
+              { id: 'Indian_Polity', display_name: 'Indian Polity & Governance', icon: '⚖️' },
+              { id: 'History', display_name: 'History of India & National Movement', icon: '🏛️' },
+              { id: 'Geography', display_name: 'Indian & World Geography', icon: '🌍' },
+              { id: 'Economy', display_name: 'Indian Economy & Development', icon: '📈' },
+              { id: 'Environment', display_name: 'Environment & Ecology', icon: '🌿' },
+              { id: 'Science_and_Technology', display_name: 'Science & Technology', icon: '🔬' },
+              { id: 'Art_and_Culture', display_name: 'Indian Art & Culture', icon: '🎨' },
+              { id: 'Ethics', display_name: 'Ethics, Integrity & Aptitude', icon: '🧭' }
+            ];
+
         const tbody = document.getElementById('adminSubjectTableBody');
         tbody.innerHTML = '';
-
-        const subjectsList = [
-          { id: 'Indian_Polity', name: 'Indian Polity & Governance', icon: '⚖️' },
-          { id: 'History', name: 'History of India & National Movement', icon: '🏛️' },
-          { id: 'Geography', name: 'Indian & World Geography', icon: '🌍' },
-          { id: 'Economy', name: 'Indian Economy & Development', icon: '📈' },
-          { id: 'Environment', name: 'Environment & Ecology', icon: '🌿' },
-          { id: 'Science_and_Technology', name: 'Science & Technology', icon: '🔬' },
-          { id: 'Art_and_Culture', name: 'Indian Art & Culture', icon: '🎨' },
-          { id: 'Ethics', name: 'Ethics, Integrity & Aptitude', icon: '🧭' }
-        ];
 
         subjectsList.forEach(s => {
           const st = subjectsStats[s.id] || {};
@@ -478,11 +1153,11 @@
           tr.innerHTML = `
             <td class="py-2.5 px-3 font-semibold text-gray-900 dark:text-white flex items-center gap-2">
               <span>${s.icon}</span>
-              <span>${s.name}</span>
+              <span>${s.display_name}</span>
             </td>
             <td class="py-2.5 px-3 font-mono font-bold text-emerald-500">${st.total_chunks || 0}</td>
-            <td class="py-2.5 px-3 font-mono text-gray-400">${st.study_material_chunks || 0}</td>
-            <td class="py-2.5 px-3 font-mono text-gray-400">${st.pyq_chunks || 0}</td>
+            <td class="py-2.5 px-3 font-mono text-gray-500 dark:text-gray-400">${st.study_material_chunks || 0}</td>
+            <td class="py-2.5 px-3 font-mono text-gray-500 dark:text-gray-400">${st.pyq_chunks || 0}</td>
             <td class="py-2.5 px-3 text-right space-x-2">
               <button onclick="reingestSubject('${s.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-semibold cursor-pointer">
                 Re-Ingest
@@ -495,13 +1170,13 @@
           tbody.appendChild(tr);
         });
 
-        document.getElementById('statTotalChunks').textContent = data.vector_store.total_chunks || 0;
+        const chunksEl = document.getElementById('statTotalChunks');
+        if (chunksEl) chunksEl.textContent = (data.vector_store && data.vector_store.total_chunks) || 0;
       } catch (e) {
-        console.error("Failed to load ingestion table:", e);
+        console.error('Failed to load ingestion table:', e);
       }
     }
 
-    // Handle PDF File Upload
     async function handlePDFUpload(e) {
       e.preventDefault();
       const subject = document.getElementById('uploadSubjectSelect').value;
@@ -510,7 +1185,7 @@
       const autoIngest = document.getElementById('autoIngestCheckbox').checked;
 
       if (!fileInput.files || fileInput.files.length === 0) {
-        alert("Please choose a PDF file.");
+        alert('Please choose a PDF file.');
         return;
       }
 
@@ -523,7 +1198,7 @@
 
       const submitBtn = document.getElementById('uploadSubmitBtn');
       submitBtn.disabled = true;
-      submitBtn.textContent = "Uploading & Ingesting...";
+      submitBtn.textContent = 'Uploading & Ingesting...';
 
       try {
         const res = await fetch('/api/test-series/admin/upload-pdf/', {
@@ -532,27 +1207,26 @@
         });
         const data = await res.json();
         if (data.status === 'success') {
-          logActivity(`[UPLOAD] Successfully uploaded '${data.filename}' to ${data.subject}/${data.category}.`);
+          logActivity(`[UPLOAD] Uploaded '${data.filename}' to ${data.subject}/${data.category}.`);
           if (data.auto_ingested) {
             logActivity(`[INGEST] Auto-ingestion finished: ${data.ingest_result ? data.ingest_result.total_chunks_stored : 0} chunks added.`);
           }
-          alert(`Document uploaded successfully! ${data.auto_ingested ? 'Indexed in vector store.' : ''}`);
+          showToast(`Document "${data.filename}" uploaded!`);
           fileInput.value = '';
           loadIngestionTable();
         } else {
-          alert("Upload failed: " + data.message);
+          alert('Upload failed: ' + data.message);
         }
       } catch (err) {
-        alert("Network error: " + err.message);
+        alert('Network error: ' + err.message);
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = "Upload Document →";
+        submitBtn.textContent = 'Upload Document →';
       }
     }
 
-    // Re-Ingest Single Subject
     async function reingestSubject(subjectId) {
-      logActivity(`[TRIGGER] Initiating ingestion for subject '${subjectId}'...`);
+      logActivity(`[TRIGGER] Initiating ingestion for '${subjectId}'...`);
       const deleteToggle = document.getElementById('deleteSourceAfterIngest').checked;
       try {
         const res = await fetch('/api/test-series/ingest/run/', {
@@ -563,14 +1237,14 @@
         const data = await res.json();
         logActivity(`[SUCCESS] Ingested '${subjectId}': ${data.total_chunks_stored || 0} chunks verified.`);
         loadIngestionTable();
+        showToast(`Ingested ${subjectId}`);
       } catch (e) {
         logActivity(`[ERROR] Failed to ingest '${subjectId}': ${e.message}`);
       }
     }
 
-    // Clear Single Subject
     async function clearSubject(subjectId) {
-      if (!confirm(`Are you sure you want to clear vector index for '${subjectId}'?`)) return;
+      if (!confirm(`Clear vector index for '${subjectId}'?`)) return;
       try {
         await fetch('/api/test-series/admin/clear-subject/', {
           method: 'POST',
@@ -579,18 +1253,18 @@
         });
         logActivity(`[CLEAR] Cleared vector index for '${subjectId}'.`);
         loadIngestionTable();
+        showToast(`Cleared index for ${subjectId}`);
       } catch (e) {
-        alert("Clear error: " + e.message);
+        alert('Clear error: ' + e.message);
       }
     }
 
-    // Batch Re-Ingest All
     async function reingestAllSubjects() {
       const btn = document.getElementById('batchIngestBtn');
       const deleteToggle = document.getElementById('deleteSourceAfterIngest').checked;
       btn.disabled = true;
-      btn.textContent = "Processing All 8 Subjects...";
-      logActivity(`[BATCH] Starting full UPSC syllabus re-ingestion...`);
+      btn.textContent = 'Processing All Subjects...';
+      logActivity(`[BATCH] Starting full syllabus re-ingestion...`);
 
       try {
         const res = await fetch('/api/test-series/ingest/run/', {
@@ -599,54 +1273,63 @@
           body: JSON.stringify({ subject: 'all', delete_after_ingest: deleteToggle })
         });
         const data = await res.json();
-        logActivity(`[BATCH SUCCESS] Full syllabus indexed! Total chunks: ${data.total_chunks_indexed || 24}`);
-        alert(`Full ingestion complete! ${data.total_chunks_indexed || 24} chunks indexed.`);
+        logActivity(`[BATCH SUCCESS] Full syllabus indexed! Total chunks: ${data.total_chunks_indexed || 0}`);
+        showToast('Full ingestion complete!');
         loadIngestionTable();
       } catch (e) {
         logActivity(`[BATCH ERROR] Ingestion failed: ${e.message}`);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Batch Re-Ingest All Subjects";
+        btn.textContent = 'Batch Re-Ingest All Subjects';
       }
     }
 
-    // Load Sessions Table
+    // =========================================================
+    // CANDIDATE SESSIONS ANALYTICS
+    // =========================================================
     async function loadSessionsTable() {
       try {
         const res = await fetch('/api/test-series/admin/sessions/');
         const data = await res.json();
-        const tbody = document.getElementById('sessionsTableBody');
-        tbody.innerHTML = '';
-
-        if (!data.sessions || data.sessions.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-gray-400">No test attempts logged yet.</td></tr>';
-          return;
-        }
-
-        data.sessions.forEach(sess => {
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td class="py-2.5 px-3 font-mono text-indigo-500 font-semibold">${sess.session_id}</td>
-            <td class="py-2.5 px-3 text-gray-700 dark:text-gray-300">${sess.user_id}</td>
-            <td class="py-2.5 px-3 font-semibold text-gray-900 dark:text-white">${sess.subject_name || sess.subject}</td>
-            <td class="py-2.5 px-3 font-mono">${sess.attempted_count} / ${sess.total_questions}</td>
-            <td class="py-2.5 px-3 font-mono font-bold ${sess.upsc_marks >= 0 ? 'text-emerald-500' : 'text-rose-500'}">
-              ${sess.upsc_marks !== null ? (sess.upsc_marks >= 0 ? '+' + sess.upsc_marks : sess.upsc_marks) : 'N/A'}
-            </td>
-            <td class="py-2.5 px-3 font-mono">${sess.score_percentage !== null ? sess.score_percentage + '%' : 'N/A'}</td>
-            <td class="py-2.5 px-3">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${sess.status === 'submitted' ? 'bg-emerald-500/15 text-emerald-500' : 'bg-amber-500/15 text-amber-500'}">
-                ${sess.status}
-              </span>
-            </td>
-            <td class="py-2.5 px-3 text-[10px] text-gray-400 font-mono">${sess.created_at ? sess.created_at.slice(0, 16).replace('T', ' ') : ''}</td>
-          `;
-          tbody.appendChild(tr);
-        });
+        cachedSessions = data.sessions || [];
+        renderSessionsFiltered();
       } catch (e) {
-        console.error("Failed to load sessions:", e);
+        console.error('Failed to load sessions:', e);
       }
     }
+
+    window.renderSessionsFiltered = function() {
+      const statusFilter = document.getElementById('analyticsStatusFilter').value;
+      const tbody = document.getElementById('sessionsTableBody');
+      tbody.innerHTML = '';
+
+      const filtered = cachedSessions.filter(s => statusFilter === 'all' || s.status === statusFilter);
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-6 text-gray-400">No test attempts match the filter.</td></tr>';
+        return;
+      }
+
+      filtered.forEach(sess => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-mono text-indigo-500 font-semibold">${sess.session_id}</td>
+          <td class="py-2.5 px-3 text-gray-700 dark:text-gray-300">${sess.user_id}</td>
+          <td class="py-2.5 px-3 font-semibold text-gray-900 dark:text-white">${sess.subject_name || sess.subject}</td>
+          <td class="py-2.5 px-3 font-mono">${sess.attempted_count} / ${sess.total_questions}</td>
+          <td class="py-2.5 px-3 font-mono font-bold ${sess.upsc_marks >= 0 ? 'text-emerald-500' : 'text-rose-500'}">
+            ${sess.upsc_marks !== null ? (sess.upsc_marks >= 0 ? '+' + sess.upsc_marks : sess.upsc_marks) : 'N/A'}
+          </td>
+          <td class="py-2.5 px-3 font-mono">${sess.score_percentage !== null ? sess.score_percentage + '%' : 'N/A'}</td>
+          <td class="py-2.5 px-3">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${sess.status === 'submitted' ? 'bg-emerald-500/15 text-emerald-500' : 'bg-amber-500/15 text-amber-500'}">
+              ${sess.status}
+            </span>
+          </td>
+          <td class="py-2.5 px-3 text-[10px] text-gray-400 font-mono">${sess.created_at ? sess.created_at.slice(0, 16).replace('T', ' ') : ''}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    };
 
     function logActivity(msg) {
       const box = document.getElementById('ingestLogBox');
@@ -657,9 +1340,9 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    // On Load
+    // Init
     document.addEventListener('DOMContentLoaded', () => {
-      loadIngestionTable();
+      navigateSection(INITIAL_SECTION, false);
     });
   </script>
 </body>

@@ -58,7 +58,7 @@ async def main():
         output_sink = AsyncQueueAudioSink()
 
     config = VoiceConfig(
-        model=os.getenv("GEMINI_VOICE_MODEL", "gemini-2.5-flash-native-audio-latest"),
+        model=os.getenv("GEMINI_VOICE_MODEL", "gemini-3.8-live"),
         voice_name="Puck",
         system_instruction="You are a friendly, witty, and concise AI assistant communicating over voice.",
     )
