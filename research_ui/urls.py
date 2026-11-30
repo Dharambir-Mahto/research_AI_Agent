@@ -38,6 +38,7 @@ urlpatterns = [
     path("api/test-series/admin/courses/", ts_routes.admin_get_courses_api, name="ts_admin_courses"),
     path("api/test-series/admin/courses/update/", ts_routes.admin_update_courses_api, name="ts_admin_courses_update"),
     path("api/test-series/admin/courses/add/", ts_routes.admin_add_course_api, name="ts_admin_courses_add"),
+    path("api/test-series/admin/courses/delete/", ts_routes.admin_delete_course_api, name="ts_admin_courses_delete"),
     path("api/test-series/admin/subjects/add/", ts_routes.admin_add_subject_api, name="ts_admin_subjects_add"),
     path("api/test-series/admin/upload-pdf/", ts_routes.upload_pdf_api, name="ts_admin_upload_pdf"),
     path("api/test-series/admin/clear-subject/", ts_routes.clear_subject_api, name="ts_admin_clear_subject"),

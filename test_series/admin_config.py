@@ -28,6 +28,7 @@ DEFAULT_CONFIG = {
     "time_per_question_seconds": 120,
     "allow_dynamic_rag_fallback": True,
     "courses_config": DEFAULT_COURSES_CONFIG,
+    "deleted_courses": [],
     "custom_courses": {},
     "custom_subjects": {},
     "subject_mcq_limits": {
@@ -75,9 +76,13 @@ def save_admin_config(new_config: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def get_all_subjects_merged() -> Dict[str, Any]:
-    """Return built-in UPSC_SUBJECTS merged with any admin-created custom subjects."""
+    """Return all built-in course subjects merged with any admin-created custom subjects."""
     cfg = load_admin_config()
     merged = {k: dict(v) for k, v in UPSC_SUBJECTS.items()}
+    for cinfo in EXAM_SERIES_REGISTRY.values():
+        for sid, sinfo in (cinfo.get("subjects") or {}).items():
+            if sid not in merged:
+                merged[sid] = dict(sinfo)
     custom_subjects = cfg.get("custom_subjects") or {}
     for sid, sinfo in custom_subjects.items():
         merged[sid] = dict(sinfo)
@@ -88,12 +93,24 @@ def get_all_courses_merged() -> Dict[str, Any]:
     """Return built-in EXAM_SERIES_REGISTRY merged with custom courses and visibility config."""
     cfg = load_admin_config()
     courses_cfg = cfg.get("courses_config") or {}
+    deleted_courses = set(cfg.get("deleted_courses") or [])
     all_subjects = get_all_subjects_merged()
+    custom_subjects = cfg.get("custom_subjects") or {}
+
+    def _subjects_for_course(cid: str, base_subjects: Dict[str, Any]) -> Dict[str, Any]:
+        subj_map = {k: dict(v) for k, v in base_subjects.items()}
+        for sid, sinfo in custom_subjects.items():
+            target_cid = sinfo.get("course_id")
+            if not target_cid or target_cid == cid:
+                subj_map[sid] = dict(sinfo)
+        return subj_map
 
     merged = {}
     for cid, cinfo in EXAM_SERIES_REGISTRY.items():
+        if cid in deleted_courses:
+            continue
         entry = dict(cinfo)
-        entry["subjects"] = all_subjects
+        entry["subjects"] = _subjects_for_course(cid, cinfo.get("subjects") or UPSC_SUBJECTS)
         c_state = courses_cfg.get(cid, {"enabled": False, "enabled_subjects": []})
         entry["enabled"] = bool(c_state.get("enabled", False))
         entry["enabled_subjects"] = list(c_state.get("enabled_subjects", []))
@@ -103,7 +120,7 @@ def get_all_courses_merged() -> Dict[str, Any]:
     custom_courses = cfg.get("custom_courses") or {}
     for cid, cinfo in custom_courses.items():
         entry = dict(cinfo)
-        entry["subjects"] = all_subjects
+        entry["subjects"] = _subjects_for_course(cid, cinfo.get("subjects") or all_subjects)
         c_state = courses_cfg.get(cid, {"enabled": False, "enabled_subjects": []})
         entry["enabled"] = bool(c_state.get("enabled", False))
         entry["enabled_subjects"] = list(c_state.get("enabled_subjects", []))

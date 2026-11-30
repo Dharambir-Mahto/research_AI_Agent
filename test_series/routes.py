@@ -285,6 +285,7 @@ def admin_get_courses_api(request):
             "negative_penalty": cinfo["negative_penalty"],
             "enabled": cinfo.get("enabled", False),
             "enabled_subjects": cinfo.get("enabled_subjects", []),
+            "subject_ids": list(cinfo.get("subjects", {}).keys()),
             "is_custom": cinfo.get("is_custom", False),
         })
 
@@ -396,8 +397,56 @@ def admin_add_course_api(request):
     if cid not in courses_cfg:
         courses_cfg[cid] = {"enabled": enable_immediately, "enabled_subjects": []}
 
-    save_admin_config({"custom_courses": custom_courses, "courses_config": courses_cfg})
+    deleted_courses = [c for c in (cfg.get("deleted_courses") or []) if c != cid]
+
+    save_admin_config({
+        "custom_courses": custom_courses,
+        "courses_config": courses_cfg,
+        "deleted_courses": deleted_courses,
+    })
     return JsonResponse({"status": "success", "course_id": cid, "course": custom_courses[cid]})
+
+
+@csrf_exempt
+def admin_delete_course_api(request):
+    """
+    POST /api/test-series/admin/courses/delete/
+    Deletes a built-in or custom course from Admin Panel and Candidate Portal.
+    """
+    if not is_admin_authenticated(request):
+        return JsonResponse({"status": "error", "message": "Unauthorized. Admin login required."}, status=401)
+
+    if request.method != "POST":
+        return HttpResponseBadRequest("POST required")
+
+    try:
+        body = json.loads(request.body.decode("utf-8")) if request.body else {}
+    except Exception:
+        return HttpResponseBadRequest("Invalid JSON")
+
+    cid = (body.get("course_id") or "").strip()
+    if not cid:
+        return JsonResponse({"status": "error", "message": "course_id is required"}, status=400)
+
+    cfg = load_admin_config()
+    custom_courses = cfg.get("custom_courses") or {}
+    courses_cfg = cfg.get("courses_config") or {}
+    deleted_courses = list(cfg.get("deleted_courses") or [])
+
+    if cid not in custom_courses and cid not in EXAM_SERIES_REGISTRY:
+        return JsonResponse({"status": "error", "message": "Course not found"}, status=404)
+
+    custom_courses.pop(cid, None)
+    courses_cfg.pop(cid, None)
+    if cid in EXAM_SERIES_REGISTRY and cid not in deleted_courses:
+        deleted_courses.append(cid)
+
+    save_admin_config({
+        "custom_courses": custom_courses,
+        "courses_config": courses_cfg,
+        "deleted_courses": deleted_courses,
+    })
+    return JsonResponse({"status": "success", "course_id": cid})
 
 
 @csrf_exempt
@@ -434,6 +483,7 @@ def admin_add_subject_api(request):
 
     cfg = load_admin_config()
     custom_subjects = cfg.get("custom_subjects") or {}
+    course_id = body.get("course_id")
     custom_subjects[sid] = {
         "id": sid,
         "display_name": display_name,
@@ -441,10 +491,10 @@ def admin_add_subject_api(request):
         "color": (body.get("color") or "indigo").strip(),
         "description": (body.get("description") or f"Practice MCQs and concepts for {display_name}.").strip(),
         "topics": topics,
+        **({"course_id": course_id} if course_id else {}),
     }
 
     # Optionally enable for a specific course
-    course_id = body.get("course_id")
     courses_cfg = cfg.get("courses_config") or {}
     if course_id and course_id in courses_cfg:
         enabled_list = list(courses_cfg[course_id].get("enabled_subjects", []))
@@ -764,12 +814,14 @@ def trigger_ingest_api(request):
     target = body.get("subject", "all")
     delete_after = bool(body.get("delete_after_ingest", False))
 
-    if target == "all":
-        result = ingest_all_upsc_subjects(delete_after_ingest=delete_after)
-    else:
-        result = ingest_subject_documents(target, delete_after_ingest=delete_after)
-
-    return JsonResponse(result)
+    try:
+        if target == "all":
+            result = ingest_all_upsc_subjects(delete_after_ingest=delete_after)
+        else:
+            result = ingest_subject_documents(target, delete_after_ingest=delete_after)
+        return JsonResponse(result)
+    except Exception as e:
+        return JsonResponse({"status": "error", "message": str(e)}, status=500)
 
 
 # =========================================================

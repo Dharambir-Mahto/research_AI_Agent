@@ -459,7 +459,14 @@
           </div>
 
           <form id="pdfUploadForm" onsubmit="handlePDFUpload(event)" class="space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+              <div>
+                <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Target Course</label>
+                <select id="uploadCourseSelect" onchange="onIngestionCourseChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-xs text-gray-900 dark:text-white">
+                  <option value="all" class="bg-white text-gray-900" style="background-color: #ffffff; color: #111827;">All Listed Courses</option>
+                </select>
+              </div>
+
               <div>
                 <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1.5">Target Subject</label>
                 <select id="uploadSubjectSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-xs text-gray-900 dark:text-white">
@@ -633,6 +640,31 @@
           <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold cursor-pointer">Create Course</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DELETE COURSE CONFIRMATION -->
+  <div id="deleteCourseModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden flex items-center justify-center p-4" onclick="if (event.target === this) closeDeleteCourseModal()">
+    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200 dark:border-white/[0.08] p-6 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-500 shrink-0">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-base text-gray-900 dark:text-white">Delete Course</h3>
+            <p class="text-[11px] text-gray-500 dark:text-gray-400">This action removes the course from Admin &amp; Candidate Portal</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeDeleteCourseModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-white cursor-pointer text-lg leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
+        Are you sure you want to delete <strong id="deleteCourseTargetName" class="text-gray-900 dark:text-white"></strong>?
+      </p>
+      <div class="flex justify-end gap-2 pt-1 text-xs">
+        <button type="button" onclick="closeDeleteCourseModal()" class="px-4 py-2 rounded-xl bg-gray-100 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/[0.1] text-gray-700 dark:text-gray-300 font-semibold cursor-pointer transition-colors">Cancel</button>
+        <button type="button" id="confirmDeleteCourseBtn" onclick="confirmDeleteCourse()" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold cursor-pointer transition-colors">Delete Course</button>
+      </div>
     </div>
   </div>
 
@@ -814,21 +846,164 @@
       }
     }
 
+    let cachedSubjectsStats = {};
+
     function refreshUploadSubjectDropdown() {
+      const courseSel = document.getElementById('uploadCourseSelect');
+      if (courseSel) {
+        const prevCourse = courseSel.value;
+        courseSel.innerHTML = '';
+
+        const allOpt = document.createElement('option');
+        allOpt.value = 'all';
+        allOpt.textContent = 'All Listed Courses';
+        allOpt.className = 'bg-white text-gray-900';
+        allOpt.style.backgroundColor = '#ffffff';
+        allOpt.style.color = '#111827';
+        courseSel.appendChild(allOpt);
+
+        adminCourses.forEach(course => {
+          const opt = document.createElement('option');
+          opt.value = course.id;
+          opt.textContent = `${course.icon || '📚'} ${course.name}${course.enabled ? '' : ' (Hidden)'}`;
+          opt.className = 'bg-white text-gray-900';
+          opt.style.backgroundColor = '#ffffff';
+          opt.style.color = '#111827';
+          courseSel.appendChild(opt);
+        });
+
+        if (prevCourse && (prevCourse === 'all' || adminCourses.some(c => c.id === prevCourse))) {
+          courseSel.value = prevCourse;
+        }
+      }
+
+      renderIngestionSubjectsForSelectedCourse();
+    }
+
+    function getSelectedIngestionCourses() {
+      const courseSel = document.getElementById('uploadCourseSelect');
+      const selectedCid = courseSel ? courseSel.value : 'all';
+      if (!selectedCid || selectedCid === 'all') return adminCourses;
+      const found = adminCourses.find(c => c.id === selectedCid);
+      return found ? [found] : adminCourses;
+    }
+
+    function renderIngestionSubjectsForSelectedCourse() {
+      const targetCourses = getSelectedIngestionCourses();
       const sel = document.getElementById('uploadSubjectSelect');
-      if (!sel || adminSubjects.length === 0) return;
-      const prev = sel.value;
-      sel.innerHTML = '';
-      adminSubjects.forEach(s => {
-        const opt = document.createElement('option');
-        opt.value = s.id;
-        opt.textContent = `${s.icon} ${s.display_name}`;
-        opt.className = 'bg-white text-gray-900';
-        opt.style.backgroundColor = '#ffffff';
-        opt.style.color = '#111827';
-        sel.appendChild(opt);
+      if (sel) {
+        const prevSubj = sel.value;
+        sel.innerHTML = '';
+        const availableIds = new Set();
+
+        targetCourses.forEach(course => {
+          const courseSubjs = getCourseSubjects(course);
+          if (courseSubjs.length === 0) return;
+
+          if (targetCourses.length > 1) {
+            const group = document.createElement('optgroup');
+            group.label = `${course.icon || '📚'} ${course.name}${course.enabled ? '' : ' (Hidden)'}`;
+            courseSubjs.forEach(s => {
+              availableIds.add(s.id);
+              const opt = document.createElement('option');
+              opt.value = s.id;
+              opt.textContent = `${s.icon} ${s.display_name}`;
+              opt.className = 'bg-white text-gray-900';
+              opt.style.backgroundColor = '#ffffff';
+              opt.style.color = '#111827';
+              group.appendChild(opt);
+            });
+            sel.appendChild(group);
+          } else {
+            courseSubjs.forEach(s => {
+              availableIds.add(s.id);
+              const opt = document.createElement('option');
+              opt.value = s.id;
+              opt.textContent = `${s.icon} ${s.display_name}`;
+              opt.className = 'bg-white text-gray-900';
+              opt.style.backgroundColor = '#ffffff';
+              opt.style.color = '#111827';
+              sel.appendChild(opt);
+            });
+          }
+        });
+
+        if (availableIds.size === 0) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = 'No subjects available for selected course';
+          opt.disabled = true;
+          sel.appendChild(opt);
+        } else if (prevSubj && availableIds.has(prevSubj)) {
+          sel.value = prevSubj;
+        }
+      }
+
+      renderIngestionTableRows(targetCourses);
+    }
+
+    window.onIngestionCourseChange = function() {
+      renderIngestionSubjectsForSelectedCourse();
+    };
+
+    function renderIngestionTableRows(targetCourses) {
+      const tbody = document.getElementById('adminSubjectTableBody');
+      if (!tbody) return;
+
+      const allSubjectsMap = new Map(adminSubjects.map(s => [s.id, s]));
+      const listedSubjectsMap = new Map();
+
+      (targetCourses || []).forEach(course => {
+        const ids = Array.isArray(course.subject_ids) && course.subject_ids.length > 0
+          ? course.subject_ids
+          : Array.from(allSubjectsMap.keys());
+        ids.forEach(sid => {
+          const subj = allSubjectsMap.get(sid);
+          if (!subj) return;
+          if (!listedSubjectsMap.has(sid)) {
+            listedSubjectsMap.set(sid, { ...subj, courses: [course.short_name || course.name] });
+          } else {
+            listedSubjectsMap.get(sid).courses.push(course.short_name || course.name);
+          }
+        });
       });
-      if (prev && adminSubjects.some(s => s.id === prev)) sel.value = prev;
+
+      const subjectsList = Array.from(listedSubjectsMap.values());
+      tbody.innerHTML = '';
+
+      if (subjectsList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-gray-500 dark:text-gray-400">No subjects found for the selected course.</td></tr>`;
+        return;
+      }
+
+      subjectsList.forEach(s => {
+        const st = cachedSubjectsStats[s.id] || {};
+        const courseBadges = (s.courses || []).map(cName =>
+          `<span class="px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-[10px] font-medium">${cName}</span>`
+        ).join(' ');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-semibold text-gray-900 dark:text-white">
+            <div class="flex items-center gap-2">
+              <span>${s.icon}</span>
+              <span>${s.display_name}</span>
+            </div>
+            <div class="flex flex-wrap gap-1 mt-1 pl-6">${courseBadges}</div>
+          </td>
+          <td class="py-2.5 px-3 font-mono font-bold text-emerald-500">${st.total_chunks || 0}</td>
+          <td class="py-2.5 px-3 font-mono text-gray-500 dark:text-gray-400">${st.study_material_chunks || 0}</td>
+          <td class="py-2.5 px-3 font-mono text-gray-500 dark:text-gray-400">${st.pyq_chunks || 0}</td>
+          <td class="py-2.5 px-3 text-right space-x-2">
+            <button onclick="reingestSubject('${s.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-semibold cursor-pointer">
+              Re-Ingest
+            </button>
+            <button onclick="clearSubject('${s.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 font-semibold cursor-pointer">
+              Clear
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
     function renderOverviewVisibility() {
@@ -862,7 +1037,7 @@
               <span class="text-xl">${c.icon}</span>
               <div class="min-w-0">
                 <div class="font-bold text-xs text-gray-900 dark:text-white truncate">${c.name}</div>
-                <div class="text-[11px] text-gray-500 dark:text-gray-400">${subCount} / ${adminSubjects.length} subjects enabled</div>
+                <div class="text-[11px] text-gray-500 dark:text-gray-400">${subCount} / ${getCourseSubjects(c).length} subjects enabled</div>
               </div>
             </div>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
@@ -912,10 +1087,21 @@
               <input type="checkbox" ${course.enabled ? 'checked' : ''} onchange="toggleCourseEnabled('${course.id}', this.checked)" class="sr-only peer">
               <div class="w-10 h-5 bg-gray-300 dark:bg-white/15 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
             </label>
+            <button type="button" onclick="event.stopPropagation(); openDeleteCourseModal('${course.id}')" title="Delete Course" class="p-1.5 rounded-lg text-gray-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
           </div>
         `;
         container.appendChild(row);
       });
+    }
+
+    function getCourseSubjects(course) {
+      if (!course || !Array.isArray(course.subject_ids) || course.subject_ids.length === 0) {
+        return adminSubjects;
+      }
+      const allowed = new Set(course.subject_ids);
+      return adminSubjects.filter(s => allowed.has(s.id));
     }
 
     function renderSelectedCourseSubjects() {
@@ -923,7 +1109,13 @@
       const header = document.getElementById('selectedCourseHeader');
       const subheader = document.getElementById('selectedCourseSubheader');
       const matrix = document.getElementById('courseSubjectsMatrix');
-      if (!course || !matrix) return;
+      if (!matrix) return;
+      if (!course) {
+        if (header) header.textContent = 'Select a Course';
+        if (subheader) subheader.textContent = 'No courses available. Click + Add Course to create one.';
+        matrix.innerHTML = '';
+        return;
+      }
 
       header.textContent = `${course.icon} ${course.name} — Subjects`;
       subheader.textContent = course.enabled
@@ -932,8 +1124,9 @@
 
       matrix.innerHTML = '';
       const enabledSet = new Set(course.enabled_subjects || []);
+      const courseSubjects = getCourseSubjects(course);
 
-      adminSubjects.forEach(subj => {
+      courseSubjects.forEach(subj => {
         const isChecked = enabledSet.has(subj.id);
         const card = document.createElement('label');
         card.className = `p-3.5 rounded-2xl border flex items-start gap-3 cursor-pointer transition-all ${
@@ -982,10 +1175,68 @@
     window.toggleAllSubjectsForSelected = function(enableAll) {
       const course = adminCourses.find(c => c.id === selectedCourseId);
       if (!course) return;
-      course.enabled_subjects = enableAll ? adminSubjects.map(s => s.id) : [];
+      course.enabled_subjects = enableAll ? getCourseSubjects(course).map(s => s.id) : [];
       renderCoursesList();
       renderSelectedCourseSubjects();
       renderOverviewVisibility();
+    };
+
+    let pendingDeleteCourseId = null;
+
+    window.openDeleteCourseModal = function(courseId) {
+      const course = adminCourses.find(c => c.id === courseId);
+      if (!course) return;
+      pendingDeleteCourseId = courseId;
+      const nameEl = document.getElementById('deleteCourseTargetName');
+      if (nameEl) nameEl.textContent = `${course.icon || ''} ${course.name}`.trim();
+      document.getElementById('deleteCourseModal')?.classList.remove('hidden');
+    };
+
+    window.closeDeleteCourseModal = function() {
+      pendingDeleteCourseId = null;
+      document.getElementById('deleteCourseModal')?.classList.add('hidden');
+    };
+
+    window.confirmDeleteCourse = async function() {
+      const courseId = pendingDeleteCourseId;
+      if (!courseId) return;
+      const course = adminCourses.find(c => c.id === courseId);
+      const btn = document.getElementById('confirmDeleteCourseBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Deleting...';
+      }
+
+      try {
+        const res = await fetch('/api/test-series/admin/courses/delete/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ course_id: courseId })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          adminCourses = adminCourses.filter(c => c.id !== courseId);
+          if (selectedCourseId === courseId) {
+            selectedCourseId = adminCourses.length ? adminCourses[0].id : null;
+          }
+          closeDeleteCourseModal();
+          renderCoursesList();
+          renderSelectedCourseSubjects();
+          renderOverviewVisibility();
+          refreshUploadSubjectDropdown();
+          loadIngestionTable();
+          showToast(`Deleted course "${course ? course.name : courseId}".`, '🗑️');
+        } else {
+          showToast(data.message || 'Failed to delete course.', '⚠️');
+        }
+      } catch (e) {
+        showToast('Network error while deleting course.', '⚠️');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Delete Course';
+        }
+      }
     };
 
     window.saveCoursesVisibility = async function() {
@@ -1130,45 +1381,12 @@
         ]);
         const data = await statusRes.json();
         const coursesData = await coursesRes.json();
-        const subjectsStats = (data.vector_store && data.vector_store.subjects) || {};
-        const subjectsList = (coursesData.subjects && coursesData.subjects.length > 0)
-          ? coursesData.subjects
-          : [
-              { id: 'Indian_Polity', display_name: 'Indian Polity & Governance', icon: '⚖️' },
-              { id: 'History', display_name: 'History of India & National Movement', icon: '🏛️' },
-              { id: 'Geography', display_name: 'Indian & World Geography', icon: '🌍' },
-              { id: 'Economy', display_name: 'Indian Economy & Development', icon: '📈' },
-              { id: 'Environment', display_name: 'Environment & Ecology', icon: '🌿' },
-              { id: 'Science_and_Technology', display_name: 'Science & Technology', icon: '🔬' },
-              { id: 'Art_and_Culture', display_name: 'Indian Art & Culture', icon: '🎨' },
-              { id: 'Ethics', display_name: 'Ethics, Integrity & Aptitude', icon: '🧭' }
-            ];
-
-        const tbody = document.getElementById('adminSubjectTableBody');
-        tbody.innerHTML = '';
-
-        subjectsList.forEach(s => {
-          const st = subjectsStats[s.id] || {};
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td class="py-2.5 px-3 font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-              <span>${s.icon}</span>
-              <span>${s.display_name}</span>
-            </td>
-            <td class="py-2.5 px-3 font-mono font-bold text-emerald-500">${st.total_chunks || 0}</td>
-            <td class="py-2.5 px-3 font-mono text-gray-500 dark:text-gray-400">${st.study_material_chunks || 0}</td>
-            <td class="py-2.5 px-3 font-mono text-gray-500 dark:text-gray-400">${st.pyq_chunks || 0}</td>
-            <td class="py-2.5 px-3 text-right space-x-2">
-              <button onclick="reingestSubject('${s.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 font-semibold cursor-pointer">
-                Re-Ingest
-              </button>
-              <button onclick="clearSubject('${s.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 font-semibold cursor-pointer">
-                Clear
-              </button>
-            </td>
-          `;
-          tbody.appendChild(tr);
-        });
+        cachedSubjectsStats = (data.vector_store && data.vector_store.subjects) || {};
+        if (coursesData.status === 'success') {
+          adminCourses = coursesData.courses || [];
+          adminSubjects = coursesData.subjects || [];
+        }
+        refreshUploadSubjectDropdown();
 
         const chunksEl = document.getElementById('statTotalChunks');
         if (chunksEl) chunksEl.textContent = (data.vector_store && data.vector_store.total_chunks) || 0;
@@ -1235,6 +1453,11 @@
           body: JSON.stringify({ subject: subjectId, delete_after_ingest: deleteToggle })
         });
         const data = await res.json();
+        if (!res.ok || data.status === 'error') {
+          logActivity(`[ERROR] Failed to ingest '${subjectId}': ${data.message || res.statusText}`);
+          showToast(data.message || 'Ingestion failed', '⚠️');
+          return;
+        }
         logActivity(`[SUCCESS] Ingested '${subjectId}': ${data.total_chunks_stored || 0} chunks verified.`);
         loadIngestionTable();
         showToast(`Ingested ${subjectId}`);

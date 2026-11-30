@@ -1,21 +1,21 @@
 {
   "admin_username": "admin_1112",
   "admin_password": "1112",
-  "default_question_count": 10,
+  "default_question_count": 50,
   "available_question_counts": [
-    5,
-    10,
-    15,
-    20,
-    25,
-    30,
     50,
-    100
+    100,
+    120,
+    150,
+    180,
+    200,
+    210,
+    240
   ],
-  "max_questions_per_test": 50,
-  "upsc_marks_per_correct": 2.0,
+  "max_questions_per_test": 240,
+  "upsc_marks_per_correct": 2,
   "upsc_negative_penalty": 0.66,
-  "passing_percentage": 60.0,
+  "passing_percentage": 60,
   "time_per_question_seconds": 120,
   "allow_dynamic_rag_fallback": true,
   "courses_config": {
@@ -31,20 +31,13 @@
         "Art_and_Culture",
         "Ethics"
       ]
-    },
-    "State_PCS": {
-      "enabled": false,
-      "enabled_subjects": []
-    },
-    "SSC": {
-      "enabled": false,
-      "enabled_subjects": []
-    },
-    "Banking": {
-      "enabled": false,
-      "enabled_subjects": []
     }
   },
+  "deleted_courses": [
+    "State_PCS",
+    "SSC",
+    "Banking"
+  ],
   "custom_courses": {},
   "custom_subjects": {},
   "subject_mcq_limits": {

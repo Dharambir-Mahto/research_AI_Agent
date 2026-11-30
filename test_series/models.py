@@ -74,6 +74,110 @@ UPSC_SUBJECTS = {
     }
 }
 
+# Course-Specific Subject Definitions
+STATE_PCS_SUBJECTS = {
+    "Indian_Polity": UPSC_SUBJECTS["Indian_Polity"],
+    "History": UPSC_SUBJECTS["History"],
+    "Geography": UPSC_SUBJECTS["Geography"],
+    "Economy": UPSC_SUBJECTS["Economy"],
+    "Environment": UPSC_SUBJECTS["Environment"],
+    "Science_and_Technology": UPSC_SUBJECTS["Science_and_Technology"],
+    "State_GK_Governance": {
+        "id": "State_GK_Governance",
+        "display_name": "State Specific GK & Administration",
+        "icon": "🏛️",
+        "color": "purple",
+        "description": "State History & Culture, State Geography, Welfare Schemes, State Budget, and Panchayati Raj.",
+        "topics": ["State History & Heritage", "State Geography & Natural Resources", "State Government Schemes & Budget", "Panchayati Raj & Local Administration", "State Current Affairs"]
+    },
+    "CSAT_Aptitude": {
+        "id": "CSAT_Aptitude",
+        "display_name": "CSAT & General Mental Ability",
+        "icon": "🧠",
+        "color": "rose",
+        "description": "Comprehension, Logical Reasoning, Analytical Ability, Basic Numeracy, and Data Interpretation.",
+        "topics": ["Reading Comprehension", "Logical Reasoning & Analytical Ability", "Basic Numeracy & Quantitative Skills", "Data Interpretation", "Decision Making & Problem Solving"]
+    }
+}
+
+SSC_SUBJECTS = {
+    "Quantitative_Aptitude": {
+        "id": "Quantitative_Aptitude",
+        "display_name": "Quantitative Aptitude",
+        "icon": "➗",
+        "color": "indigo",
+        "description": "Number System, Percentage, Profit & Loss, Ratio, Algebra, Geometry, Trigonometry, and Data Interpretation.",
+        "topics": ["Number System & Simplification", "Percentage, Profit & Loss", "Time, Speed, Distance & Work", "Algebra & Trigonometry", "Geometry & Mensuration", "Data Interpretation"]
+    },
+    "General_Intelligence_Reasoning": {
+        "id": "General_Intelligence_Reasoning",
+        "display_name": "General Intelligence & Reasoning",
+        "icon": "🧩",
+        "color": "amber",
+        "description": "Verbal & Non-Verbal Reasoning, Analogy, Coding-Decoding, Series, Syllogism, and Spatial Visualization.",
+        "topics": ["Analogy & Classification", "Coding-Decoding & Number Series", "Syllogism & Venn Diagrams", "Blood Relations & Direction Sense", "Non-Verbal & Spatial Reasoning"]
+    },
+    "English_Comprehension": {
+        "id": "English_Comprehension",
+        "display_name": "English Comprehension",
+        "icon": "📖",
+        "color": "cyan",
+        "description": "Grammar, Error Spotting, Cloze Test, Reading Comprehension, Synonyms/Antonyms, Idioms, and Voice/Narration.",
+        "topics": ["Reading Comprehension & Cloze Test", "Error Spotting & Sentence Improvement", "Synonyms, Antonyms & Idioms", "Active-Passive & Direct-Indirect", "Para Jumbles & One-Word Substitution"]
+    },
+    "SSC_General_Awareness": {
+        "id": "SSC_General_Awareness",
+        "display_name": "General Awareness & Static GK",
+        "icon": "🌐",
+        "color": "emerald",
+        "description": "Indian History, Polity, Geography, Economy, General Science, Static GK, and Current Affairs for SSC.",
+        "topics": ["Indian History & Polity Basics", "Geography & Economy Overview", "Everyday Science & Computers", "Awards, Sports & Books", "Current National & International Affairs"]
+    }
+}
+
+BANKING_SUBJECTS = {
+    "Banking_Quantitative_Aptitude": {
+        "id": "Banking_Quantitative_Aptitude",
+        "display_name": "Quantitative Aptitude & DI",
+        "icon": "📊",
+        "color": "indigo",
+        "description": "Data Interpretation, Caselets, Quadratic Equations, Number Series, Arithmetic, and Data Sufficiency.",
+        "topics": ["Data Interpretation & Caselets", "Quadratic Equations & Number Series", "Arithmetic Word Problems", "Approximation & Simplification", "Data Sufficiency"]
+    },
+    "Banking_Reasoning_Ability": {
+        "id": "Banking_Reasoning_Ability",
+        "display_name": "Reasoning & Computer Aptitude",
+        "icon": "🧠",
+        "color": "purple",
+        "description": "Seating Arrangement, Puzzles, Inequalities, Syllogism, Machine Input-Output, and Computer Fundamentals.",
+        "topics": ["Seating Arrangement & Puzzles", "Inequalities & Syllogism", "Input-Output & Coding-Decoding", "Critical & Logical Reasoning", "Computer Fundamentals & Networking"]
+    },
+    "Banking_English_Language": {
+        "id": "Banking_English_Language",
+        "display_name": "English Language",
+        "icon": "✍️",
+        "color": "cyan",
+        "description": "Reading Comprehension, Cloze Test, Error Detection, Phrase Replacement, and Para Jumbles.",
+        "topics": ["Reading Comprehension", "Cloze Test & Double Fillers", "Error Detection & Phrase Replacement", "Para Jumbles & Sentence Connectors", "Vocabulary & Word Usage"]
+    },
+    "Banking_Financial_Awareness": {
+        "id": "Banking_Financial_Awareness",
+        "display_name": "Banking & Financial Awareness",
+        "icon": "🏦",
+        "color": "emerald",
+        "description": "RBI Monetary Policy, Banking Regulations, NPAs, Capital Markets, Digital Payments, and Union Budget.",
+        "topics": ["RBI Structure & Monetary Policy", "Banking Regulations & NPAs", "Financial Markets & Capital Instruments", "Government Schemes & Union Budget", "Digital Banking & Payment Systems"]
+    },
+    "Economic_Social_Issues": {
+        "id": "Economic_Social_Issues",
+        "display_name": "Economic & Social Issues (RBI)",
+        "icon": "📈",
+        "color": "teal",
+        "description": "Growth & Development, Economic Reforms, Poverty & Employment, Social Infrastructure, and Global Institutions.",
+        "topics": ["Growth, Development & Sustainable Goals", "Indian Economy & Structural Reforms", "Poverty Alleviation & Employment", "Social Infrastructure & Demographics", "International Economic Institutions"]
+    }
+}
+
 # Scalable Multi-Exam Series Registry
 EXAM_SERIES_REGISTRY = {
     "UPSC": {
@@ -98,7 +202,7 @@ EXAM_SERIES_REGISTRY = {
         "marking_scheme": "State PCS Marking (+2.00 / -0.66)",
         "marks_per_correct": 2.0,
         "negative_penalty": 0.66,
-        "subjects": UPSC_SUBJECTS
+        "subjects": STATE_PCS_SUBJECTS
     },
     "SSC": {
         "id": "SSC",
@@ -110,7 +214,7 @@ EXAM_SERIES_REGISTRY = {
         "marking_scheme": "SSC CGL Marking (+2.00 / -0.50)",
         "marks_per_correct": 2.0,
         "negative_penalty": 0.50,
-        "subjects": UPSC_SUBJECTS
+        "subjects": SSC_SUBJECTS
     },
     "Banking": {
         "id": "Banking",
@@ -122,7 +226,7 @@ EXAM_SERIES_REGISTRY = {
         "marking_scheme": "Banking Marking (+1.00 / -0.25)",
         "marks_per_correct": 1.0,
         "negative_penalty": 0.25,
-        "subjects": UPSC_SUBJECTS
+        "subjects": BANKING_SUBJECTS
     }
 }
 
