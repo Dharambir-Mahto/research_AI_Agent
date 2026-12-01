@@ -44,19 +44,36 @@
   </script>
 
   <style>
-    /* Dropdown & Select Options Visibility Fix:
-       Always force black/dark text on white background for all select options and dropdowns */
+    /* Dropdown & Select Options Visibility Fix */
     select {
       color: #111827;
+      color-scheme: light;
     }
     .dark select {
       color: #f3f4f6;
+      color-scheme: dark;
     }
     select option,
     select optgroup {
       background-color: #ffffff !important;
       color: #111827 !important;
       font-weight: 500 !important;
+    }
+    .dark select option,
+    .dark select optgroup {
+      background-color: #16181d !important;
+      color: #f3f4f6 !important;
+    }
+    /* Date & Time Picker Dark Mode Indicator Visibility */
+    .dark input[type="date"],
+    .dark input[type="time"] {
+      color-scheme: dark;
+    }
+    .dark input[type="date"]::-webkit-calendar-picker-indicator,
+    .dark input[type="time"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      opacity: 0.9;
+      cursor: pointer;
     }
     /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -136,6 +153,22 @@
         <div class="flex-1 min-w-0">
           <div class="truncate">Candidate Sessions</div>
           <div class="text-[10px] opacity-75 font-normal truncate">Results &amp; attempt logs</div>
+        </div>
+      </button>
+
+      <button type="button" onclick="navigateSection('weekly-tests')" id="navBtn-weekly-tests" class="drawer-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-left">
+        <span class="text-base">🏆</span>
+        <div class="flex-1 min-w-0">
+          <div class="truncate">Weekly Online Tests</div>
+          <div class="text-[10px] opacity-75 font-normal truncate">Schedule, auto-start &amp; leaderboard</div>
+        </div>
+      </button>
+
+      <button type="button" onclick="navigateSection('advertisements')" id="navBtn-advertisements" class="drawer-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-left">
+        <span class="text-base">📢</span>
+        <div class="flex-1 min-w-0">
+          <div class="truncate">Advertisements</div>
+          <div class="text-[10px] opacity-75 font-normal truncate">Institute &amp; college banners</div>
         </div>
       </button>
 
@@ -590,7 +623,266 @@
         </div>
       </section>
 
+      <!-- =========================================================
+           PAGE 6: WEEKLY ONLINE TESTS & CONTESTS
+           ========================================================= -->
+      <section id="sectionPage-weekly-tests" class="admin-section-page hidden space-y-6">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <!-- Left: Create / Schedule Weekly Contest Form -->
+          <div class="xl:col-span-5 p-6 rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-display font-bold text-base text-gray-900 dark:text-white flex items-center gap-2">
+                  <span>🏆</span>
+                  <span>Create Weekly Online Test</span>
+                </h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Optional live contest for all registered candidates with Leaderboard</p>
+              </div>
+            </div>
+
+            <form id="createWeeklyContestForm" onsubmit="submitCreateWeeklyContest(event)" class="space-y-3.5 text-xs">
+              <div>
+                <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Contest Title *</label>
+                <input type="text" id="wcTitle" required placeholder="e.g. Weekly All-India UPSC Mock Test" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500" />
+              </div>
+
+              <div>
+                <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Description (Optional)</label>
+                <input type="text" id="wcDescription" placeholder="e.g. Compete with fellow aspirants & check your All-India rank" class="w-full px-3.5 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500" />
+              </div>
+
+              <div>
+                <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Contest Popup Banner Image (Optional)</label>
+                <div class="flex items-center gap-3">
+                  <input type="file" id="wcBannerImage" accept="image/*" onchange="previewWcBannerImage(this)" class="w-full text-[11px] text-gray-500 dark:text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-500/15 file:text-indigo-500 hover:file:bg-indigo-500/25 cursor-pointer" />
+                  <img id="wcBannerPreview" src="" alt="Preview" class="hidden w-14 h-10 object-cover rounded-lg border border-gray-200 dark:border-white/10 shrink-0" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Select Course *</label>
+                  <select id="wcCourse" class="w-full px-3 py-2.5 rounded-xl bg-gray-50 dark:bg-[#1e2128] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white">
+                    {% for cid, cinfo in courses.items %}
+                    <option value="{{ cid }}">{{ cinfo.short_name|default:cinfo.name }} — All Subjects</option>
+                    {% endfor %}
+                  </select>
+                  <p class="text-[10px] text-gray-400 mt-1">Questions are drawn from all subjects in this course</p>
+                </div>
+                <div>
+                  <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Difficulty Level</label>
+                  <select id="wcDifficulty" class="w-full px-3 py-2.5 rounded-xl bg-gray-50 dark:bg-[#1e2128] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white">
+                    <option value="Mixed">Mixed (Easy 60s / Med 90s / Hard 120s)</option>
+                    <option value="Easy">Easy (60s / question)</option>
+                    <option value="Medium" selected>Medium (90s / question)</option>
+                    <option value="Hard">Hard (120s / question)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div>
+                  <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Questions</label>
+                  <input type="number" id="wcTotalQuestions" min="1" max="50" value="10" class="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Duration (min)</label>
+                  <input type="number" id="wcDurationMinutes" min="1" max="180" value="20" class="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">+ Marks</label>
+                  <input type="number" step="0.01" id="wcMarksCorrect" value="{{ config.upsc_marks_per_correct }}" class="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">- Penalty</label>
+                  <input type="number" step="0.01" id="wcNegativePenalty" value="{{ config.upsc_negative_penalty }}" class="w-full px-3 py-2 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white" />
+                </div>
+              </div>
+
+              <!-- Launch Mode: Start Now vs Schedule -->
+              <div class="p-3.5 rounded-2xl bg-gray-50 dark:bg-white/[0.03] border border-gray-200/80 dark:border-white/[0.06] space-y-3">
+                <div class="font-semibold text-gray-800 dark:text-gray-200">Launch &amp; Schedule Control</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="flex items-center gap-2 p-2.5 rounded-xl border border-gray-200 dark:border-white/[0.08] cursor-pointer hover:border-indigo-500/50">
+                    <input type="radio" name="wcLaunchMode" value="start_now" checked onchange="toggleWcScheduleFields()" class="accent-indigo-600" />
+                    <span class="font-semibold text-gray-800 dark:text-gray-200">Start Immediately</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-2.5 rounded-xl border border-gray-200 dark:border-white/[0.08] cursor-pointer hover:border-indigo-500/50">
+                    <input type="radio" name="wcLaunchMode" value="schedule" onchange="toggleWcScheduleFields()" class="accent-indigo-600" />
+                    <span class="font-semibold text-gray-800 dark:text-gray-200">Schedule Date/Time</span>
+                  </label>
+                </div>
+
+                <div id="wcScheduleInputs" class="hidden space-y-3 pt-1">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-gray-600 dark:text-gray-400 mb-1">Start Date &amp; Time (Click to pick from Calendar &amp; Clock)</label>
+                    <div class="grid grid-cols-2 gap-2">
+                      <div class="relative flex items-center">
+                        <input type="date" id="wcScheduledStartDate" onclick="this.showPicker && this.showPicker()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#121418] border border-gray-200 dark:border-white/[0.12] text-gray-900 dark:text-white cursor-pointer" />
+                      </div>
+                      <div class="relative flex items-center">
+                        <input type="time" id="wcScheduledStartTime" value="10:00" onclick="this.showPicker && this.showPicker()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#121418] border border-gray-200 dark:border-white/[0.12] text-gray-900 dark:text-white cursor-pointer" />
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-gray-600 dark:text-gray-400 mb-1">End Date &amp; Time (Optional)</label>
+                    <div class="grid grid-cols-2 gap-2">
+                      <input type="date" id="wcScheduledEndDate" onclick="this.showPicker && this.showPicker()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#121418] border border-gray-200 dark:border-white/[0.12] text-gray-900 dark:text-white cursor-pointer" />
+                      <input type="time" id="wcScheduledEndTime" onclick="this.showPicker && this.showPicker()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#121418] border border-gray-200 dark:border-white/[0.12] text-gray-900 dark:text-white cursor-pointer" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Auto-start every week option -->
+                <div class="pt-2 border-t border-gray-200/70 dark:border-white/[0.06] space-y-2.5">
+                  <label class="flex items-center justify-between cursor-pointer">
+                    <div>
+                      <span class="font-semibold text-gray-800 dark:text-gray-200">Auto-start every week</span>
+                      <p class="text-[10px] text-gray-500 dark:text-gray-400">Automatically launches a new weekly contest at the chosen day &amp; time</p>
+                    </div>
+                    <input type="checkbox" id="wcAutoStartWeekly" onchange="toggleWcAutoWeeklyFields()" class="w-4 h-4 accent-indigo-600 rounded cursor-pointer" />
+                  </label>
+
+                  <div id="wcAutoWeeklyFields" class="hidden grid grid-cols-3 gap-2 pt-1">
+                    <div>
+                      <label class="block text-[10px] font-semibold text-gray-500 mb-1">Day of Week</label>
+                      <select id="wcWeeklyDay" class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-[#121418] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white">
+                        <option value="0">Monday</option>
+                        <option value="1">Tuesday</option>
+                        <option value="2">Wednesday</option>
+                        <option value="3">Thursday</option>
+                        <option value="4">Friday</option>
+                        <option value="5">Saturday</option>
+                        <option value="6" selected>Sunday</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-semibold text-gray-500 mb-1">Time</label>
+                      <input type="time" id="wcWeeklyTime" value="10:00" onclick="this.showPicker && this.showPicker()" class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-[#121418] border border-gray-200 dark:border-white/[0.12] text-gray-900 dark:text-white cursor-pointer" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-semibold text-gray-500 mb-1">Open (hrs)</label>
+                      <input type="number" id="wcWeeklyDurationHrs" min="1" max="168" value="24" class="w-full px-2.5 py-2 rounded-xl bg-white dark:bg-[#121418] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" id="wcCreateSubmitBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold shadow-md shadow-indigo-500/20 transition-all cursor-pointer">
+                Create &amp; Launch Weekly Test
+              </button>
+            </form>
+          </div>
+
+          <!-- Right: Existing Weekly Contests & Controls -->
+          <div class="xl:col-span-7 p-6 rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-display font-bold text-base text-gray-900 dark:text-white">Weekly Contests &amp; Schedules</h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Start, end, toggle weekly auto-start, or inspect candidate leaderboards</p>
+              </div>
+              <button onclick="loadWeeklyContestsAdmin()" class="px-3.5 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-semibold cursor-pointer">
+                Refresh
+              </button>
+            </div>
+
+            <div id="adminWeeklyContestsList" class="space-y-3">
+              <div class="text-center py-8 text-xs text-gray-400">Loading weekly contests...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           PAGE 7: INSTITUTE & COLLEGE ADVERTISEMENTS
+           ========================================================= -->
+      <section id="sectionPage-advertisements" class="admin-section-page hidden space-y-6">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <!-- Left: Add Advertisement Form -->
+          <div class="xl:col-span-5 p-6 rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-sm space-y-4">
+            <div>
+              <h3 class="font-display font-bold text-base text-gray-900 dark:text-white flex items-center gap-2">
+                <span>📢</span>
+                <span>Add Advertisement Banner</span>
+              </h3>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Upload a banner, link its enquiry URL, and optionally schedule auto-show &amp; auto-end</p>
+            </div>
+
+            <form id="createAdForm" onsubmit="submitCreateAd(event)" class="space-y-3.5 text-xs">
+              <div>
+                <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Upload Banner Image *</label>
+                <div class="flex items-center gap-3">
+                  <input type="file" id="adBannerImage" accept="image/*" required onchange="previewAdBannerImage(this)" class="w-full text-[11px] text-gray-500 dark:text-gray-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-500/15 file:text-indigo-500 hover:file:bg-indigo-500/25 cursor-pointer" />
+                  <img id="adBannerPreview" src="" alt="Preview" class="hidden w-16 h-11 object-cover rounded-lg border border-gray-200 dark:border-white/10 shrink-0" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-semibold text-gray-700 dark:text-gray-300 mb-1">Banner Enquiry / Redirect URL *</label>
+                <input type="url" id="adTargetUrl" required placeholder="https://example-institute.com/admissions" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500" />
+                <p class="text-[10px] text-gray-400 mt-1">Clicking this banner redirects candidates to this URL</p>
+              </div>
+
+              <div class="p-3.5 rounded-2xl bg-gray-50 dark:bg-white/[0.03] border border-gray-200/80 dark:border-white/[0.06] space-y-3">
+                <div class="font-semibold text-gray-800 dark:text-gray-200">Auto-Show &amp; Auto-End Schedule (Optional)</div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-gray-600 dark:text-gray-400 mb-1">Auto-Show Start Date &amp; Time</label>
+                  <div class="grid grid-cols-2 gap-2">
+                    <input type="date" id="adStartDate" onclick="this.showPicker && this.showPicker()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#121418] border border-gray-200 dark:border-white/[0.12] text-gray-900 dark:text-white cursor-pointer" />
+                    <input type="time" id="adStartTime" value="00:00" onclick="this.showPicker && this.showPicker()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#121418] border border-gray-200 dark:border-white/[0.12] text-gray-900 dark:text-white cursor-pointer" />
+                  </div>
+                  <p class="text-[10px] text-gray-400 mt-1">Leave date empty to show immediately</p>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-gray-600 dark:text-gray-400 mb-1">Auto-End Date &amp; Time</label>
+                  <div class="grid grid-cols-2 gap-2">
+                    <input type="date" id="adEndDate" onclick="this.showPicker && this.showPicker()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#121418] border border-gray-200 dark:border-white/[0.12] text-gray-900 dark:text-white cursor-pointer" />
+                    <input type="time" id="adEndTime" value="23:59" onclick="this.showPicker && this.showPicker()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#121418] border border-gray-200 dark:border-white/[0.12] text-gray-900 dark:text-white cursor-pointer" />
+                  </div>
+                  <p class="text-[10px] text-gray-400 mt-1">Leave date empty to keep active until paused/deleted</p>
+                </div>
+              </div>
+
+              <button type="submit" id="adCreateSubmitBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold shadow-md shadow-indigo-500/20 transition-all cursor-pointer">
+                Publish Advertisement Banner
+              </button>
+            </form>
+          </div>
+
+          <!-- Right: Existing Advertisements List -->
+          <div class="xl:col-span-7 p-6 rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-display font-bold text-base text-gray-900 dark:text-white">Published Advertisements</h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Active banners rotate in the Candidate Portal carousel &amp; popup</p>
+              </div>
+              <button onclick="loadAdminAds()" class="px-3.5 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-semibold cursor-pointer">
+                Refresh
+              </button>
+            </div>
+            <div id="adminAdsList" class="space-y-3">
+              <div class="text-center py-8 text-xs text-gray-400">Loading advertisements...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </main>
+  </div>
+
+  <!-- MODAL: ADMIN WEEKLY CONTEST LEADERBOARD -->
+  <div id="adminWcLeaderboardModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200 dark:border-white/[0.08] p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-gray-100 dark:border-white/[0.06] pb-3">
+        <h3 id="adminWcLeaderboardTitle" class="font-display font-bold text-base text-gray-900 dark:text-white">Contest Leaderboard</h3>
+        <button onclick="closeAdminWcLeaderboard()" class="text-gray-400 hover:text-gray-600 dark:hover:text-white text-lg cursor-pointer">&times;</button>
+      </div>
+      <div id="adminWcLeaderboardBody" class="max-h-96 overflow-y-auto"></div>
+      <div class="flex justify-end pt-2">
+        <button onclick="closeAdminWcLeaderboard()" class="px-4 py-2 rounded-xl bg-gray-100 dark:bg-white/[0.06] text-xs font-semibold text-gray-700 dark:text-gray-200 cursor-pointer">Close</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL: ADD NEW COURSE -->
@@ -725,6 +1017,14 @@
       'analytics': {
         title: 'Candidate Sessions & Results',
         subtitle: 'Review candidate attempts, marks, and accuracy metrics'
+      },
+      'weekly-tests': {
+        title: 'Weekly Online Tests & Contests',
+        subtitle: 'Create, schedule, auto-start weekly contests and inspect candidate leaderboards'
+      },
+      'advertisements': {
+        title: 'Institute & College Advertisements',
+        subtitle: 'Manage admission banners, popup ads, and enquiry redirect links'
       }
     };
 
@@ -794,6 +1094,10 @@
         loadIngestionTable();
       } else if (sectionId === 'analytics') {
         loadSessionsTable();
+      } else if (sectionId === 'weekly-tests') {
+        loadWeeklyContestsAdmin();
+      } else if (sectionId === 'advertisements') {
+        loadAdminAds();
       }
     };
 
@@ -1562,6 +1866,411 @@
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
     }
+
+    // =========================================================
+    // WEEKLY ONLINE TESTS & CONTESTS MANAGER
+    // =========================================================
+    const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+    window.toggleWcScheduleFields = function() {
+      const mode = document.querySelector('input[name="wcLaunchMode"]:checked')?.value;
+      const box = document.getElementById('wcScheduleInputs');
+      const btn = document.getElementById('wcCreateSubmitBtn');
+      if (mode === 'schedule') {
+        box.classList.remove('hidden');
+        btn.textContent = 'Schedule Weekly Test';
+      } else {
+        box.classList.add('hidden');
+        btn.textContent = 'Create & Start Weekly Test';
+      }
+    };
+
+    window.toggleWcAutoWeeklyFields = function() {
+      const checked = document.getElementById('wcAutoStartWeekly').checked;
+      const box = document.getElementById('wcAutoWeeklyFields');
+      if (checked) box.classList.remove('hidden');
+      else box.classList.add('hidden');
+    };
+
+    window.previewWcBannerImage = function(input) {
+      const preview = document.getElementById('wcBannerPreview');
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          preview.src = ev.target.result;
+          preview.classList.remove('hidden');
+        };
+        reader.readAsDataURL(input.files[0]);
+      } else {
+        preview.src = '';
+        preview.classList.add('hidden');
+      }
+    };
+
+    window.submitCreateWeeklyContest = async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('wcCreateSubmitBtn');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Generating Questions & Saving...';
+
+      const mode = document.querySelector('input[name="wcLaunchMode"]:checked')?.value;
+      const sDate = document.getElementById('wcScheduledStartDate')?.value || '';
+      const sTime = document.getElementById('wcScheduledStartTime')?.value || '10:00';
+      const eDate = document.getElementById('wcScheduledEndDate')?.value || '';
+      const eTime = document.getElementById('wcScheduledEndTime')?.value || '23:59';
+
+      const scheduledStartAt = (mode === 'schedule' && sDate) ? `${sDate}T${sTime}` : null;
+      const scheduledEndAt = (mode === 'schedule' && eDate) ? `${eDate}T${eTime}` : null;
+
+      if (mode === 'schedule' && !scheduledStartAt && !document.getElementById('wcAutoStartWeekly').checked) {
+        showToast('Please select a Start Date from the calendar.', '⚠️');
+        btn.disabled = false;
+        btn.textContent = origText;
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('title', document.getElementById('wcTitle').value.trim());
+      formData.append('description', document.getElementById('wcDescription').value.trim());
+      formData.append('exam', document.getElementById('wcCourse').value);
+      formData.append('subject', 'ALL');
+      formData.append('difficulty', document.getElementById('wcDifficulty').value);
+      formData.append('total_questions', document.getElementById('wcTotalQuestions').value || '10');
+      formData.append('duration_minutes', document.getElementById('wcDurationMinutes').value || '20');
+      formData.append('marks_per_correct', document.getElementById('wcMarksCorrect').value || '2.0');
+      formData.append('negative_penalty', document.getElementById('wcNegativePenalty').value || '0.66');
+      formData.append('start_now', mode === 'start_now' ? 'true' : 'false');
+      if (scheduledStartAt) formData.append('scheduled_start_at', scheduledStartAt);
+      if (scheduledEndAt) formData.append('scheduled_end_at', scheduledEndAt);
+      formData.append('auto_start_weekly', document.getElementById('wcAutoStartWeekly').checked ? 'true' : 'false');
+      formData.append('weekly_day', document.getElementById('wcWeeklyDay').value || '6');
+      formData.append('weekly_time', document.getElementById('wcWeeklyTime').value || '10:00');
+      formData.append('weekly_duration_hours', document.getElementById('wcWeeklyDurationHrs').value || '24');
+
+      const imgInput = document.getElementById('wcBannerImage');
+      if (imgInput && imgInput.files && imgInput.files[0]) {
+        formData.append('banner_image', imgInput.files[0]);
+      }
+
+      try {
+        const res = await fetch('/api/test-series/admin/weekly-contests/create/', {
+          method: 'POST',
+          body: formData,
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          showToast('Weekly test created!', '🏆');
+          document.getElementById('createWeeklyContestForm').reset();
+          document.getElementById('wcBannerPreview').classList.add('hidden');
+          toggleWcScheduleFields();
+          toggleWcAutoWeeklyFields();
+          loadWeeklyContestsAdmin();
+        } else {
+          showToast(data.message || 'Failed to create weekly test', '❌');
+        }
+      } catch (err) {
+        showToast('Network error creating weekly test', '❌');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    };
+
+    window.loadWeeklyContestsAdmin = async function() {
+      const container = document.getElementById('adminWeeklyContestsList');
+      if (!container) return;
+      try {
+        const res = await fetch('/api/test-series/admin/weekly-contests/');
+        const data = await res.json();
+        const contests = data.contests || [];
+        if (contests.length === 0) {
+          container.innerHTML = '<div class="text-center py-10 text-xs text-gray-400 border border-dashed border-gray-200 dark:border-white/[0.08] rounded-2xl">No weekly tests created yet. Use the form on the left to create your first weekly online test!</div>';
+          return;
+        }
+        container.innerHTML = '';
+        contests.forEach(c => {
+          const statusBadge = c.status === 'live'
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/25">● LIVE</span>'
+            : (c.status === 'scheduled'
+              ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-500 border border-amber-500/25">🕒 SCHEDULED</span>'
+              : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-500/15 text-gray-400 border border-gray-500/25">ENDED</span>');
+
+          const autoBadge = c.auto_start_weekly
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/15 text-indigo-400 border border-indigo-500/25">🔁 Weekly: ${WEEKDAYS[c.weekly_day ?? 6]} ${c.weekly_time || '10:00'}</span>`
+            : '';
+
+          const schedText = c.scheduled_start_at ? `Starts: ${c.scheduled_start_at.replace('T', ' ').slice(0, 16)}` : '';
+
+          const card = document.createElement('div');
+          card.className = 'p-4 rounded-2xl bg-gray-50 dark:bg-white/[0.03] border border-gray-200/80 dark:border-white/[0.07] space-y-3';
+          card.innerHTML = `
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-display font-bold text-sm text-gray-900 dark:text-white">${c.title}</span>
+                  ${statusBadge}
+                  ${autoBadge}
+                </div>
+                <div class="text-[11px] text-gray-500 dark:text-gray-400 flex flex-wrap gap-3 font-mono">
+                  <span>Course: ${c.course_name || c.exam || 'UPSC'} (All Subjects)</span>
+                  <span>• ${c.difficulty || 'Medium'}</span>
+                  <span>• ${c.total_questions} Qs</span>
+                  <span>• ${c.duration_minutes} mins</span>
+                  <span>• ${c.participants_count || 0} Submitted</span>
+                  ${schedText ? `<span>• ${schedText}</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              ${c.status !== 'live' ? `<button onclick="wcAdminAction('${c.contest_id}', 'start')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold cursor-pointer">▶ Start Now</button>` : ''}
+              ${c.status === 'live' ? `<button onclick="wcAdminAction('${c.contest_id}', 'end')" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-semibold cursor-pointer">⏹ End Contest</button>` : ''}
+              <button onclick="wcAdminAction('${c.contest_id}', 'toggle_auto_start')" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-600 dark:text-indigo-300 text-[11px] font-semibold cursor-pointer">
+                ${c.auto_start_weekly ? 'Disable Weekly Auto-Start' : 'Enable Weekly Auto-Start'}
+              </button>
+              <button onclick="openAdminWcLeaderboard('${c.contest_id}')" class="px-3 py-1.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 text-violet-600 dark:text-violet-300 text-[11px] font-semibold cursor-pointer">
+                🏆 Leaderboard (${c.participants_count || 0})
+              </button>
+              <button onclick="wcAdminAction('${c.contest_id}', 'delete')" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 text-[11px] font-semibold cursor-pointer ml-auto">
+                Delete
+              </button>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      } catch (err) {
+        container.innerHTML = '<div class="text-center py-6 text-xs text-rose-400">Failed to load weekly contests.</div>';
+      }
+    };
+
+    window.wcAdminAction = async function(contestId, action) {
+      if (action === 'delete' && !confirm('Delete this weekly contest and its leaderboard?')) return;
+      try {
+        const res = await fetch(`/api/test-series/admin/weekly-contests/${contestId}/action/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action }),
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          showToast('Contest updated!', '✅');
+          loadWeeklyContestsAdmin();
+        } else {
+          showToast(data.message || 'Action failed', '❌');
+        }
+      } catch (e) {
+        showToast('Network error', '❌');
+      }
+    };
+
+    window.openAdminWcLeaderboard = async function(contestId) {
+      const modal = document.getElementById('adminWcLeaderboardModal');
+      const body = document.getElementById('adminWcLeaderboardBody');
+      const titleEl = document.getElementById('adminWcLeaderboardTitle');
+      modal.classList.remove('hidden');
+      body.innerHTML = '<div class="text-center py-8 text-xs text-gray-400">Loading leaderboard...</div>';
+      try {
+        const res = await fetch(`/api/test-series/admin/weekly-contests/${contestId}/leaderboard/`);
+        const data = await res.json();
+        if (data.status !== 'success') {
+          body.innerHTML = '<div class="text-center py-8 text-xs text-rose-400">Failed to load leaderboard.</div>';
+          return;
+        }
+        titleEl.textContent = `${data.contest.title} — Leaderboard`;
+        const lb = data.leaderboard || [];
+        if (lb.length === 0) {
+          body.innerHTML = '<div class="text-center py-8 text-xs text-gray-400">No candidate submissions yet.</div>';
+          return;
+        }
+        const rows = lb.map(r => {
+          const medal = r.rank === 1 ? '🥇 1st' : (r.rank === 2 ? '🥈 2nd' : (r.rank === 3 ? '🥉 3rd' : `#${r.rank}`));
+          return `
+            <tr class="border-b border-gray-100 dark:border-white/[0.05]">
+              <td class="py-2.5 px-3 font-bold">${medal}</td>
+              <td class="py-2.5 px-3 font-semibold text-gray-900 dark:text-white">${r.candidate_name}</td>
+              <td class="py-2.5 px-3 font-mono font-bold text-indigo-500">${r.marks} / ${r.max_marks}</td>
+              <td class="py-2.5 px-3 font-mono">${r.percentage}%</td>
+              <td class="py-2.5 px-3 font-mono">${r.correct_count}/${r.total_questions}</td>
+              <td class="py-2.5 px-3 font-mono text-gray-400">${Math.floor(r.time_taken_seconds / 60)}m ${r.time_taken_seconds % 60}s</td>
+            </tr>
+          `;
+        }).join('');
+        body.innerHTML = `
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-gray-50 dark:bg-white/[0.03] text-gray-500">
+                <tr>
+                  <th class="py-2 px-3">Rank</th>
+                  <th class="py-2 px-3">Candidate</th>
+                  <th class="py-2 px-3">Marks</th>
+                  <th class="py-2 px-3">%age</th>
+                  <th class="py-2 px-3">Correct</th>
+                  <th class="py-2 px-3">Time</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+      } catch (e) {
+        body.innerHTML = '<div class="text-center py-8 text-xs text-rose-400">Network error.</div>';
+      }
+    };
+
+    window.closeAdminWcLeaderboard = function() {
+      document.getElementById('adminWcLeaderboardModal').classList.add('hidden');
+    };
+
+    // =========================================================
+    // ADVERTISEMENTS & BANNERS MANAGER
+    // =========================================================
+    window.previewAdBannerImage = function(input) {
+      const preview = document.getElementById('adBannerPreview');
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          preview.src = ev.target.result;
+          preview.classList.remove('hidden');
+        };
+        reader.readAsDataURL(input.files[0]);
+      } else {
+        preview.src = '';
+        preview.classList.add('hidden');
+      }
+    };
+
+    window.submitCreateAd = async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('adCreateSubmitBtn');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Uploading Banner...';
+
+      const sDate = document.getElementById('adStartDate')?.value || '';
+      const sTime = document.getElementById('adStartTime')?.value || '00:00';
+      const eDate = document.getElementById('adEndDate')?.value || '';
+      const eTime = document.getElementById('adEndTime')?.value || '23:59';
+
+      const startAtStr = sDate ? `${sDate}T${sTime}` : '';
+      const endAtStr = eDate ? `${eDate}T${eTime}` : '';
+
+      if (startAtStr && endAtStr && new Date(endAtStr) <= new Date(startAtStr)) {
+        showToast('End Date & Time must be after Start Date & Time (check AM/PM).', '⚠️');
+        btn.disabled = false;
+        btn.textContent = origText;
+        return;
+      }
+      if (endAtStr && new Date(endAtStr) <= new Date()) {
+        showToast('End Date & Time is in the past (check AM/PM).', '⚠️');
+        btn.disabled = false;
+        btn.textContent = origText;
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('target_url', document.getElementById('adTargetUrl').value.trim());
+      formData.append('active', 'true');
+      if (startAtStr) formData.append('start_at', startAtStr);
+      if (endAtStr) formData.append('end_at', endAtStr);
+
+      const imgInput = document.getElementById('adBannerImage');
+      if (imgInput && imgInput.files && imgInput.files[0]) {
+        formData.append('banner_image', imgInput.files[0]);
+      }
+
+      try {
+        const res = await fetch('/api/test-series/admin/advertisements/create/', {
+          method: 'POST',
+          body: formData,
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          showToast('Advertisement banner published!', '📢');
+          document.getElementById('createAdForm').reset();
+          document.getElementById('adBannerPreview').classList.add('hidden');
+          loadAdminAds();
+        } else {
+          showToast(data.message || 'Failed to publish ad', '❌');
+        }
+      } catch (err) {
+        showToast('Network error publishing ad', '❌');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    };
+
+    window.loadAdminAds = async function() {
+      const container = document.getElementById('adminAdsList');
+      if (!container) return;
+      try {
+        const res = await fetch('/api/test-series/admin/advertisements/');
+        const data = await res.json();
+        const ads = data.advertisements || [];
+        if (ads.length === 0) {
+          container.innerHTML = '<div class="text-center py-10 text-xs text-gray-400 border border-dashed border-gray-200 dark:border-white/[0.08] rounded-2xl">No advertisements published yet. Add an institute or college banner on the left!</div>';
+          return;
+        }
+        container.innerHTML = '';
+        ads.forEach(ad => {
+          const eff = ad.effective_status || (ad.active ? 'active' : 'paused');
+          const statusCls = eff === 'active'
+            ? 'bg-emerald-500/15 text-emerald-500'
+            : (eff === 'scheduled'
+              ? 'bg-amber-500/15 text-amber-500'
+              : (eff === 'ended' ? 'bg-rose-500/15 text-rose-400' : 'bg-gray-500/15 text-gray-400'));
+          const schedParts = [];
+          if (ad.start_at) schedParts.push(`Show: ${ad.start_at.replace('T', ' ').slice(0, 16)}`);
+          if (ad.end_at) schedParts.push(`End: ${ad.end_at.replace('T', ' ').slice(0, 16)}`);
+
+          const card = document.createElement('div');
+          card.className = 'p-4 rounded-2xl bg-gray-50 dark:bg-white/[0.03] border border-gray-200/80 dark:border-white/[0.07] flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between';
+          card.innerHTML = `
+            <div class="flex items-center gap-3.5 min-w-0">
+              ${ad.banner_image_url ? `<img src="${ad.banner_image_url}" alt="Banner" class="w-28 h-16 object-cover rounded-xl border border-gray-200 dark:border-white/10 shrink-0" />` : ''}
+              <div class="space-y-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${statusCls}">${eff}</span>
+                  ${schedParts.length ? `<span class="text-[10px] font-mono text-gray-400">${schedParts.join(' · ')}</span>` : '<span class="text-[10px] font-mono text-gray-400">Always Active</span>'}
+                </div>
+                ${ad.target_url ? `<a href="${ad.target_url}" target="_blank" rel="noopener noreferrer" class="block text-xs font-mono text-indigo-400 hover:text-indigo-300 truncate">${ad.target_url} ↗</a>` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="adAdminAction('${ad.ad_id}', 'toggle')" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-600 dark:text-indigo-300 text-[11px] font-semibold cursor-pointer">
+                ${ad.active ? 'Pause' : 'Activate'}
+              </button>
+              <button onclick="adAdminAction('${ad.ad_id}', 'delete')" class="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 text-[11px] font-semibold cursor-pointer">
+                Delete
+              </button>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      } catch (e) {
+        container.innerHTML = '<div class="text-center py-6 text-xs text-rose-400">Failed to load advertisements.</div>';
+      }
+    };
+
+    window.adAdminAction = async function(adId, action) {
+      if (action === 'delete' && !confirm('Delete this advertisement banner?')) return;
+      try {
+        const res = await fetch(`/api/test-series/admin/advertisements/${adId}/action/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action }),
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          showToast('Advertisement updated!', '✅');
+          loadAdminAds();
+        } else {
+          showToast(data.message || 'Action failed', '❌');
+        }
+      } catch (e) {
+        showToast('Network error', '❌');
+      }
+    };
 
     // Init
     document.addEventListener('DOMContentLoaded', () => {

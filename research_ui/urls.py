@@ -44,6 +44,25 @@ urlpatterns = [
     path("api/test-series/admin/clear-subject/", ts_routes.clear_subject_api, name="ts_admin_clear_subject"),
     path("api/test-series/admin/sessions/", ts_routes.get_admin_sessions_api, name="ts_admin_sessions"),
 
+    # Weekly Online Tests / Contests (Admin & Candidate)
+    path("api/test-series/admin/weekly-contests/", ts_routes.admin_weekly_contests_list_api, name="ts_admin_weekly_contests"),
+    path("api/test-series/admin/weekly-contests/create/", ts_routes.admin_weekly_contests_create_api, name="ts_admin_weekly_contests_create"),
+    path("api/test-series/admin/weekly-contests/<str:contest_id>/action/", ts_routes.admin_weekly_contest_action_api, name="ts_admin_weekly_contest_action"),
+    path("api/test-series/admin/weekly-contests/<str:contest_id>/leaderboard/", ts_routes.admin_weekly_contest_leaderboard_api, name="ts_admin_weekly_contest_leaderboard"),
+    path("api/test-series/weekly-contests/", ts_routes.candidate_weekly_contests_api, name="ts_weekly_contests"),
+    path("api/test-series/weekly-contests/<str:contest_id>/dismiss/", ts_routes.candidate_weekly_contest_dismiss_api, name="ts_weekly_contest_dismiss"),
+    path("api/test-series/weekly-contests/<str:contest_id>/start/", ts_routes.candidate_weekly_contest_start_api, name="ts_weekly_contest_start"),
+    path("api/test-series/weekly-contests/<str:contest_id>/submit/", ts_routes.candidate_weekly_contest_submit_api, name="ts_weekly_contest_submit"),
+    path("api/test-series/weekly-contests/<str:contest_id>/leaderboard/", ts_routes.candidate_weekly_contest_leaderboard_api, name="ts_weekly_contest_leaderboard"),
+    path("api/test-series/weekly-contests/<str:contest_id>/image/", ts_routes.weekly_contest_image_api, name="ts_weekly_contest_image"),
+
+    # Advertisements & Banners (Admin & Candidate)
+    path("api/test-series/admin/advertisements/", ts_routes.admin_advertisements_list_api, name="ts_admin_advertisements"),
+    path("api/test-series/admin/advertisements/create/", ts_routes.admin_advertisements_create_api, name="ts_admin_advertisements_create"),
+    path("api/test-series/admin/advertisements/<str:ad_id>/action/", ts_routes.admin_advertisement_action_api, name="ts_admin_advertisement_action"),
+    path("api/test-series/advertisements/", ts_routes.candidate_advertisements_api, name="ts_advertisements"),
+    path("api/test-series/advertisements/<str:ad_id>/image/", ts_routes.advertisement_image_api, name="ts_advertisement_image"),
+
     path("api/test-series/upsc/subjects/", ts_routes.get_subjects_api, name="ts_upsc_subjects"),
     path("api/test-series/upsc/<str:subject>/", ts_routes.get_subject_detail_api, name="ts_upsc_subject_detail"),
     path("api/test-series/upsc/<str:subject>/start/", ts_routes.start_test_api, name="ts_upsc_start"),

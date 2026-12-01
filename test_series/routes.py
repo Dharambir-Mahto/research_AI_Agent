@@ -49,6 +49,23 @@ from test_series.services.test_session_service import (
     get_session,
     get_all_sessions_summary
 )
+from test_series.services.weekly_contest_service import (
+    create_weekly_contest,
+    list_all_contests_admin,
+    list_contests_for_candidate,
+    perform_admin_contest_action,
+    dismiss_contest_for_candidate,
+    start_contest_for_candidate,
+    submit_contest_for_candidate,
+    get_contest_leaderboard,
+    resolve_contest_banner_path,
+)
+from test_series.services.advertisement_service import (
+    create_advertisement,
+    list_advertisements,
+    perform_ad_action,
+    resolve_ad_banner_path,
+)
 
 ADMIN_COOKIE_NAME = "upsc_admin_auth"
 
@@ -92,7 +109,7 @@ def admin_logout_view(request):
     return resp
 
 
-VALID_ADMIN_SECTIONS = {"overview", "courses", "mcq-config", "pdf-ingestion", "analytics"}
+VALID_ADMIN_SECTIONS = {"overview", "courses", "mcq-config", "pdf-ingestion", "analytics", "weekly-tests", "advertisements"}
 
 
 def admin_dashboard_view(request, section="overview"):
@@ -1166,3 +1183,287 @@ def candidate_pdfs_delete_api(request):
     if not filename or not delete_candidate_pdf(cand["candidate_id"], filename):
         return JsonResponse({"status": "error", "message": "File not found"}, status=404)
     return JsonResponse({"status": "success", "message": "Deleted"})
+
+
+# =========================================================
+# WEEKLY ONLINE TEST / CONTEST ROUTES (ADMIN & CANDIDATE)
+# =========================================================
+
+def admin_weekly_contests_list_api(request):
+    """GET /api/test-series/admin/weekly-contests/ - List all weekly contests for admin."""
+    if not is_admin_authenticated(request):
+        return JsonResponse({"status": "error", "message": "Admin authentication required"}, status=401)
+    contests = list_all_contests_admin()
+    return JsonResponse({"status": "success", "contests": contests})
+
+
+@csrf_exempt
+async def admin_weekly_contests_create_api(request):
+    """POST /api/test-series/admin/weekly-contests/create/ - Create & optionally start/schedule a weekly contest."""
+    if not is_admin_authenticated(request):
+        return JsonResponse({"status": "error", "message": "Admin authentication required"}, status=401)
+    if request.method != "POST":
+        return HttpResponseBadRequest("POST required")
+
+    banner_file = request.FILES.get("banner_image") if request.FILES else None
+    content_type = request.content_type or ""
+    if "multipart/form-data" in content_type or request.POST:
+        body = request.POST
+        def _as_bool(v):
+            return str(v).lower() in ("1", "true", "yes", "on")
+        start_now = _as_bool(body.get("start_now", False))
+        auto_start_weekly = _as_bool(body.get("auto_start_weekly", False))
+    else:
+        try:
+            body = json.loads(request.body.decode("utf-8")) if request.body else {}
+        except Exception:
+            body = {}
+        start_now = bool(body.get("start_now", False))
+        auto_start_weekly = bool(body.get("auto_start_weekly", False))
+
+    try:
+        contest = await create_weekly_contest(
+            title=body.get("title", "Weekly Online Test"),
+            subject=body.get("subject", "ALL"),
+            exam=body.get("exam", "UPSC"),
+            difficulty=body.get("difficulty", "Medium"),
+            total_questions=int(body.get("total_questions", 10)),
+            duration_minutes=int(body.get("duration_minutes", 20)),
+            marks_per_correct=float(body["marks_per_correct"]) if body.get("marks_per_correct") not in (None, "") else None,
+            negative_penalty=float(body["negative_penalty"]) if body.get("negative_penalty") not in (None, "") else None,
+            passing_percentage=float(body["passing_percentage"]) if body.get("passing_percentage") not in (None, "") else None,
+            start_now=start_now,
+            scheduled_start_at=body.get("scheduled_start_at") or None,
+            scheduled_end_at=body.get("scheduled_end_at") or None,
+            auto_start_weekly=auto_start_weekly,
+            weekly_day=int(body.get("weekly_day", 6)),
+            weekly_time=body.get("weekly_time", "10:00"),
+            weekly_duration_hours=int(body.get("weekly_duration_hours", 24)),
+            description=body.get("description", ""),
+            banner_image_file=banner_file,
+        )
+        return JsonResponse({"status": "success", "contest": contest})
+    except Exception as e:
+        return JsonResponse({"status": "error", "message": str(e)}, status=500)
+
+
+@csrf_exempt
+def admin_weekly_contest_action_api(request, contest_id):
+    """POST /api/test-series/admin/weekly-contests/<contest_id>/action/ - Start, end, reopen, delete, or update schedule."""
+    if not is_admin_authenticated(request):
+        return JsonResponse({"status": "error", "message": "Admin authentication required"}, status=401)
+    if request.method != "POST":
+        return HttpResponseBadRequest("POST required")
+    try:
+        body = json.loads(request.body.decode("utf-8")) if request.body else {}
+    except Exception:
+        body = {}
+
+    action = (body.get("action") or "").strip()
+    if not action:
+        return JsonResponse({"status": "error", "message": "Action is required."}, status=400)
+
+    res = perform_admin_contest_action(contest_id, action, payload=body)
+    status_code = 200 if res.get("status") == "success" else 404
+    return JsonResponse(res, status=status_code)
+
+
+def admin_weekly_contest_leaderboard_api(request, contest_id):
+    """GET /api/test-series/admin/weekly-contests/<contest_id>/leaderboard/ - View full contest leaderboard."""
+    if not is_admin_authenticated(request):
+        return JsonResponse({"status": "error", "message": "Admin authentication required"}, status=401)
+    res = get_contest_leaderboard(contest_id)
+    status_code = 200 if res.get("status") == "success" else 404
+    return JsonResponse(res, status=status_code)
+
+
+def candidate_weekly_contests_api(request):
+    """GET /api/test-series/weekly-contests/ - List weekly contests visible to candidates."""
+    cand = get_authenticated_candidate(request)
+    cid = cand["candidate_id"] if cand else None
+    contests = list_contests_for_candidate(candidate_id=cid)
+    return JsonResponse({
+        "status": "success",
+        "authenticated": bool(cand),
+        "contests": contests,
+    })
+
+
+@csrf_exempt
+def candidate_weekly_contest_dismiss_api(request, contest_id):
+    """POST /api/test-series/weekly-contests/<contest_id>/dismiss/ - Candidate opts out / closes contest."""
+    if request.method != "POST":
+        return HttpResponseBadRequest("POST required")
+    cand = get_authenticated_candidate(request)
+    if cand:
+        res = dismiss_contest_for_candidate(contest_id, cand["candidate_id"])
+        return JsonResponse(res)
+    return JsonResponse({"status": "success", "contest_id": contest_id})
+
+
+@csrf_exempt
+def candidate_weekly_contest_start_api(request, contest_id):
+    """POST /api/test-series/weekly-contests/<contest_id>/start/ - Registered candidate starts weekly test."""
+    if request.method != "POST":
+        return HttpResponseBadRequest("POST required")
+    cand = get_authenticated_candidate(request)
+    if not cand:
+        return JsonResponse({"status": "error", "message": "Please sign in as a registered candidate to take the Weekly Test.", "auth_required": True}, status=401)
+    res = start_contest_for_candidate(contest_id, cand)
+    return JsonResponse(res)
+
+
+@csrf_exempt
+def candidate_weekly_contest_submit_api(request, contest_id):
+    """POST /api/test-series/weekly-contests/<contest_id>/submit/ - Candidate submits answers & gets leaderboard."""
+    if request.method != "POST":
+        return HttpResponseBadRequest("POST required")
+    cand = get_authenticated_candidate(request)
+    if not cand:
+        return JsonResponse({"status": "error", "message": "Please sign in first.", "auth_required": True}, status=401)
+    try:
+        body = json.loads(request.body.decode("utf-8")) if request.body else {}
+    except Exception:
+        body = {}
+
+    answers = body.get("answers") or {}
+    time_taken_seconds = int(body.get("time_taken_seconds") or 0)
+    res = submit_contest_for_candidate(contest_id, cand, answers=answers, time_taken_seconds=time_taken_seconds)
+    return JsonResponse(res)
+
+
+def candidate_weekly_contest_leaderboard_api(request, contest_id):
+    """GET /api/test-series/weekly-contests/<contest_id>/leaderboard/ - Get contest leaderboard."""
+    cand = get_authenticated_candidate(request)
+    cid = cand["candidate_id"] if cand else None
+    res = get_contest_leaderboard(contest_id, candidate_id=cid)
+    status_code = 200 if res.get("status") == "success" else 404
+    return JsonResponse(res, status=status_code)
+
+
+def _serve_image_bytes_response(path):
+    """Serve any image format reliably across WSGI/ASGI with accurate MIME detection."""
+    import mimetypes
+    from django.http import HttpResponse
+
+    ext_mime = {
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".jfif": "image/jpeg",
+        ".webp": "image/webp",
+        ".gif": "image/gif",
+        ".svg": "image/svg+xml",
+        ".bmp": "image/bmp",
+        ".ico": "image/x-icon",
+        ".avif": "image/avif",
+        ".tif": "image/tiff",
+        ".tiff": "image/tiff",
+        ".apng": "image/apng",
+        ".heic": "image/heic",
+        ".heif": "image/heif",
+    }
+    data = path.read_bytes()
+    ctype = ext_mime.get(path.suffix.lower())
+    if not ctype:
+        ctype, _ = mimetypes.guess_type(str(path))
+    if not ctype:
+        if data.startswith(b"\x89PNG"):
+            ctype = "image/png"
+        elif data.startswith(b"\xff\xd8\xff"):
+            ctype = "image/jpeg"
+        elif data.startswith(b"GIF8"):
+            ctype = "image/gif"
+        elif data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+            ctype = "image/webp"
+        elif b"<svg" in data[:256].lower():
+            ctype = "image/svg+xml"
+        else:
+            ctype = "application/octet-stream"
+
+    resp = HttpResponse(data, content_type=ctype)
+    resp["Content-Disposition"] = f'inline; filename="{path.name}"'
+    resp["Cache-Control"] = "no-cache"
+    return resp
+
+
+def weekly_contest_image_api(request, contest_id):
+    """GET /api/test-series/weekly-contests/<contest_id>/image/ - Serve contest banner image (all formats)."""
+    path = resolve_contest_banner_path(contest_id)
+    if not path:
+        raise Http404("Banner image not found")
+    return _serve_image_bytes_response(path)
+
+
+# =========================================================
+# ADVERTISEMENTS & BANNERS ROUTES (ADMIN & CANDIDATE)
+# =========================================================
+
+def admin_advertisements_list_api(request):
+    """GET /api/test-series/admin/advertisements/ - List all advertisements for admin."""
+    if not is_admin_authenticated(request):
+        return JsonResponse({"status": "error", "message": "Admin authentication required"}, status=401)
+    return JsonResponse({"status": "success", "advertisements": list_advertisements(active_only=False)})
+
+
+@csrf_exempt
+def admin_advertisements_create_api(request):
+    """POST /api/test-series/admin/advertisements/create/ - Create an institute/college advertisement banner."""
+    if not is_admin_authenticated(request):
+        return JsonResponse({"status": "error", "message": "Admin authentication required"}, status=401)
+    if request.method != "POST":
+        return HttpResponseBadRequest("POST required")
+
+    banner_file = request.FILES.get("banner_image") if request.FILES else None
+    content_type = request.content_type or ""
+    if "multipart/form-data" in content_type or request.POST:
+        body = request.POST
+        active = str(body.get("active", "true")).lower() in ("1", "true", "yes", "on")
+    else:
+        try:
+            body = json.loads(request.body.decode("utf-8")) if request.body else {}
+        except Exception:
+            body = {}
+        active = bool(body.get("active", True))
+
+    ad = create_advertisement(
+        title=body.get("title", ""),
+        institute_name=body.get("institute_name", ""),
+        category=body.get("category", ""),
+        description=body.get("description", ""),
+        target_url=body.get("target_url", ""),
+        active=active,
+        start_at=body.get("start_at") or None,
+        end_at=body.get("end_at") or None,
+        banner_image_file=banner_file,
+    )
+    return JsonResponse({"status": "success", "advertisement": ad})
+
+
+@csrf_exempt
+def admin_advertisement_action_api(request, ad_id):
+    """POST /api/test-series/admin/advertisements/<ad_id>/action/ - Toggle active or delete advertisement."""
+    if not is_admin_authenticated(request):
+        return JsonResponse({"status": "error", "message": "Admin authentication required"}, status=401)
+    if request.method != "POST":
+        return HttpResponseBadRequest("POST required")
+    try:
+        body = json.loads(request.body.decode("utf-8")) if request.body else {}
+    except Exception:
+        body = {}
+    action = (body.get("action") or "").strip()
+    res = perform_ad_action(ad_id, action)
+    return JsonResponse(res, status=200 if res.get("status") == "success" else 404)
+
+
+def candidate_advertisements_api(request):
+    """GET /api/test-series/advertisements/ - List active advertisements for candidate portal."""
+    return JsonResponse({"status": "success", "advertisements": list_advertisements(active_only=True)})
+
+
+def advertisement_image_api(request, ad_id):
+    """GET /api/test-series/advertisements/<ad_id>/image/ - Serve advertisement banner image."""
+    path = resolve_ad_banner_path(ad_id)
+    if not path:
+        raise Http404("Advertisement image not found")
+    return _serve_image_bytes_response(path)

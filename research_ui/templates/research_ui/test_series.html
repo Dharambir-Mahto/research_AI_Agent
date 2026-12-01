@@ -330,7 +330,43 @@
     <!-- Scrollable Center Viewport -->
     <main class="flex-1 overflow-y-auto px-4 sm:px-8 py-6 flex flex-col relative z-10 pb-20">
       <div class="max-w-6xl w-full mx-auto space-y-7">
+
+        <!-- Weekly Online Contest Banner (Just above Master Every Subject · Exam-Ready Practice) -->
+        <div id="weeklyContestBanner" class="hidden p-5 rounded-3xl bg-gradient-to-r from-amber-500/15 via-indigo-500/15 to-emerald-500/10 border border-amber-500/35 shadow-md relative overflow-hidden">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-center gap-4 min-w-0">
+              <img id="wcBannerThumb" src="" alt="Contest Banner" class="hidden w-20 h-16 object-cover rounded-2xl border border-amber-500/30 shrink-0 shadow-sm" />
+              <div class="space-y-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="wcBannerStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-white">● LIVE CONTEST</span>
+                  <span class="text-[11px] font-mono text-amber-700 dark:text-amber-300 font-semibold">Weekly Online Test &amp; Leaderboard</span>
+                </div>
+                <h2 id="wcBannerTitle" class="font-display font-bold text-lg text-gray-900 dark:text-white truncate">Weekly Online Test</h2>
+                <p id="wcBannerMeta" class="text-xs text-gray-600 dark:text-gray-300 font-mono"></p>
+              </div>
+            </div>
+            <div id="wcBannerActions" class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+        </div>
         
+        <!-- Institute & College Advertisement Carousel (Just above Master Every Subject · Exam-Ready Practice) -->
+        <div id="adCarouselSection" class="hidden relative rounded-3xl overflow-hidden border border-indigo-500/25 bg-white dark:bg-[#14161c] shadow-lg group">
+          <div id="adCarouselViewport" class="relative w-full overflow-hidden">
+            <!-- Active slide rendered dynamically via JS -->
+          </div>
+          <!-- Left / Right Carousel Controls -->
+          <button type="button" id="adCarouselPrevBtn" onclick="prevAdSlide(event)" class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center shadow-md transition-all cursor-pointer" title="Previous Advertisement">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button type="button" id="adCarouselNextBtn" onclick="nextAdSlide(event)" class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center shadow-md transition-all cursor-pointer" title="Next Advertisement">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <!-- Dots Indicator -->
+          <div id="adCarouselDots" class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-xs"></div>
+        </div>
+
         <!-- Exam Module Hero Banner -->
         <div class="p-6 rounded-3xl bg-gradient-to-r from-indigo-900/40 via-purple-900/30 to-cyan-900/20 border border-indigo-500/30 shadow-lg relative overflow-hidden">
           <div class="relative z-10 space-y-2.5">
@@ -839,6 +875,262 @@
         <!-- Populated via JS -->
       </div>
     </div>
+  </div>
+
+  <!-- =========================================================
+       INSTITUTE & COLLEGE ADVERTISEMENT POPUP MODAL
+       ========================================================= -->
+  <div id="adPopupModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#121418] border border-indigo-500/35 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl relative animate-in fade-in zoom-in-95 duration-150">
+      <button onclick="closeAdPopupModal()" class="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center cursor-pointer" title="Close">✕</button>
+
+      <!-- Left/Right Carousel Buttons inside Popup -->
+      <button type="button" id="adPopupPrevBtn" onclick="prevAdPopupSlide(event)" class="hidden absolute left-3 top-24 z-20 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center cursor-pointer">‹</button>
+      <button type="button" id="adPopupNextBtn" onclick="nextAdPopupSlide(event)" class="hidden absolute right-3 top-24 z-20 w-8 h-8 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center cursor-pointer">›</button>
+
+      <a id="adPopupLink" href="#" target="_blank" rel="noopener noreferrer" class="block group cursor-pointer">
+        <div id="adPopupImageWrap" class="hidden w-full max-h-[75vh] bg-gray-900 overflow-hidden">
+          <img id="adPopupImage" src="" alt="Advertisement Banner" class="w-full h-auto max-h-[75vh] object-contain group-hover:scale-[1.01] transition-transform duration-300" />
+        </div>
+        <div class="px-5 py-3.5 bg-white dark:bg-[#121418] border-t border-gray-100 dark:border-white/[0.06] flex items-center justify-between gap-3">
+          <span class="text-[11px] font-mono text-gray-500 dark:text-gray-400">Click banner to open enquiry portal</span>
+          <span class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs font-bold shadow-sm shrink-0">Enquire Now &nearr;</span>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       WEEKLY CONTEST FIRST-VISIT POPUP MODAL
+       ========================================================= -->
+  <div id="weeklyContestPopupModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#121418] border border-amber-500/35 rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+      <!-- Optional Uploaded Banner Image -->
+      <div id="wcPopupImageWrap" class="hidden relative w-full h-48 bg-gray-900">
+        <img id="wcPopupImage" src="" alt="Weekly Contest Banner" class="w-full h-full object-cover" />
+        <button onclick="closeWeeklyPopupModalOnly()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center cursor-pointer" title="Close">✕</button>
+      </div>
+      <!-- Fallback Header if no image -->
+      <div id="wcPopupFallbackHeader" class="p-5 bg-gradient-to-r from-amber-500/20 via-indigo-600/20 to-violet-600/20 border-b border-gray-100 dark:border-white/[0.06] flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🏆</span>
+          <span class="text-xs font-mono font-bold uppercase tracking-wider text-amber-600 dark:text-amber-300">Weekly Online Test</span>
+        </div>
+        <button onclick="closeWeeklyPopupModalOnly()" class="w-7 h-7 rounded-full bg-black/10 dark:bg-white/10 hover:bg-black/20 text-gray-600 dark:text-gray-300 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="wcPopupStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-white">● LIVE CONTEST</span>
+            <span id="wcPopupCoursePill" class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">UPSC · All Subjects</span>
+          </div>
+          <h3 id="wcPopupTitle" class="font-display font-bold text-xl text-gray-900 dark:text-white">Weekly Online Test</h3>
+          <p id="wcPopupDesc" class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed"></p>
+        </div>
+
+        <div id="wcPopupStats" class="grid grid-cols-3 gap-2 text-center text-xs font-mono">
+          <div class="p-2.5 rounded-2xl bg-gray-50 dark:bg-white/[0.04]">
+            <div class="text-[10px] text-gray-400">Questions</div>
+            <div id="wcPopupQs" class="font-bold text-gray-900 dark:text-white">10</div>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-gray-50 dark:bg-white/[0.04]">
+            <div class="text-[10px] text-gray-400">Duration</div>
+            <div id="wcPopupDur" class="font-bold text-gray-900 dark:text-white">20m</div>
+          </div>
+          <div class="p-2.5 rounded-2xl bg-gray-50 dark:bg-white/[0.04]">
+            <div class="text-[10px] text-gray-400">Participants</div>
+            <div id="wcPopupParts" class="font-bold text-emerald-500">0</div>
+          </div>
+        </div>
+
+        <div id="wcPopupActions" class="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       WEEKLY CONTESTS HUB MODAL
+       ========================================================= -->
+  <div id="weeklyContestsHubModal" class="fixed inset-0 bg-black/65 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#121418] border border-gray-200 dark:border-white/[0.09] rounded-3xl max-w-3xl w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-white/[0.06]">
+        <div>
+          <h3 class="font-display font-bold text-base text-gray-900 dark:text-white flex items-center gap-2">
+            <span>🏆</span>
+            <span>Weekly Online Tests &amp; Contests</span>
+          </h3>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Optional live contests for registered candidates — compete &amp; view rankings</p>
+        </div>
+        <button onclick="closeWeeklyContestsHub()" class="text-gray-400 hover:text-gray-700 dark:hover:text-white p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="weeklyContestsHubList" class="max-h-96 overflow-y-auto space-y-3 pr-1 review-scrollbar">
+        <!-- Populated via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       WEEKLY CONTEST LIVE EXAM RUNNER MODAL
+       ========================================================= -->
+  <div id="weeklyExamRunnerModal" class="fixed inset-0 bg-canvas-light dark:bg-canvas-dark z-50 hidden flex flex-col overflow-hidden">
+    <header class="h-14 border-b border-gray-200/80 dark:border-white/[0.08] px-4 sm:px-8 flex items-center justify-between bg-white/70 dark:bg-[#0c0d0f]/80 backdrop-blur-xl shrink-0">
+      <div class="flex items-center gap-3">
+        <span class="text-xl">🏆</span>
+        <div>
+          <h2 id="wcExamTitle" class="font-display font-bold text-sm text-gray-900 dark:text-white">Weekly Online Test</h2>
+          <span id="wcExamSubtitle" class="text-[10px] text-gray-400 font-mono">Live Contest</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <div class="text-xs font-semibold text-gray-700 dark:text-gray-200">
+          Question <span id="wcExamCurrentQ" class="text-indigo-600 dark:text-indigo-400 font-bold">1</span> / <span id="wcExamTotalQ">10</span>
+        </div>
+        <div class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-red-500/10 text-red-600 dark:text-red-400 font-mono text-xs font-semibold">
+          <span>⏱</span>
+          <span id="wcExamTimer">20:00</span>
+        </div>
+        <button onclick="closeWeeklyExamWithoutSubmitting()" class="px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-white/[0.06] hover:bg-rose-500/15 text-gray-600 dark:text-gray-300 hover:text-rose-500 text-xs font-semibold cursor-pointer">
+          Close Contest
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 overflow-y-auto px-4 sm:px-8 py-6 flex flex-col items-center">
+      <div class="max-w-3xl w-full space-y-5">
+        <!-- Question Navigator Pills -->
+        <div id="wcQuestionPills" class="flex flex-wrap gap-1.5 justify-center"></div>
+
+        <!-- Question Stem -->
+        <div class="p-6 sm:p-7 rounded-2xl bg-white dark:bg-[#16181d] border border-gray-200/80 dark:border-white/[0.08] shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400 font-mono">
+            <div class="flex items-center gap-2">
+              <span id="wcExamSubjectTag" class="px-2.5 py-1 rounded-md bg-violet-500/10 text-violet-600 dark:text-violet-400 font-semibold">Subject</span>
+              <span id="wcExamTopicTag" class="px-2.5 py-1 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold">Topic</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="wcExamDifficultyTag" class="px-2 py-0.5 rounded bg-gray-100 dark:bg-white/[0.06]">Medium</span>
+              <span id="wcQuestionTimerBadge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-300 font-bold border border-amber-500/30">⏱ Q-Time: 01:30</span>
+            </div>
+          </div>
+          <div id="wcExamQuestionText" class="font-sans text-base sm:text-lg font-medium text-gray-900 dark:text-white leading-relaxed whitespace-pre-line"></div>
+          <div id="wcQuestionExpiredNotice" class="hidden p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-500 font-semibold">
+            ⏰ Time expired for this question. Options are locked.
+          </div>
+        </div>
+
+        <!-- Options -->
+        <div id="wcExamOptionsContainer" class="space-y-3"></div>
+      </div>
+    </main>
+
+    <footer class="h-16 border-t border-gray-200/80 dark:border-white/[0.08] px-4 sm:px-8 flex items-center justify-between bg-white/70 dark:bg-[#0c0d0f]/80 backdrop-blur-xl shrink-0">
+      <button id="wcExamPrevBtn" onclick="navWeeklyExam(-1)" class="px-4 py-2 rounded-xl bg-gray-100 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/[0.1] text-xs font-semibold text-gray-700 dark:text-gray-200 cursor-pointer">
+        &larr; Previous
+      </button>
+      <div class="flex items-center gap-3">
+        <button onclick="clearWeeklyAnswer()" class="text-xs text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 px-3 py-2 cursor-pointer">
+          Clear
+        </button>
+        <button id="wcExamNextBtn" onclick="navWeeklyExam(1)" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer">
+          Next &rarr;
+        </button>
+        <button id="wcExamSubmitBtn" onclick="submitWeeklyExam()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md shadow-emerald-500/20 cursor-pointer">
+          Submit Weekly Test
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       WEEKLY CONTEST LEADERBOARD & COMPLETION MODAL
+       ========================================================= -->
+  <div id="weeklyLeaderboardModal" class="fixed inset-0 bg-canvas-light dark:bg-canvas-dark z-50 hidden flex flex-col overflow-hidden">
+    <header class="h-14 border-b border-gray-200/80 dark:border-white/[0.08] px-4 sm:px-8 flex items-center justify-between bg-white/70 dark:bg-[#0c0d0f]/80 backdrop-blur-xl shrink-0">
+      <div class="flex items-center gap-3">
+        <span class="text-xl">🏆</span>
+        <h2 id="wcLbHeaderTitle" class="font-display font-bold text-base text-gray-900 dark:text-white">Weekly Contest Leaderboard</h2>
+      </div>
+      <button onclick="returnToTestSeriesFromContest()" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors cursor-pointer">
+        &larr; Return to Test Series
+      </button>
+    </header>
+
+    <main class="flex-1 overflow-y-auto px-4 sm:px-8 py-8 flex flex-col items-center">
+      <div class="max-w-4xl w-full space-y-7">
+        <!-- Personal Score Banner (shown if candidate participated) -->
+        <div id="wcLbMyScoreCard" class="hidden p-6 rounded-3xl bg-white dark:bg-[#16181d] border border-indigo-500/30 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-display font-bold text-base text-gray-900 dark:text-white">Your Performance Summary</h3>
+            <span id="wcLbMyRankBadge" class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-bold">Rank #1</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div class="p-3.5 rounded-2xl bg-gray-50 dark:bg-white/[0.03]">
+              <div class="text-[11px] text-gray-400">Marks Scored</div>
+              <div id="wcLbMyMarks" class="text-xl font-bold font-display text-indigo-600 dark:text-indigo-400">0</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-gray-50 dark:bg-white/[0.03]">
+              <div class="text-[11px] text-gray-400">Percentage</div>
+              <div id="wcLbMyPct" class="text-xl font-bold font-display text-emerald-500">0%</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-gray-50 dark:bg-white/[0.03]">
+              <div class="text-[11px] text-gray-400">Correct / Total</div>
+              <div id="wcLbMyCorrect" class="text-xl font-bold font-display text-cyan-500">0/0</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-gray-50 dark:bg-white/[0.03]">
+              <div class="text-[11px] text-gray-400">Time Taken</div>
+              <div id="wcLbMyTime" class="text-xl font-bold font-display text-amber-500">0m 0s</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top 3 Podium (1st, 2nd, 3rd) -->
+        <div id="wcLbPodium" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Full Leaderboard Table -->
+        <div class="p-6 rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200/80 dark:border-white/[0.08] shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-bold text-base text-gray-900 dark:text-white">Full Contest Leaderboard</h3>
+            <span id="wcLbParticipantCount" class="text-xs font-mono text-gray-400">0 Participants</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-gray-50 dark:bg-white/[0.03] text-gray-500 border-b border-gray-100 dark:border-white/[0.06]">
+                <tr>
+                  <th class="py-2.5 px-3">Rank</th>
+                  <th class="py-2.5 px-3">Candidate</th>
+                  <th class="py-2.5 px-3">Marks</th>
+                  <th class="py-2.5 px-3">Percentage</th>
+                  <th class="py-2.5 px-3">Correct</th>
+                  <th class="py-2.5 px-3">Time</th>
+                </tr>
+              </thead>
+              <tbody id="wcLbTableBody" class="divide-y divide-gray-100 dark:divide-white/[0.04]"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Question-by-Question Review (if participated) -->
+        <div id="wcLbReviewSection" class="hidden space-y-4">
+          <h3 class="font-display font-bold text-base text-gray-900 dark:text-white">Question-by-Question Solutions</h3>
+          <div id="wcLbReviewList" class="space-y-4"></div>
+        </div>
+
+        <!-- Return to Test Series Button -->
+        <div class="pt-4 pb-12 flex items-center justify-center">
+          <button onclick="returnToTestSeriesFromContest()" class="px-7 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-bold shadow-lg shadow-indigo-500/25 transition-all cursor-pointer">
+            &larr; Return to Test Series Page
+          </button>
+        </div>
+      </div>
+    </main>
   </div>
 
   <script>
@@ -2128,6 +2420,770 @@
       }
     };
 
+    // =========================================================
+    // WEEKLY ONLINE CONTESTS & LEADERBOARD
+    // =========================================================
+    let weeklyContestsCache = [];
+    let activeWcState = {
+      contest: null,
+      questions: [],
+      answers: {},
+      questionRemaining: {},
+      questionExpired: {},
+      currentIndex: 0,
+      timerInterval: null,
+      secondsRemaining: 0,
+      totalSeconds: 0,
+    };
+
+    function getLocalDismissedContests() {
+      try {
+        return JSON.parse(localStorage.getItem('vedora_dismissed_contests') || '[]');
+      } catch (e) { return []; }
+    }
+
+    function addLocalDismissedContest(contestId) {
+      const list = getLocalDismissedContests();
+      if (!list.includes(contestId)) {
+        list.push(contestId);
+        localStorage.setItem('vedora_dismissed_contests', JSON.stringify(list));
+      }
+    }
+
+    async function loadWeeklyContests() {
+      try {
+        const res = await fetch('/api/test-series/weekly-contests/');
+        const data = await res.json();
+        if (data.status !== 'success') return;
+        weeklyContestsCache = data.contests || [];
+
+        const liveContests = weeklyContestsCache.filter(c => c.status === 'live');
+        const badge = document.getElementById('sidebarWeeklyLiveBadge');
+        if (badge) {
+          if (liveContests.length > 0) badge.classList.remove('hidden');
+          else badge.classList.add('hidden');
+        }
+
+        renderWeeklyContestBanner();
+        syncAdsWithContestState();
+      } catch (e) {
+        console.error('Failed to load weekly contests:', e);
+      }
+    }
+
+    let wcPopupShownThisLoad = false;
+
+    function renderWeeklyContestBanner() {
+      const banner = document.getElementById('weeklyContestBanner');
+      if (!banner) return;
+      const localDismissed = getLocalDismissedContests();
+
+      // Show first live or scheduled contest that hasn't been dismissed
+      const candidateContest = weeklyContestsCache.find(c =>
+        (c.status === 'live' || c.status === 'scheduled') &&
+        !c.is_dismissed &&
+        !localDismissed.includes(c.contest_id)
+      );
+
+      if (!candidateContest) {
+        banner.classList.add('hidden');
+        closeWeeklyPopupModalOnly();
+        return;
+      }
+
+      banner.classList.remove('hidden');
+      const thumbEl = document.getElementById('wcBannerThumb');
+      if (thumbEl) {
+        if (candidateContest.banner_image_url) {
+          thumbEl.src = candidateContest.banner_image_url;
+          thumbEl.classList.remove('hidden');
+        } else {
+          thumbEl.classList.add('hidden');
+        }
+      }
+
+      const statusBadge = document.getElementById('wcBannerStatusBadge');
+      const titleEl = document.getElementById('wcBannerTitle');
+      const metaEl = document.getElementById('wcBannerMeta');
+      const actionsEl = document.getElementById('wcBannerActions');
+
+      if (candidateContest.status === 'live') {
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-white animate-pulse';
+        statusBadge.textContent = '● LIVE CONTEST';
+      } else {
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white';
+        statusBadge.textContent = '🕒 UPCOMING WEEKLY TEST';
+      }
+
+      titleEl.textContent = candidateContest.title;
+      const courseLabel = `${candidateContest.course_name || candidateContest.exam || 'UPSC'} (All Subjects)`;
+      const schedInfo = candidateContest.scheduled_start_at ? ` · Starts ${candidateContest.scheduled_start_at.replace('T', ' ').slice(0, 16)}` : '';
+      metaEl.textContent = `${courseLabel} · ${candidateContest.total_questions} Questions · ${candidateContest.duration_minutes} mins · ${candidateContest.participants_count || 0} Participants${schedInfo}`;
+
+      let actionHtml = '';
+      if (candidateContest.status === 'live') {
+        if (candidateContest.my_status === 'submitted') {
+          actionHtml += `<span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-xs font-bold border border-emerald-500/25">Rank #${candidateContest.my_rank || '-'} (${candidateContest.my_percentage}%)</span>`;
+          actionHtml += `<button onclick="openWeeklyLeaderboard('${candidateContest.contest_id}')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm cursor-pointer">View Leaderboard 🏆</button>`;
+        } else {
+          actionHtml += `<button onclick="startWeeklyContest('${candidateContest.contest_id}')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-bold shadow-md shadow-indigo-500/25 cursor-pointer">Take Weekly Test &rarr;</button>`;
+          actionHtml += `<button onclick="openWeeklyLeaderboard('${candidateContest.contest_id}')" class="px-3.5 py-2 rounded-xl bg-white/80 dark:bg-white/[0.08] hover:bg-white dark:hover:bg-white/[0.14] text-gray-800 dark:text-gray-200 text-xs font-semibold cursor-pointer">Leaderboard</button>`;
+        }
+      } else {
+        actionHtml += `<button onclick="openWeeklyContestsHub()" class="px-4 py-2 rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-bold cursor-pointer">View Schedule</button>`;
+      }
+
+      actionHtml += `<button onclick="dismissWeeklyContest('${candidateContest.contest_id}')" class="px-3.5 py-2 rounded-xl bg-gray-200/80 dark:bg-white/[0.07] hover:bg-rose-500/15 text-gray-700 dark:text-gray-300 hover:text-rose-500 text-xs font-semibold cursor-pointer" title="Optional: close this contest if you don't want to participate">Close Contest ✕</button>`;
+      actionsEl.innerHTML = actionHtml;
+
+      // Auto-show popup on first visit if not yet shown this page load and not yet submitted
+      if (!wcPopupShownThisLoad && candidateContest.my_status !== 'submitted') {
+        wcPopupShownThisLoad = true;
+        openWeeklyPopupModal(candidateContest);
+      }
+    }
+
+    window.openWeeklyPopupModal = function(c) {
+      const modal = document.getElementById('weeklyContestPopupModal');
+      if (!modal || !c) return;
+
+      const imgWrap = document.getElementById('wcPopupImageWrap');
+      const imgEl = document.getElementById('wcPopupImage');
+      const fallbackHdr = document.getElementById('wcPopupFallbackHeader');
+      if (c.banner_image_url) {
+        imgEl.src = c.banner_image_url;
+        imgWrap.classList.remove('hidden');
+        fallbackHdr.classList.add('hidden');
+      } else {
+        imgWrap.classList.add('hidden');
+        fallbackHdr.classList.remove('hidden');
+      }
+
+      const statusBadge = document.getElementById('wcPopupStatusBadge');
+      if (c.status === 'live') {
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-white animate-pulse';
+        statusBadge.textContent = '● LIVE CONTEST';
+      } else {
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500 text-white';
+        statusBadge.textContent = '🕒 UPCOMING WEEKLY TEST';
+      }
+
+      document.getElementById('wcPopupCoursePill').textContent = `${c.course_name || c.exam || 'UPSC'} · All Subjects`;
+      document.getElementById('wcPopupTitle').textContent = c.title;
+      document.getElementById('wcPopupDesc').textContent = c.description || 'Compete with all registered candidates and check your rank on the official leaderboard!';
+      document.getElementById('wcPopupQs').textContent = c.total_questions;
+      document.getElementById('wcPopupDur').textContent = `${c.duration_minutes}m`;
+      document.getElementById('wcPopupParts').textContent = c.participants_count || 0;
+
+      const actionsEl = document.getElementById('wcPopupActions');
+      let html = `<button onclick="closeWeeklyPopupModalOnly(); dismissWeeklyContest('${c.contest_id}')" class="px-4 py-2 rounded-xl bg-gray-100 dark:bg-white/[0.07] hover:bg-rose-500/15 text-gray-700 dark:text-gray-300 hover:text-rose-500 text-xs font-semibold cursor-pointer">Close Contest ✕</button>`;
+      if (c.status === 'live') {
+        html += `<button onclick="closeWeeklyPopupModalOnly(); startWeeklyContest('${c.contest_id}')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-bold shadow-md shadow-indigo-500/25 cursor-pointer">Take Weekly Test &rarr;</button>`;
+      } else {
+        html += `<button onclick="closeWeeklyPopupModalOnly()" class="px-5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">Got It</button>`;
+      }
+      actionsEl.innerHTML = html;
+      modal.classList.remove('hidden');
+    };
+
+    window.closeWeeklyPopupModalOnly = function() {
+      const modal = document.getElementById('weeklyContestPopupModal');
+      if (modal) modal.classList.add('hidden');
+      if (!adPopupShownThisLoad && activeAdsCache.length > 0 && !isWeeklyContestLiveNow()) {
+        adPopupShownThisLoad = true;
+        openAdPopupModal(0);
+      }
+    };
+
+    // =========================================================
+    // INSTITUTE & COLLEGE ADVERTISEMENT CAROUSEL & POPUP
+    // =========================================================
+    let activeAdsCache = [];
+    let adSlideIndex = 0;
+    let adPopupIndex = 0;
+    let adAutoTimer = null;
+    let adPopupShownThisLoad = false;
+    let lastAdsSignature = '';
+
+    function isWeeklyContestLiveNow() {
+      return weeklyContestsCache.some(c => c.status === 'live');
+    }
+
+    function syncAdsWithContestState() {
+      if (isWeeklyContestLiveNow()) {
+        const sec = document.getElementById('adCarouselSection');
+        if (sec) sec.classList.add('hidden');
+        clearInterval(adAutoTimer);
+        closeAdPopupModal();
+      } else if (activeAdsCache.length > 0) {
+        buildAdCarouselTrack();
+        if (!adPopupShownThisLoad) {
+          adPopupShownThisLoad = true;
+          openAdPopupModal(0);
+        }
+      }
+    }
+
+    async function loadAdvertisements() {
+      try {
+        const res = await fetch('/api/test-series/advertisements/');
+        const data = await res.json();
+        if (data.status !== 'success') return;
+        const incoming = data.advertisements || [];
+        const sig = JSON.stringify(incoming.map(a => `${a.ad_id}:${a.banner_image_url}:${a.target_url}`));
+        if (sig !== lastAdsSignature) {
+          lastAdsSignature = sig;
+          activeAdsCache = incoming;
+          buildAdCarouselTrack();
+        } else if (isWeeklyContestLiveNow()) {
+          syncAdsWithContestState();
+        }
+        // Only show ad popup if NO weekly contest is live
+        const contestPopup = document.getElementById('weeklyContestPopupModal');
+        const contestOpen = contestPopup && !contestPopup.classList.contains('hidden');
+        if (!adPopupShownThisLoad && activeAdsCache.length > 0 && !contestOpen && !isWeeklyContestLiveNow()) {
+          adPopupShownThisLoad = true;
+          openAdPopupModal(0);
+        }
+      } catch (e) {
+        console.error('Failed to load advertisements:', e);
+      }
+    }
+
+    function buildAdCarouselTrack() {
+      const sec = document.getElementById('adCarouselSection');
+      const viewport = document.getElementById('adCarouselViewport');
+      const prevBtn = document.getElementById('adCarouselPrevBtn');
+      const nextBtn = document.getElementById('adCarouselNextBtn');
+      const dotsEl = document.getElementById('adCarouselDots');
+      if (!sec || !viewport) return;
+
+      if (activeAdsCache.length === 0 || isWeeklyContestLiveNow()) {
+        sec.classList.add('hidden');
+        clearInterval(adAutoTimer);
+        return;
+      }
+
+      sec.classList.remove('hidden');
+      if (adSlideIndex >= activeAdsCache.length) adSlideIndex = 0;
+
+      const slidesHtml = activeAdsCache.map(ad => {
+        const hrefAttr = ad.target_url ? `href="${ad.target_url}" target="_blank" rel="noopener noreferrer"` : 'href="#" onclick="return false;"';
+        return `
+          <a ${hrefAttr} class="block relative w-full shrink-0 h-44 sm:h-56 overflow-hidden group cursor-pointer bg-gray-900">
+            ${ad.banner_image_url ? `<img src="${ad.banner_image_url}" alt="${ad.title || 'Advertisement Banner'}" class="w-full h-full object-cover group-hover:scale-[1.01] transition-transform duration-500" />` : '<div class="w-full h-full bg-gradient-to-r from-indigo-900 via-purple-900 to-amber-900"></div>'}
+            <span class="absolute bottom-3 right-3 px-3.5 py-1.5 rounded-xl bg-black/65 backdrop-blur-xs group-hover:bg-indigo-600 text-white text-xs font-bold shadow-md transition-colors">
+              Enquire Now &nearr;
+            </span>
+          </a>
+        `;
+      }).join('');
+
+      viewport.innerHTML = `<div id="adCarouselTrack" class="flex w-full transition-transform duration-700 ease-in-out">${slidesHtml}</div>`;
+
+      // Always show left & right carousel controls
+      prevBtn.classList.remove('hidden');
+      nextBtn.classList.remove('hidden');
+      dotsEl.classList.remove('hidden');
+
+      updateAdCarouselPosition();
+      startAdAutoScrollLeft();
+
+      sec.onmouseenter = () => clearInterval(adAutoTimer);
+      sec.onmouseleave = () => startAdAutoScrollLeft();
+    }
+
+    function updateAdCarouselPosition() {
+      const track = document.getElementById('adCarouselTrack');
+      const dotsEl = document.getElementById('adCarouselDots');
+      if (track) {
+        track.style.transform = `translateX(-${adSlideIndex * 100}%)`;
+      }
+      if (dotsEl) {
+        dotsEl.innerHTML = activeAdsCache.map((_, i) => `
+          <button type="button" onclick="goToAdSlide(${i}, event)" class="h-2 rounded-full transition-all cursor-pointer ${i === adSlideIndex ? 'bg-white w-5' : 'bg-white/45 hover:bg-white/75 w-2'}"></button>
+        `).join('');
+      }
+    }
+
+    function startAdAutoScrollLeft() {
+      clearInterval(adAutoTimer);
+      if (activeAdsCache.length > 1) {
+        adAutoTimer = setInterval(() => {
+          adSlideIndex = (adSlideIndex + 1) % activeAdsCache.length;
+          updateAdCarouselPosition();
+        }, 10000);
+      }
+    }
+
+    window.prevAdSlide = function(e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      if (activeAdsCache.length === 0) return;
+      adSlideIndex = (adSlideIndex - 1 + activeAdsCache.length) % activeAdsCache.length;
+      updateAdCarouselPosition();
+      startAdAutoScrollLeft();
+    };
+
+    window.nextAdSlide = function(e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      if (activeAdsCache.length === 0) return;
+      adSlideIndex = (adSlideIndex + 1) % activeAdsCache.length;
+      updateAdCarouselPosition();
+      startAdAutoScrollLeft();
+    };
+
+    window.goToAdSlide = function(idx, e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      adSlideIndex = idx;
+      updateAdCarouselPosition();
+      startAdAutoScrollLeft();
+    };
+
+    window.openAdPopupModal = function(idx = 0) {
+      if (activeAdsCache.length === 0 || isWeeklyContestLiveNow()) return;
+      adPopupIndex = ((idx % activeAdsCache.length) + activeAdsCache.length) % activeAdsCache.length;
+      const ad = activeAdsCache[adPopupIndex];
+      const modal = document.getElementById('adPopupModal');
+      if (!modal || !ad) return;
+
+      const linkEl = document.getElementById('adPopupLink');
+      linkEl.href = ad.target_url || '#';
+      if (!ad.target_url) linkEl.onclick = () => false;
+      else linkEl.onclick = null;
+
+      const imgWrap = document.getElementById('adPopupImageWrap');
+      const imgEl = document.getElementById('adPopupImage');
+      if (ad.banner_image_url) {
+        imgEl.src = ad.banner_image_url;
+        imgWrap.classList.remove('hidden');
+      } else {
+        imgWrap.classList.add('hidden');
+      }
+
+      const prevBtn = document.getElementById('adPopupPrevBtn');
+      const nextBtn = document.getElementById('adPopupNextBtn');
+      prevBtn.classList.remove('hidden');
+      nextBtn.classList.remove('hidden');
+
+      modal.classList.remove('hidden');
+    };
+
+    window.prevAdPopupSlide = function(e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      openAdPopupModal(adPopupIndex - 1);
+    };
+
+    window.nextAdPopupSlide = function(e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      openAdPopupModal(adPopupIndex + 1);
+    };
+
+    window.closeAdPopupModal = function() {
+      const modal = document.getElementById('adPopupModal');
+      if (modal) modal.classList.add('hidden');
+    };
+
+    window.dismissWeeklyContest = async function(contestId) {
+      addLocalDismissedContest(contestId);
+      try {
+        await fetch(`/api/test-series/weekly-contests/${contestId}/dismiss/`, { method: 'POST' });
+      } catch (e) {}
+      await loadWeeklyContests();
+    };
+
+    window.openWeeklyContestsHub = async function() {
+      await loadWeeklyContests();
+      const modal = document.getElementById('weeklyContestsHubModal');
+      const list = document.getElementById('weeklyContestsHubList');
+      modal.classList.remove('hidden');
+
+      if (weeklyContestsCache.length === 0) {
+        list.innerHTML = '<div class="text-center py-8 text-xs text-gray-400">No weekly contests have been scheduled yet. Check back soon!</div>';
+        return;
+      }
+
+      list.innerHTML = '';
+      weeklyContestsCache.forEach(c => {
+        const statusPill = c.status === 'live'
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500">● LIVE</span>'
+          : (c.status === 'scheduled'
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-500">🕒 SCHEDULED</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-500/15 text-gray-400">ENDED</span>');
+
+        const courseLabel = `${c.course_name || c.exam || 'UPSC'} (All Subjects)`;
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl bg-gray-50 dark:bg-white/[0.03] border border-gray-200/80 dark:border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        card.innerHTML = `
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-display font-bold text-sm text-gray-900 dark:text-white">${c.title}</span>
+              ${statusPill}
+            </div>
+            <div class="text-[11px] text-gray-500 dark:text-gray-400 font-mono">
+              ${courseLabel} · ${c.total_questions} Qs · ${c.duration_minutes} mins · ${c.participants_count || 0} Participants
+            </div>
+            ${c.my_status === 'submitted' ? `<div class="text-[11px] font-semibold text-emerald-500">Completed · Rank #${c.my_rank || '-'} · ${c.my_marks}/${c.my_max_marks} (${c.my_percentage}%)</div>` : ''}
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            ${c.status === 'live' && c.my_status !== 'submitted' ? `<button onclick="closeWeeklyContestsHub(); startWeeklyContest('${c.contest_id}')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer">Take Test &rarr;</button>` : ''}
+            <button onclick="closeWeeklyContestsHub(); openWeeklyLeaderboard('${c.contest_id}')" class="px-3.5 py-2 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 text-violet-600 dark:text-violet-300 text-xs font-semibold cursor-pointer">Leaderboard 🏆</button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    };
+
+    window.closeWeeklyContestsHub = function() {
+      document.getElementById('weeklyContestsHubModal').classList.add('hidden');
+    };
+
+    window.startWeeklyContest = async function(contestId) {
+      if (!currentCandidate) {
+        if (typeof openCandidateAuthModal === 'function') {
+          openCandidateAuthModal('signin');
+        } else {
+          alert('Please sign in as a registered candidate to take the Weekly Test.');
+        }
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/test-series/weekly-contests/${contestId}/start/`, { method: 'POST' });
+        const data = await res.json();
+
+        if (res.status === 401 || data.auth_required) {
+          if (typeof openCandidateAuthModal === 'function') openCandidateAuthModal('signin');
+          return;
+        }
+
+        if (data.status === 'already_submitted') {
+          openWeeklyLeaderboard(contestId);
+          return;
+        }
+
+        if (data.status !== 'success') {
+          alert(data.message || 'Could not start weekly contest.');
+          return;
+        }
+
+        const qList = data.questions || [];
+        const qRemaining = {};
+        const qExpired = {};
+        qList.forEach((q, i) => {
+          const fallbackSecs = q.difficulty === 'Easy' ? 60 : (q.difficulty === 'Hard' ? 120 : 90);
+          qRemaining[i] = Number(q.time_limit_seconds || fallbackSecs);
+          qExpired[i] = false;
+        });
+
+        activeWcState = {
+          contest: data.contest,
+          questions: qList,
+          answers: data.saved_answers || {},
+          questionRemaining: qRemaining,
+          questionExpired: qExpired,
+          currentIndex: 0,
+          timerInterval: null,
+          totalSeconds: (data.contest.duration_minutes || 20) * 60,
+          secondsRemaining: (data.contest.duration_minutes || 20) * 60,
+        };
+
+        document.getElementById('wcExamTitle').textContent = data.contest.title;
+        document.getElementById('wcExamSubtitle').textContent = `${data.contest.course_name || data.contest.exam || 'UPSC'} · ${data.contest.total_questions} Questions · +${data.contest.marks_per_correct} / -${data.contest.negative_penalty}`;
+        document.getElementById('wcExamTotalQ').textContent = activeWcState.questions.length;
+        document.getElementById('weeklyExamRunnerModal').classList.remove('hidden');
+
+        renderWeeklyQuestion();
+        startWeeklyTimer();
+      } catch (e) {
+        alert('Network error starting weekly test.');
+      }
+    };
+
+    function formatMmSs(sec) {
+      const s = Math.max(0, Number(sec || 0));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function updateQuestionTimerBadge() {
+      const idx = activeWcState.currentIndex;
+      const rem = activeWcState.questionRemaining[idx] ?? 0;
+      const badge = document.getElementById('wcQuestionTimerBadge');
+      if (!badge) return;
+      badge.textContent = `⏱ Q-Time: ${formatMmSs(rem)}`;
+      if (activeWcState.questionExpired[idx] || rem <= 0) {
+        badge.className = 'px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-500 font-bold border border-rose-500/30';
+      } else if (rem <= 15) {
+        badge.className = 'px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-500 font-bold border border-rose-500/30 animate-pulse';
+      } else {
+        badge.className = 'px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-300 font-bold border border-amber-500/30';
+      }
+    }
+
+    function startWeeklyTimer() {
+      clearInterval(activeWcState.timerInterval);
+      const timerEl = document.getElementById('wcExamTimer');
+      const updateDisplay = () => {
+        timerEl.textContent = formatMmSs(activeWcState.secondsRemaining);
+        updateQuestionTimerBadge();
+      };
+      updateDisplay();
+      activeWcState.timerInterval = setInterval(() => {
+        activeWcState.secondsRemaining--;
+        const idx = activeWcState.currentIndex;
+        if (!activeWcState.questionExpired[idx]) {
+          activeWcState.questionRemaining[idx] = Math.max(0, (activeWcState.questionRemaining[idx] ?? 0) - 1);
+          if (activeWcState.questionRemaining[idx] <= 0) {
+            activeWcState.questionExpired[idx] = true;
+            // Auto-advance to next non-expired question, or auto-submit if none left
+            const nextIdx = activeWcState.questions.findIndex((_, i) => i > idx && !activeWcState.questionExpired[i]);
+            if (nextIdx !== -1) {
+              activeWcState.currentIndex = nextIdx;
+              renderWeeklyQuestion();
+            } else {
+              const anyUnexpired = activeWcState.questions.some((_, i) => !activeWcState.questionExpired[i]);
+              if (!anyUnexpired) {
+                clearInterval(activeWcState.timerInterval);
+                submitWeeklyExam(true);
+                return;
+              }
+              renderWeeklyQuestion();
+            }
+          }
+        }
+        updateDisplay();
+        if (activeWcState.secondsRemaining <= 0) {
+          clearInterval(activeWcState.timerInterval);
+          submitWeeklyExam(true);
+        }
+      }, 1000);
+    }
+
+    function renderWeeklyQuestion() {
+      const idx = activeWcState.currentIndex;
+      const q = activeWcState.questions[idx];
+      if (!q) return;
+
+      const isExpired = Boolean(activeWcState.questionExpired[idx]);
+      document.getElementById('wcExamCurrentQ').textContent = idx + 1;
+      document.getElementById('wcExamSubjectTag').textContent = (q.subject || 'General').replace(/_/g, ' ');
+      document.getElementById('wcExamTopicTag').textContent = q.topic || 'General';
+      document.getElementById('wcExamDifficultyTag').textContent = `${q.difficulty || 'Medium'} · ${q.time_limit_seconds || 90}s`;
+      document.getElementById('wcExamQuestionText').textContent = q.question;
+      updateQuestionTimerBadge();
+
+      const expNotice = document.getElementById('wcQuestionExpiredNotice');
+      if (expNotice) {
+        if (isExpired) expNotice.classList.remove('hidden');
+        else expNotice.classList.add('hidden');
+      }
+
+      // Render Question Pills
+      const pills = document.getElementById('wcQuestionPills');
+      pills.innerHTML = activeWcState.questions.map((_, i) => {
+        const isCurrent = i === idx;
+        const isAnswered = Boolean(activeWcState.answers[String(i)]);
+        const qExp = Boolean(activeWcState.questionExpired[i]);
+        let cls = 'w-7 h-7 rounded-lg text-[11px] font-bold cursor-pointer transition-all ';
+        if (isCurrent) cls += 'bg-indigo-600 text-white ring-2 ring-indigo-400';
+        else if (qExp && !isAnswered) cls += 'bg-rose-500/20 text-rose-500 border border-rose-500/40';
+        else if (isAnswered) cls += 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40';
+        else cls += 'bg-gray-100 dark:bg-white/[0.06] text-gray-600 dark:text-gray-300';
+        return `<button type="button" onclick="jumpWeeklyQuestion(${i})" class="${cls}">${i + 1}</button>`;
+      }).join('');
+
+      // Render Options
+      const optsEl = document.getElementById('wcExamOptionsContainer');
+      const selected = activeWcState.answers[String(idx)];
+      optsEl.innerHTML = ['A', 'B', 'C', 'D'].map(letter => {
+        const text = (q.options || {})[letter] || '';
+        const isSel = selected === letter;
+        return `
+          <button type="button" ${isExpired ? 'disabled' : ''} onclick="selectWeeklyOption('${letter}')" class="w-full text-left p-4 rounded-2xl border transition-all ${isExpired ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'} flex items-start gap-3 ${isSel ? 'border-indigo-500 bg-indigo-500/10 ring-1 ring-indigo-500' : 'border-gray-200 dark:border-white/[0.08] bg-white dark:bg-[#16181d] hover:border-indigo-500/40'}">
+            <span class="w-7 h-7 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 ${isSel ? 'bg-indigo-600 text-white' : 'bg-gray-100 dark:bg-white/[0.06] text-gray-700 dark:text-gray-300'}">${letter}</span>
+            <span class="text-sm text-gray-900 dark:text-gray-100 leading-relaxed">${text}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('wcExamPrevBtn').disabled = idx === 0;
+      document.getElementById('wcExamNextBtn').style.display = idx < activeWcState.questions.length - 1 ? 'inline-flex' : 'none';
+    }
+
+    window.jumpWeeklyQuestion = function(idx) {
+      activeWcState.currentIndex = idx;
+      renderWeeklyQuestion();
+    };
+
+    window.selectWeeklyOption = function(letter) {
+      if (activeWcState.questionExpired[activeWcState.currentIndex]) return;
+      activeWcState.answers[String(activeWcState.currentIndex)] = letter;
+      renderWeeklyQuestion();
+    };
+
+    window.clearWeeklyAnswer = function() {
+      if (activeWcState.questionExpired[activeWcState.currentIndex]) return;
+      delete activeWcState.answers[String(activeWcState.currentIndex)];
+      renderWeeklyQuestion();
+    };
+
+    window.navWeeklyExam = function(delta) {
+      const next = activeWcState.currentIndex + delta;
+      if (next >= 0 && next < activeWcState.questions.length) {
+        activeWcState.currentIndex = next;
+        renderWeeklyQuestion();
+      }
+    };
+
+    window.closeWeeklyExamWithoutSubmitting = function() {
+      if (!confirm('Close this weekly contest? Your answers will not be submitted.')) return;
+      clearInterval(activeWcState.timerInterval);
+      document.getElementById('weeklyExamRunnerModal').classList.add('hidden');
+      if (activeWcState.contest) {
+        dismissWeeklyContest(activeWcState.contest.contest_id);
+      }
+    };
+
+    window.submitWeeklyExam = async function(autoSubmit = false) {
+      if (!autoSubmit && !confirm('Submit your Weekly Test and view the Leaderboard?')) return;
+      clearInterval(activeWcState.timerInterval);
+      const timeTaken = Math.max(1, activeWcState.totalSeconds - activeWcState.secondsRemaining);
+      const contestId = activeWcState.contest.contest_id;
+
+      try {
+        const res = await fetch(`/api/test-series/weekly-contests/${contestId}/submit/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            answers: activeWcState.answers,
+            time_taken_seconds: timeTaken,
+          }),
+        });
+        const data = await res.json();
+        document.getElementById('weeklyExamRunnerModal').classList.add('hidden');
+        if (data.status === 'success') {
+          renderWeeklyLeaderboardModal(data.contest, data.leaderboard, data.result, data.review);
+          loadWeeklyContests();
+        } else {
+          alert(data.message || 'Failed to submit weekly test.');
+        }
+      } catch (e) {
+        alert('Network error submitting weekly test.');
+      }
+    };
+
+    window.openWeeklyLeaderboard = async function(contestId) {
+      try {
+        const res = await fetch(`/api/test-series/weekly-contests/${contestId}/leaderboard/`);
+        const data = await res.json();
+        if (data.status === 'success') {
+          renderWeeklyLeaderboardModal(data.contest, data.leaderboard, data.my_result, data.review);
+        } else {
+          alert(data.message || 'Could not load leaderboard.');
+        }
+      } catch (e) {
+        alert('Failed to load leaderboard.');
+      }
+    };
+
+    function renderWeeklyLeaderboardModal(contest, leaderboard, myResult, review) {
+      const modal = document.getElementById('weeklyLeaderboardModal');
+      modal.classList.remove('hidden');
+      document.getElementById('wcLbHeaderTitle').textContent = `${contest.title} — Leaderboard`;
+
+      // Personal Score Card
+      const myCard = document.getElementById('wcLbMyScoreCard');
+      if (myResult) {
+        myCard.classList.remove('hidden');
+        document.getElementById('wcLbMyRankBadge').textContent = `Rank #${myResult.rank || '-'}`;
+        document.getElementById('wcLbMyMarks').textContent = `${myResult.marks} / ${myResult.max_marks}`;
+        document.getElementById('wcLbMyPct').textContent = `${myResult.percentage}%`;
+        document.getElementById('wcLbMyCorrect').textContent = `${myResult.correct_count} / ${myResult.total_questions}`;
+        const t = myResult.time_taken_seconds || 0;
+        document.getElementById('wcLbMyTime').textContent = `${Math.floor(t / 60)}m ${t % 60}s`;
+      } else {
+        myCard.classList.add('hidden');
+      }
+
+      // Top 3 Podium
+      const podiumEl = document.getElementById('wcLbPodium');
+      const lb = leaderboard || [];
+      const podiumMeta = [
+        { idx: 0, label: '1st Place', icon: '🥇', ring: 'border-amber-400/60 bg-gradient-to-b from-amber-500/15 to-transparent' },
+        { idx: 1, label: '2nd Place', icon: '🥈', ring: 'border-slate-400/50 bg-gradient-to-b from-slate-400/10 to-transparent' },
+        { idx: 2, label: '3rd Place', icon: '🥉', ring: 'border-orange-500/50 bg-gradient-to-b from-orange-500/10 to-transparent' },
+      ];
+      podiumEl.innerHTML = podiumMeta.map(p => {
+        const row = lb[p.idx];
+        if (!row) {
+          return `
+            <div class="p-5 rounded-3xl border border-dashed border-gray-200 dark:border-white/[0.08] text-center space-y-1 opacity-60">
+              <div class="text-2xl">${p.icon}</div>
+              <div class="text-xs font-bold text-gray-500">${p.label}</div>
+              <div class="text-[11px] text-gray-400">Awaiting participant</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="p-5 rounded-3xl border ${p.ring} text-center space-y-1.5 shadow-sm">
+            <div class="text-3xl">${p.icon}</div>
+            <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">${p.label}</div>
+            <div class="font-display font-bold text-base text-gray-900 dark:text-white truncate">${row.candidate_name}</div>
+            <div class="text-sm font-mono font-bold text-indigo-600 dark:text-indigo-400">${row.marks} / ${row.max_marks} marks</div>
+            <div class="text-xs font-mono font-semibold text-emerald-500">${row.percentage}%</div>
+          </div>
+        `;
+      }).join('');
+
+      // Full Table
+      document.getElementById('wcLbParticipantCount').textContent = `${lb.length} Participant${lb.length === 1 ? '' : 's'}`;
+      const tbody = document.getElementById('wcLbTableBody');
+      if (lb.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-6 text-gray-400">No submissions yet. Be the first to complete this test!</td></tr>';
+      } else {
+        const myCid = currentCandidate ? currentCandidate.candidate_id : null;
+        tbody.innerHTML = lb.map(r => {
+          const isMe = myCid && r.candidate_id === myCid;
+          const medal = r.rank === 1 ? '🥇 1st' : (r.rank === 2 ? '🥈 2nd' : (r.rank === 3 ? '🥉 3rd' : `#${r.rank}`));
+          return `
+            <tr class="${isMe ? 'bg-indigo-500/10 font-semibold' : ''}">
+              <td class="py-2.5 px-3 font-bold">${medal}</td>
+              <td class="py-2.5 px-3 text-gray-900 dark:text-white">${r.candidate_name}${isMe ? ' <span class="text-[10px] text-indigo-500 font-bold">(You)</span>' : ''}</td>
+              <td class="py-2.5 px-3 font-mono font-bold text-indigo-600 dark:text-indigo-400">${r.marks} / ${r.max_marks}</td>
+              <td class="py-2.5 px-3 font-mono text-emerald-500 font-semibold">${r.percentage}%</td>
+              <td class="py-2.5 px-3 font-mono">${r.correct_count}/${r.total_questions}</td>
+              <td class="py-2.5 px-3 font-mono text-gray-400">${Math.floor(r.time_taken_seconds / 60)}m ${r.time_taken_seconds % 60}s</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Question Review
+      const revSec = document.getElementById('wcLbReviewSection');
+      const revList = document.getElementById('wcLbReviewList');
+      if (review && review.length > 0) {
+        revSec.classList.remove('hidden');
+        revList.innerHTML = review.map((item, idx) => `
+          <div class="p-4 rounded-2xl bg-white dark:bg-[#16181d] border ${item.is_correct ? 'border-emerald-500/30' : 'border-rose-500/30'} space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-gray-900 dark:text-white">Q${idx + 1}. ${item.question}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${item.is_correct ? 'bg-emerald-500/15 text-emerald-500' : 'bg-rose-500/15 text-rose-500'}">${item.is_correct ? 'Correct' : 'Incorrect'}</span>
+            </div>
+            <div class="text-gray-500 dark:text-gray-400 font-mono">Your Answer: <strong>${item.user_answer || 'Unattempted'}</strong> · Correct Answer: <strong class="text-emerald-500">${item.correct_answer}</strong></div>
+            <div class="text-gray-600 dark:text-gray-300 leading-relaxed">${item.explanation || ''}</div>
+          </div>
+        `).join('');
+      } else {
+        revSec.classList.add('hidden');
+      }
+    }
+
+    window.returnToTestSeriesFromContest = function() {
+      document.getElementById('weeklyLeaderboardModal').classList.add('hidden');
+      loadWeeklyContests();
+    };
+
     // On Load Init
     document.addEventListener('DOMContentLoaded', () => {
       if (pendingTsOAuthError) {
@@ -2136,6 +3192,13 @@
       loadCandidateSession();
       loadEnabledCourses();
       loadTestConfig();
+      loadWeeklyContests().then(() => loadAdvertisements());
+      // Auto-sync contest status so stopped/ended contests disappear automatically
+      setInterval(loadWeeklyContests, 10000);
+      setInterval(loadAdvertisements, 15000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) loadWeeklyContests();
+      });
     });
   </script>
 </body>
