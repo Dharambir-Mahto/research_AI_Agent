@@ -42,6 +42,7 @@ from test_series.services.pdf_ingestion_service import (
 )
 from test_series.services.test_session_service import (
     start_test_session,
+    start_mock_test_session,
     get_or_generate_question,
     record_user_answer,
     submit_test_session,
@@ -129,6 +130,10 @@ def admin_dashboard_view(request, section="overview"):
     manifest = load_manifest()
     sessions = get_all_sessions_summary()
     all_subjects = get_all_subjects_merged()
+    limits = cfg.get("subject_mcq_limits") or {}
+    default_max = int(cfg.get("max_questions_per_test", 50))
+    for sid, sinfo in all_subjects.items():
+        sinfo["max_mcqs"] = int((limits.get(sid) or {}).get("max_questions", default_max))
     all_courses = get_all_courses_merged()
 
     enabled_courses_count = sum(1 for c in all_courses.values() if c.get("enabled"))
@@ -523,6 +528,54 @@ def admin_add_subject_api(request):
     return JsonResponse({"status": "success", "subject_id": sid, "subject": custom_subjects[sid]})
 
 
+@csrf_exempt
+def admin_delete_subject_api(request):
+    """
+    POST /api/test-series/admin/subjects/delete/
+    Deletes a built-in or custom subject from Admin Panel and Candidate Portal.
+    """
+    if not is_admin_authenticated(request):
+        return JsonResponse({"status": "error", "message": "Unauthorized. Admin login required."}, status=401)
+
+    if request.method != "POST":
+        return HttpResponseBadRequest("POST required")
+
+    try:
+        body = json.loads(request.body.decode("utf-8")) if request.body else {}
+    except Exception:
+        return HttpResponseBadRequest("Invalid JSON")
+
+    sid = (body.get("subject_id") or "").strip()
+    if not sid:
+        return JsonResponse({"status": "error", "message": "subject_id is required"}, status=400)
+
+    all_subjects = get_all_subjects_merged()
+    if sid not in all_subjects:
+        return JsonResponse({"status": "error", "message": "Subject not found"}, status=404)
+
+    cfg = load_admin_config()
+    custom_subjects = cfg.get("custom_subjects") or {}
+    courses_cfg = cfg.get("courses_config") or {}
+    deleted_subjects = list(cfg.get("deleted_subjects") or [])
+
+    custom_subjects.pop(sid, None)
+    is_builtin = any(sid in (cinfo.get("subjects") or {}) for cinfo in EXAM_SERIES_REGISTRY.values()) or sid in UPSC_SUBJECTS
+    if is_builtin and sid not in deleted_subjects:
+        deleted_subjects.append(sid)
+
+    for c_state in courses_cfg.values():
+        enabled = list(c_state.get("enabled_subjects") or [])
+        if sid in enabled:
+            c_state["enabled_subjects"] = [x for x in enabled if x != sid]
+
+    save_admin_config({
+        "custom_subjects": custom_subjects,
+        "courses_config": courses_cfg,
+        "deleted_subjects": deleted_subjects,
+    })
+    return JsonResponse({"status": "success", "subject_id": sid})
+
+
 def get_exams_api(request):
     """
     GET /api/test-series/exams/
@@ -697,6 +750,40 @@ def start_test_api(request, subject):
             total_questions=total_q,
             topic=topic,
             exam=exam
+        ))
+        return JsonResponse(result)
+    except Exception as e:
+        return JsonResponse({"status": "error", "message": str(e)}, status=500)
+
+
+@csrf_exempt
+def start_mock_test_api(request):
+    """
+    POST /api/test-series/mock/start/
+    Payload: {"exam": "UPSC", "duration_minutes": 120, "total_questions": 200}
+    Starts a full-course 200-MCQ mock test across all subjects of the selected course,
+    with Easy/Medium/Hard mix determined by duration_minutes and PYQ-pattern questions.
+    """
+    if request.method != "POST":
+        return HttpResponseBadRequest("POST required")
+
+    try:
+        body = json.loads(request.body.decode("utf-8")) if request.body else {}
+    except Exception:
+        body = {}
+
+    cand = get_authenticated_candidate(request)
+    user_id = cand["candidate_id"] if cand else body.get("user_id", "candidate_1")
+    exam_id = body.get("exam_id") or body.get("exam") or "UPSC"
+    duration_minutes = 120
+    total_questions = 200
+
+    try:
+        result = asyncio.run(start_mock_test_session(
+            user_id=user_id,
+            exam_id=exam_id,
+            duration_minutes=duration_minutes,
+            total_questions=total_questions,
         ))
         return JsonResponse(result)
     except Exception as e:
@@ -1278,10 +1365,11 @@ def admin_weekly_contest_leaderboard_api(request, contest_id):
 
 
 def candidate_weekly_contests_api(request):
-    """GET /api/test-series/weekly-contests/ - List weekly contests visible to candidates."""
+    """GET /api/test-series/weekly-contests/?exam=<course_id> - List weekly contests for the selected course."""
     cand = get_authenticated_candidate(request)
     cid = cand["candidate_id"] if cand else None
-    contests = list_contests_for_candidate(candidate_id=cid)
+    exam = (request.GET.get("exam") or request.GET.get("course") or "").strip() or None
+    contests = list_contests_for_candidate(candidate_id=cid, exam=exam)
     return JsonResponse({
         "status": "success",
         "authenticated": bool(cand),

@@ -369,31 +369,43 @@
 
         <!-- Exam Module Hero Banner -->
         <div class="p-6 rounded-3xl bg-gradient-to-r from-indigo-900/40 via-purple-900/30 to-cyan-900/20 border border-indigo-500/30 shadow-lg relative overflow-hidden">
-          <div class="relative z-10 space-y-2.5">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
-              <span id="heroCategoryPill">🇮🇳 UPSC Civil Services Examination (CSE)</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              <span id="heroTaglinePill">Prelims Paper-I General Studies</span>
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+            <div class="space-y-2.5">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
+                <span id="heroCategoryPill">🇮🇳 UPSC Civil Services Examination (CSE)</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span id="heroTaglinePill">Prelims Paper-I General Studies</span>
+              </div>
+              <h1 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                Master Every Subject &middot; <span class="headline-gradient">Exam-Ready Practice</span>
+              </h1>
+              <p id="heroDescription" class="text-xs sm:text-sm text-gray-300 max-w-2xl leading-relaxed">
+                Practice with fresh, exam-focused questions crafted from trusted <span id="heroExamName">UPSC</span> textbooks and aligned with official Previous Year Question (PYQ) trends.
+              </p>
+              <div class="pt-2 flex flex-wrap items-center gap-4 text-xs font-mono text-gray-300">
+                <span class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                  <span>Standard Textbooks &amp; Past Papers</span>
+                </span>
+                <span class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  <span>Subject-Wise Focused Practice</span>
+                </span>
+                <span class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+                  <span id="heroMarkingBadge">UPSC Prelims Marking (+2.00 / -0.66)</span>
+                </span>
+              </div>
             </div>
-            <h1 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
-              Master Every Subject &middot; <span class="headline-gradient">Exam-Ready Practice</span>
-            </h1>
-            <p id="heroDescription" class="text-xs sm:text-sm text-gray-300 max-w-2xl leading-relaxed">
-              Practice with fresh, exam-focused questions crafted from trusted <span id="heroExamName">UPSC</span> textbooks and aligned with official Previous Year Question (PYQ) trends.
-            </p>
-            <div class="pt-2 flex flex-wrap items-center gap-4 text-xs font-mono text-gray-300">
-              <span class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-                <span>Standard Textbooks &amp; Past Papers</span>
-              </span>
-              <span class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                <span>Subject-Wise Focused Practice</span>
-              </span>
-              <span class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-purple-400"></span>
-                <span id="heroMarkingBadge">UPSC Prelims Marking (+2.00 / -0.66)</span>
-              </span>
+
+            <!-- Full Course Mock Test CTA -->
+            <div class="shrink-0 flex flex-col items-start lg:items-end gap-2">
+              <button type="button" id="openMockTestBtn" onclick="openMockTestModal()" class="flex items-center gap-2.5 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 hover:from-amber-400 hover:via-orange-400 hover:to-rose-400 text-white text-xs sm:text-sm font-bold shadow-lg shadow-orange-500/25 transition-all cursor-pointer">
+                <span>🎯</span>
+                <span id="heroMockTestBtnLabel">Give UPSC Mock Test (200 MCQs)</span>
+                <span>&rarr;</span>
+              </button>
+              <span class="text-[11px] font-mono text-indigo-200/80">All Subjects &middot; PYQ Pattern &middot; Time-Adaptive Difficulty</span>
             </div>
           </div>
         </div>
@@ -483,6 +495,67 @@
         </button>
         <button type="button" id="startTestBtn" onclick="launchTestSession()" class="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-bold shadow-md shadow-indigo-500/25 transition-all cursor-pointer">
           <span id="startTestBtnText">Start UPSC Test &rarr;</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Course Mock Test Configuration Modal (200 MCQs) -->
+  <div id="mockTestModal" class="fixed inset-0 bg-black/65 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#121418] border border-amber-500/30 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150">
+      <div class="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-white/[0.06]">
+        <div class="flex items-center gap-3">
+          <span id="mockModalCourseIcon" class="text-2xl">🎯</span>
+          <div>
+            <h3 id="mockModalTitle" class="font-display font-bold text-base text-gray-900 dark:text-white">Full Course Mock Test</h3>
+            <span class="text-[10px] font-mono text-amber-500 font-semibold">● 200 MCQs &middot; All Subjects &middot; PYQ Pattern</span>
+          </div>
+        </div>
+        <button type="button" onclick="closeMockTestModal()" class="text-gray-400 hover:text-gray-700 dark:hover:text-white p-1 rounded-lg cursor-pointer">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs">
+        <div class="grid grid-cols-3 gap-3">
+          <div class="p-3 rounded-2xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08]">
+            <div class="text-[10px] text-gray-400 font-mono">Total Questions</div>
+            <div class="font-display font-bold text-sm text-gray-900 dark:text-white mt-0.5">200 MCQs</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08]">
+            <div class="text-[10px] text-gray-400 font-mono">Duration</div>
+            <div class="font-display font-bold text-sm text-amber-500 mt-0.5">2 Hours</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08]">
+            <div class="text-[10px] text-gray-400 font-mono">Subject Coverage</div>
+            <div id="mockSubjectCountLabel" class="font-display font-bold text-sm text-indigo-500 mt-0.5">All Subjects</div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-amber-600 dark:text-amber-300" id="mockDiffProfileName">Standard PYQ Balance (2 Hours)</span>
+            <span class="text-[10px] font-mono text-gray-500 dark:text-gray-400">200 MCQs Random Order</span>
+          </div>
+          <div id="mockDiffBreakdownText" class="text-[11px] text-gray-700 dark:text-gray-300 font-mono">
+            Easy: 25% (50) &middot; Medium: 50% (100) &middot; Hard: 25% (50)
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-[11px] text-indigo-700 dark:text-indigo-300 flex items-start gap-2">
+          <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <div>
+            Questions are randomly drawn from all subjects of the selected course following official PYQ patterns. Marks obtained are saved automatically to your <strong>My Tests</strong> candidate portal upon submission.
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-2 flex items-center justify-end gap-3">
+        <button type="button" onclick="closeMockTestModal()" class="px-4 py-2.5 rounded-xl bg-gray-100 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/[0.1] text-xs font-semibold text-gray-700 dark:text-gray-300 transition-colors cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" id="startMockTestBtn" onclick="launchMockTestSession()" class="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 hover:from-amber-400 hover:to-rose-500 text-white text-xs font-bold shadow-md shadow-orange-500/25 transition-all cursor-pointer">
+          <span id="startMockTestBtnText">Start 200-MCQ Mock Test &rarr;</span>
         </button>
       </div>
     </div>
@@ -1185,6 +1258,7 @@
     let currentExamIndex = 0;
     let examTimerInterval = null;
     let examRemainingSecs = 600;
+    let examTotalSecs = 600;
 
     async function loadEnabledCourses() {
       try {
@@ -1215,6 +1289,7 @@
         applyDynamicExamUI();
         renderSidebarExamModules();
         await loadSubjects(currentExamId);
+        if (typeof loadWeeklyContests === 'function') loadWeeklyContests();
       } catch (e) {
         console.error('Failed to load enabled courses:', e);
       }
@@ -1267,6 +1342,7 @@
       applyDynamicExamUI();
       renderSidebarExamModules();
       loadSubjects(examId);
+      if (typeof loadWeeklyContests === 'function') loadWeeklyContests();
     };
 
     function applyDynamicExamUI() {
@@ -1292,6 +1368,9 @@
 
       const heroMarking = document.getElementById('heroMarkingBadge');
       if (heroMarking) heroMarking.textContent = currentExam.marking_scheme;
+
+      const heroMockBtnLabel = document.getElementById('heroMockTestBtnLabel');
+      if (heroMockBtnLabel) heroMockBtnLabel.textContent = `Give ${currentExam.short_name} Mock Test (200 MCQs)`;
 
       // 4. Sidebar headings & indicators
       const sidebarHeading = document.getElementById('sidebarSubjectSectionHeading');
@@ -1603,6 +1682,55 @@
       });
     };
 
+    // Full Course Mock Test Modal & Launch
+    window.openMockTestModal = function() {
+      if (!currentExam) return;
+      document.getElementById('mockModalCourseIcon').textContent = currentExam.icon || '🎯';
+      document.getElementById('mockModalTitle').textContent = `${currentExam.short_name} Full Course Mock Test`;
+      const subjCount = (currentExamSubjects || []).length;
+      document.getElementById('mockSubjectCountLabel').textContent = subjCount > 0 ? `All ${subjCount} Subjects` : 'All Subjects';
+      document.getElementById('mockTestModal').classList.remove('hidden');
+    };
+
+    window.closeMockTestModal = function() {
+      document.getElementById('mockTestModal').classList.add('hidden');
+    };
+
+    window.launchMockTestSession = async function() {
+      if (!currentExam) return;
+      const btn = document.getElementById('startMockTestBtn');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-spin inline-block w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full"></span> <span>Preparing 200-MCQ Mock...</span>`;
+
+      const durationMins = 120; // Automatic 2 hours for 200 MCQs
+      try {
+        const res = await fetch('/api/test-series/mock/start/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            exam_id: currentExam.id || currentExam.short_name,
+            exam: currentExam.short_name,
+            duration_minutes: durationMins,
+            total_questions: 200
+          })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          activeSubject = null;
+          activeSession = data;
+          closeMockTestModal();
+          openExamRunner();
+        } else {
+          alert("Error starting mock test: " + (data.message || 'Unknown error'));
+        }
+      } catch (e) {
+        alert("Network error: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span id="startMockTestBtnText">Start 200-MCQ Mock Test &rarr;</span>`;
+      }
+    };
+
     // Launch Test
     window.launchTestSession = async function() {
       if (!activeSubject) return;
@@ -1646,12 +1774,21 @@
       if (!activeSession) return;
       currentExamIndex = 0;
       activeSession.currentQuestion = activeSession.question;
-      examRemainingSecs = activeSession.total_questions * 120; // 2 mins per question
+      examTotalSecs = activeSession.duration_minutes
+        ? (parseInt(activeSession.duration_minutes) * 60)
+        : (activeSession.total_questions * 120);
+      examRemainingSecs = examTotalSecs;
 
-      document.getElementById('examSubjectIcon').textContent = activeSubject ? activeSubject.icon : '⚖️';
-      document.getElementById('examSubjectTitle').textContent = `${currentExam.short_name} · ${activeSession.subject_name}`;
+      document.getElementById('examSubjectIcon').textContent = activeSession.is_mock_test ? '🎯' : (activeSubject ? activeSubject.icon : '⚖️');
+      document.getElementById('examSubjectTitle').textContent = activeSession.is_mock_test
+        ? `${currentExam.short_name} · Full Course Mock Test`
+        : `${currentExam.short_name} · ${activeSession.subject_name}`;
       const examPaperSubtitle = document.getElementById('examPaperSubtitle');
-      if (examPaperSubtitle) examPaperSubtitle.textContent = currentExam.tagline;
+      if (examPaperSubtitle) {
+        examPaperSubtitle.textContent = activeSession.is_mock_test
+          ? `${activeSession.total_questions} MCQs · All Subjects · PYQ Pattern`
+          : currentExam.tagline;
+      }
       document.getElementById('examTotalQ').textContent = activeSession.total_questions;
 
       document.getElementById('examRunnerModal').classList.remove('hidden');
@@ -1659,20 +1796,29 @@
       startExamTimer();
     }
 
+    function formatTimerText(totalSeconds) {
+      const hrs = Math.floor(totalSeconds / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+      if (hrs > 0) {
+        return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
     function startExamTimer() {
       if (examTimerInterval) clearInterval(examTimerInterval);
       const timerEl = document.getElementById('examTimer');
+      if (timerEl) timerEl.textContent = formatTimerText(examRemainingSecs);
 
       examTimerInterval = setInterval(() => {
         examRemainingSecs--;
         if (examRemainingSecs <= 0) {
           clearInterval(examTimerInterval);
-          submitExam();
+          submitExam(true);
           return;
         }
-        const m = Math.floor(examRemainingSecs / 60);
-        const s = examRemainingSecs % 60;
-        timerEl.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        timerEl.textContent = formatTimerText(examRemainingSecs);
       }, 1000);
     }
 
@@ -1683,7 +1829,10 @@
       currentExamIndex = qIndex;
 
       document.getElementById('examCurrentQ').textContent = qIndex + 1;
-      document.getElementById('examTopicTag').textContent = questionObj.topic || `${currentExam.short_name} GS`;
+      const topicLabel = (activeSession.is_mock_test && questionObj.subject_name)
+        ? `${questionObj.subject_name} · ${questionObj.topic || 'General'}`
+        : (questionObj.topic || `${currentExam.short_name} GS`);
+      document.getElementById('examTopicTag').textContent = topicLabel;
       document.getElementById('examDifficultyTag').textContent = questionObj.difficulty || 'Standard';
       document.getElementById('examQuestionText').textContent = questionObj.question;
 
@@ -1728,7 +1877,7 @@
 
       const isLast = (qIndex === activeSession.total_questions - 1);
       document.getElementById('examNextBtn').classList.toggle('hidden', isLast);
-      document.getElementById('examSubmitBtn').classList.toggle('hidden', !isLast);
+      document.getElementById('examSubmitBtn').classList.toggle('hidden', !isLast && !activeSession.is_mock_test);
     }
 
     window.selectExamOption = async function(optionLetter) {
@@ -1807,8 +1956,8 @@
       }
     };
 
-    window.submitExam = async function() {
-      if (!confirm(`Are you ready to submit your ${currentExam.short_name} test?`)) return;
+    window.submitExam = async function(autoSubmitted = false) {
+      if (!autoSubmitted && !confirm(`Are you ready to submit your ${currentExam.short_name} test?`)) return;
       if (examTimerInterval) clearInterval(examTimerInterval);
 
       const submitBtn = document.getElementById('examSubmitBtn');
@@ -1816,10 +1965,11 @@
       submitBtn.textContent = "Scoring Test...";
 
       try {
+        const elapsedSecs = Math.max(0, (examTotalSecs || (activeSession.total_questions * 120)) - examRemainingSecs);
         const res = await fetch(`/api/test-series/session/${activeSession.session_id}/submit/`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ time_taken_seconds: (activeSession.total_questions * 120) - examRemainingSecs })
+          body: JSON.stringify({ time_taken_seconds: elapsedSecs })
         });
         const data = await res.json();
         if (data.status === 'success') {
@@ -2381,17 +2531,21 @@
           card.className = 'p-3.5 rounded-2xl bg-gray-50 dark:bg-white/[0.03] border border-gray-200 dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs';
           card.innerHTML = `
             <div>
-              <div class="font-bold text-gray-900 dark:text-white">${s.subject_name || s.subject} <span class="font-mono text-[10px] text-indigo-500 ml-1">${s.session_id}</span></div>
+              <div class="font-bold text-gray-900 dark:text-white flex flex-wrap items-center gap-1.5">
+                <span>${s.subject_name || s.subject}</span>
+                ${s.is_mock_test ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 font-mono text-[10px] font-bold">200 MCQs · Mock</span>' : ''}
+                <span class="font-mono text-[10px] text-indigo-500">${s.session_id}</span>
+              </div>
               <div class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
-                ${s.attempted_count}/${s.total_questions} attempted &middot; ${s.difficulty} &middot; ${s.created_at ? s.created_at.slice(0, 16).replace('T', ' ') : ''}
+                ${s.attempted_count}/${s.total_questions} attempted &middot; ${s.difficulty}${s.duration_minutes ? ` &middot; ${s.duration_minutes} mins` : ''} &middot; ${s.created_at ? s.created_at.slice(0, 16).replace('T', ' ') : ''}
               </div>
             </div>
             <div class="flex items-center gap-3 shrink-0">
               <div class="text-right">
                 <div class="font-mono font-bold ${s.upsc_marks !== null && s.upsc_marks >= 0 ? 'text-emerald-500' : 'text-gray-400'}">
-                  ${s.upsc_marks !== null ? (s.upsc_marks >= 0 ? '+' + s.upsc_marks : s.upsc_marks) + ' marks' : 'In Progress'}
+                  ${s.upsc_marks !== null ? (s.upsc_marks >= 0 ? '+' + s.upsc_marks : s.upsc_marks) + (s.max_marks ? ' / ' + s.max_marks : '') + ' marks' : 'In Progress'}
                 </div>
-                <div class="text-[10px] text-gray-400">${s.score_percentage !== null ? s.score_percentage + '% accuracy' : s.status}</div>
+                <div class="text-[10px] text-gray-400">${s.score_percentage !== null ? s.score_percentage + '% score' : s.status}</div>
               </div>
               <button onclick="viewCandidateScorecard('${s.session_id}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold cursor-pointer">
                 View Result
@@ -2450,12 +2604,21 @@
       }
     }
 
+    function matchesSelectedCourse(contest) {
+      if (!currentExamId) return true;
+      const target = String(currentExamId).trim().toLowerCase().replace(/\s+/g, '_');
+      const cExam = String(contest.exam || 'UPSC').trim().toLowerCase().replace(/\s+/g, '_');
+      const cCourse = String(contest.course_name || '').trim().toLowerCase().replace(/\s+/g, '_');
+      return cExam === target || cCourse === target;
+    }
+
     async function loadWeeklyContests() {
       try {
-        const res = await fetch('/api/test-series/weekly-contests/');
+        const examParam = currentExamId ? `?exam=${encodeURIComponent(currentExamId)}` : '';
+        const res = await fetch(`/api/test-series/weekly-contests/${examParam}`);
         const data = await res.json();
         if (data.status !== 'success') return;
-        weeklyContestsCache = data.contests || [];
+        weeklyContestsCache = (data.contests || []).filter(matchesSelectedCourse);
 
         const liveContests = weeklyContestsCache.filter(c => c.status === 'live');
         const badge = document.getElementById('sidebarWeeklyLiveBadge');
@@ -2798,7 +2961,8 @@
       modal.classList.remove('hidden');
 
       if (weeklyContestsCache.length === 0) {
-        list.innerHTML = '<div class="text-center py-8 text-xs text-gray-400">No weekly contests have been scheduled yet. Check back soon!</div>';
+        const cname = currentExam ? currentExam.short_name : 'this course';
+        list.innerHTML = `<div class="text-center py-8 text-xs text-gray-400">No weekly tests have been scheduled for ${cname} yet. Check back soon!</div>`;
         return;
       }
 

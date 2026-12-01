@@ -38,40 +38,85 @@
     "SSC",
     "Banking"
   ],
+  "deleted_subjects": [],
   "custom_courses": {},
   "custom_subjects": {},
   "subject_mcq_limits": {
     "Indian_Polity": {
-      "max_questions": 50,
-      "default_questions": 10
+      "max_questions": 240,
+      "default_questions": 50
     },
     "History": {
       "max_questions": 50,
-      "default_questions": 10
+      "default_questions": 50
     },
     "Geography": {
       "max_questions": 50,
-      "default_questions": 10
+      "default_questions": 50
     },
     "Economy": {
       "max_questions": 50,
-      "default_questions": 10
+      "default_questions": 50
     },
     "Environment": {
       "max_questions": 50,
-      "default_questions": 10
+      "default_questions": 50
     },
     "Science_and_Technology": {
       "max_questions": 50,
-      "default_questions": 10
+      "default_questions": 50
     },
     "Art_and_Culture": {
       "max_questions": 50,
-      "default_questions": 10
+      "default_questions": 50
     },
     "Ethics": {
       "max_questions": 50,
-      "default_questions": 10
+      "default_questions": 50
+    },
+    "State_GK_Governance": {
+      "max_questions": 240,
+      "default_questions": 50
+    },
+    "CSAT_Aptitude": {
+      "max_questions": 240,
+      "default_questions": 50
+    },
+    "Quantitative_Aptitude": {
+      "max_questions": 240,
+      "default_questions": 50
+    },
+    "General_Intelligence_Reasoning": {
+      "max_questions": 240,
+      "default_questions": 50
+    },
+    "English_Comprehension": {
+      "max_questions": 240,
+      "default_questions": 50
+    },
+    "SSC_General_Awareness": {
+      "max_questions": 240,
+      "default_questions": 50
+    },
+    "Banking_Quantitative_Aptitude": {
+      "max_questions": 240,
+      "default_questions": 50
+    },
+    "Banking_Reasoning_Ability": {
+      "max_questions": 240,
+      "default_questions": 50
+    },
+    "Banking_English_Language": {
+      "max_questions": 240,
+      "default_questions": 50
+    },
+    "Banking_Financial_Awareness": {
+      "max_questions": 240,
+      "default_questions": 50
+    },
+    "Economic_Social_Issues": {
+      "max_questions": 240,
+      "default_questions": 50
     }
   },
   "max_question_count": 100,

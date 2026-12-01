@@ -40,6 +40,7 @@ urlpatterns = [
     path("api/test-series/admin/courses/add/", ts_routes.admin_add_course_api, name="ts_admin_courses_add"),
     path("api/test-series/admin/courses/delete/", ts_routes.admin_delete_course_api, name="ts_admin_courses_delete"),
     path("api/test-series/admin/subjects/add/", ts_routes.admin_add_subject_api, name="ts_admin_subjects_add"),
+    path("api/test-series/admin/subjects/delete/", ts_routes.admin_delete_subject_api, name="ts_admin_subjects_delete"),
     path("api/test-series/admin/upload-pdf/", ts_routes.upload_pdf_api, name="ts_admin_upload_pdf"),
     path("api/test-series/admin/clear-subject/", ts_routes.clear_subject_api, name="ts_admin_clear_subject"),
     path("api/test-series/admin/sessions/", ts_routes.get_admin_sessions_api, name="ts_admin_sessions"),
@@ -64,6 +65,7 @@ urlpatterns = [
     path("api/test-series/advertisements/<str:ad_id>/image/", ts_routes.advertisement_image_api, name="ts_advertisement_image"),
 
     path("api/test-series/upsc/subjects/", ts_routes.get_subjects_api, name="ts_upsc_subjects"),
+    path("api/test-series/mock/start/", ts_routes.start_mock_test_api, name="ts_mock_start"),
     path("api/test-series/upsc/<str:subject>/", ts_routes.get_subject_detail_api, name="ts_upsc_subject_detail"),
     path("api/test-series/upsc/<str:subject>/start/", ts_routes.start_test_api, name="ts_upsc_start"),
     path("api/test-series/session/<str:session_id>/question/<int:q_index>/", ts_routes.get_question_api, name="ts_get_question"),

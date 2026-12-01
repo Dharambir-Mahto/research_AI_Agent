@@ -252,6 +252,8 @@ class MCQQuestion:
     difficulty: str          # "Easy", "Medium", "Hard"
     source_references: List[Dict[str, Any]] = field(default_factory=list)
     pyq_pattern_used: str = "UPSC Statement Based"
+    subject: Optional[str] = None
+    subject_name: Optional[str] = None
 
     def to_dict(self, include_answer: bool = True) -> Dict[str, Any]:
         data = {
@@ -261,6 +263,8 @@ class MCQQuestion:
             "topic": self.topic,
             "difficulty": self.difficulty,
             "pyq_pattern_used": self.pyq_pattern_used,
+            "subject": self.subject,
+            "subject_name": self.subject_name,
         }
         if include_answer:
             data["correct_answer"] = self.correct_answer
@@ -286,6 +290,9 @@ class TestSession:
     submitted_at: Optional[str] = None
     time_taken_seconds: Optional[int] = None
     evaluation: Optional[Dict[str, Any]] = None
+    is_mock_test: bool = False
+    duration_minutes: Optional[int] = None
+    mock_plan: List[Dict[str, str]] = field(default_factory=list)
 
     def to_dict(self, include_answers: bool = False) -> Dict[str, Any]:
         return {
@@ -296,6 +303,8 @@ class TestSession:
             "difficulty": self.difficulty,
             "total_questions": self.total_questions,
             "topic": self.topic,
+            "is_mock_test": self.is_mock_test,
+            "duration_minutes": self.duration_minutes,
             "questions_count": len(self.questions),
             "questions": [q.to_dict(include_answer=include_answers) for q in self.questions],
             "user_answers": self.user_answers,

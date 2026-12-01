@@ -423,9 +423,19 @@ def list_all_contests_admin() -> List[Dict[str, Any]]:
     return items
 
 
-def list_contests_for_candidate(candidate_id: Optional[str] = None) -> List[Dict[str, Any]]:
+def list_contests_for_candidate(candidate_id: Optional[str] = None, exam: Optional[str] = None) -> List[Dict[str, Any]]:
     contests = sync_contest_schedules()
-    items = [_contest_summary(c, candidate_id=candidate_id) for c in contests.values()]
+    exam_norm = (exam or "").strip().lower().replace(" ", "_")
+    filtered_contests = []
+    for c in contests.values():
+        if exam_norm:
+            c_exam = (c.get("exam") or "UPSC").strip().lower().replace(" ", "_")
+            c_course = (c.get("course_name") or "").strip().lower().replace(" ", "_")
+            if exam_norm != c_exam and exam_norm != c_course:
+                continue
+        filtered_contests.append(c)
+
+    items = [_contest_summary(c, candidate_id=candidate_id) for c in filtered_contests]
     # Sort: live first, then scheduled, then ended; newest within each group
     order = {"live": 0, "scheduled": 1, "ended": 2}
     items.sort(key=lambda x: (order.get(x.get("status", "ended"), 9), -(datetime.fromisoformat(x["created_at"]).timestamp() if x.get("created_at") else 0)))

@@ -1,1 +1,1611 @@
-{}
+{
+  "mock_upsc_3c1b8060f4": {
+    "session_id": "mock_upsc_3c1b8060f4",
+    "user_id": "cand_a2eee0dd0da8",
+    "exam": "UPSC",
+    "subject": "MOCK_UPSC",
+    "difficulty": "Standard PYQ Balance (120m)",
+    "total_questions": 200,
+    "topic": null,
+    "topic_order": [],
+    "is_mock_test": true,
+    "duration_minutes": 120,
+    "mock_plan": [
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Directive Principles",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Plate Tectonics & Continental Drift",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Probity in Governance & Whistleblowing",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "British Colonization & Drain of Wealth",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "UNESCO Tangible & Intangible Heritage",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Gandhian Freedom Movements",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Judicial Architecture",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Banking System & NPAs",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Mineral Resources",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Judicial Architecture",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "UNESCO Tangible & Intangible Heritage",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "Quantum Computing & National Quantum Mission",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Emotional Intelligence in Civil Administration",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Himalayan & Peninsular Rivers",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Atmospheric Circulation & Monsoons",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Essence & Determinants of Ethics",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Mineral Resources",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Utilitarianism vs Deontological Morality",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Emotional Intelligence in Civil Administration",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Constitutional Framework",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "UNFCCC & Paris Agreement",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "Pollution Control & Renewable Energy",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Soil Classification & Agriculture",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "UNFCCC & Paris Agreement",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Indus Valley & Vedic Period",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "Nanotechnology & Advanced Materials",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "Ajanta, Ellora & Rock-Cut Caves",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Directive Principles",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "Ajanta, Ellora & Rock-Cut Caves",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Banking System & NPAs",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "Ecosystems & Biodiversity Hotspots",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "UNESCO Tangible & Intangible Heritage",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Mauryan & Gupta Empires",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Plate Tectonics & Continental Drift",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "Nanotechnology & Advanced Materials",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "Biotechnology & Gene Editing",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "Biotechnology & Gene Editing",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "Wildlife Protection Act & Protected Areas",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "ISRO Launch Vehicles & Lunar Missions",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Constitutional Framework",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Plate Tectonics & Continental Drift",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Gandhian Freedom Movements",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Banking System & NPAs",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Constitutional Framework",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Fiscal Deficit & FRBM Architecture",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Foreign Trade & Balance of Payments",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Probity in Governance & Whistleblowing",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "Quantum Computing & National Quantum Mission",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Foreign Trade & Balance of Payments",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Nolan Principles & Conflict of Interest",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Soil Classification & Agriculture",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "Miniature Painting Schools",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Essence & Determinants of Ethics",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Parliament of India",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Soil Classification & Agriculture",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "Biotechnology & Gene Editing",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Delhi Sultanate & Mughals",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Monetary Policy Committee & RBI Tools",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Gandhian Freedom Movements",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "Quantum Computing & National Quantum Mission",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "Ajanta, Ellora & Rock-Cut Caves",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "UNFCCC & Paris Agreement",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "UNFCCC & Paris Agreement",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "Ramsar Wetlands & Montreux Record",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "ISRO Launch Vehicles & Lunar Missions",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Soil Classification & Agriculture",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "Wildlife Protection Act & Protected Areas",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "Nagara, Dravida & Vesara Temple Architecture",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Fundamental Rights",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "Wildlife Protection Act & Protected Areas",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Essence & Determinants of Ethics",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "Quantum Computing & National Quantum Mission",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Indus Valley & Vedic Period",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Utilitarianism vs Deontological Morality",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Fundamental Rights",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Fundamental Rights",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Emotional Intelligence in Civil Administration",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Mauryan & Gupta Empires",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "UNFCCC & Paris Agreement",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Essence & Determinants of Ethics",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Indus Valley & Vedic Period",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Gandhian Freedom Movements",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Judicial Architecture",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Atmospheric Circulation & Monsoons",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "Biotechnology & Gene Editing",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Parliament of India",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "Biotechnology & Gene Editing",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Banking System & NPAs",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "Miniature Painting Schools",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Nolan Principles & Conflict of Interest",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Mauryan & Gupta Empires",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "Emerging Tech, AI & 5G/6G Networks",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Monetary Policy Committee & RBI Tools",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "Miniature Painting Schools",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Essence & Determinants of Ethics",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "ISRO Launch Vehicles & Lunar Missions",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "Ajanta, Ellora & Rock-Cut Caves",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Constitutional Bodies",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Soil Classification & Agriculture",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Nolan Principles & Conflict of Interest",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Delhi Sultanate & Mughals",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "UNFCCC & Paris Agreement",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "Classical Dance Traditions of India",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "Nanotechnology & Advanced Materials",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Parliament of India",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Nolan Principles & Conflict of Interest",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Foreign Trade & Balance of Payments",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "Biotechnology & Gene Editing",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "Pollution Control & Renewable Energy",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Mineral Resources",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "Pollution Control & Renewable Energy",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "UNESCO Tangible & Intangible Heritage",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Mauryan & Gupta Empires",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Foreign Trade & Balance of Payments",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "Pollution Control & Renewable Energy",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Parliament of India",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "Pollution Control & Renewable Energy",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Indus Valley & Vedic Period",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "Ajanta, Ellora & Rock-Cut Caves",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "Classical Dance Traditions of India",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "Nagara, Dravida & Vesara Temple Architecture",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Judicial Architecture",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Gandhian Freedom Movements",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "Miniature Painting Schools",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Himalayan & Peninsular Rivers",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Fiscal Deficit & FRBM Architecture",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Foreign Trade & Balance of Payments",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Mineral Resources",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "Emerging Tech, AI & 5G/6G Networks",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Soil Classification & Agriculture",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "UNFCCC & Paris Agreement",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "Miniature Painting Schools",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Probity in Governance & Whistleblowing",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Mauryan & Gupta Empires",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "Biotechnology & Gene Editing",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "Quantum Computing & National Quantum Mission",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Fundamental Rights",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Essence & Determinants of Ethics",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Constitutional Framework",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "UNFCCC & Paris Agreement",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Gandhian Freedom Movements",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "Ecosystems & Biodiversity Hotspots",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Monetary Policy Committee & RBI Tools",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Mauryan & Gupta Empires",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "Nagara, Dravida & Vesara Temple Architecture",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "UNESCO Tangible & Intangible Heritage",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Constitutional Framework",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "UNESCO Tangible & Intangible Heritage",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Atmospheric Circulation & Monsoons",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Foreign Trade & Balance of Payments",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "Nagara, Dravida & Vesara Temple Architecture",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Delhi Sultanate & Mughals",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Atmospheric Circulation & Monsoons",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Nolan Principles & Conflict of Interest",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Mineral Resources",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "Pollution Control & Renewable Energy",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "Emerging Tech, AI & 5G/6G Networks",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "Miniature Painting Schools",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Gandhian Freedom Movements",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Plate Tectonics & Continental Drift",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "National Income & GDP Measurement",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "Biotechnology & Gene Editing",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "Quantum Computing & National Quantum Mission",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Fiscal Deficit & FRBM Architecture",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "Ajanta, Ellora & Rock-Cut Caves",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Nolan Principles & Conflict of Interest",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "Ecosystems & Biodiversity Hotspots",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Delhi Sultanate & Mughals",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Utilitarianism vs Deontological Morality",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Emotional Intelligence in Civil Administration",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "National Income & GDP Measurement",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Essence & Determinants of Ethics",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "Wildlife Protection Act & Protected Areas",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Constitutional Bodies",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Nolan Principles & Conflict of Interest",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "Emerging Tech, AI & 5G/6G Networks",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "Ecosystems & Biodiversity Hotspots",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Fiscal Deficit & FRBM Architecture",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Judicial Architecture",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Fiscal Deficit & FRBM Architecture",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Gandhian Freedom Movements",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Himalayan & Peninsular Rivers",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Monetary Policy Committee & RBI Tools",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Mineral Resources",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Indus Valley & Vedic Period",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Himalayan & Peninsular Rivers",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "Ramsar Wetlands & Montreux Record",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Foreign Trade & Balance of Payments",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Monetary Policy Committee & RBI Tools",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "topic": "Mauryan & Gupta Empires",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Constitutional Framework",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Environment",
+        "subject_name": "Environment & Ecology",
+        "topic": "UNFCCC & Paris Agreement",
+        "difficulty": "Hard"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Fiscal Deficit & FRBM Architecture",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Science_and_Technology",
+        "subject_name": "Science & Technology",
+        "topic": "Nanotechnology & Advanced Materials",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Judicial Architecture",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "topic": "Directive Principles",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "topic": "Soil Classification & Agriculture",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "topic": "Nolan Principles & Conflict of Interest",
+        "difficulty": "Medium"
+      },
+      {
+        "subject": "Economy",
+        "subject_name": "Indian Economy & Development",
+        "topic": "Fiscal Deficit & FRBM Architecture",
+        "difficulty": "Easy"
+      },
+      {
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "topic": "Classical Dance Traditions of India",
+        "difficulty": "Medium"
+      }
+    ],
+    "user_answers": {
+      "0": "B",
+      "1": "B",
+      "2": "A",
+      "3": "B",
+      "4": "A"
+    },
+    "status": "submitted",
+    "created_at": "2026-12-01T14:57:26.711639",
+    "submitted_at": "2026-12-01T14:58:21.967193",
+    "time_taken_seconds": 49,
+    "evaluation": {
+      "exam": "UPSC",
+      "is_mock_test": true,
+      "duration_minutes": 120,
+      "total_questions": 200,
+      "attempted_questions": 5,
+      "correct_answers": 1,
+      "incorrect_answers": 4,
+      "unattempted_questions": 195,
+      "accuracy_percentage": 20.0,
+      "score_percentage": 0.5,
+      "upsc_marks": -0.64,
+      "exam_marks": -0.64,
+      "max_marks": 400.0,
+      "status": "Needs Revision",
+      "topic_breakdown": {
+        "Directive Principles": {
+          "total": 1,
+          "correct": 0,
+          "incorrect": 1
+        },
+        "Plate Tectonics & Continental Drift": {
+          "total": 1,
+          "correct": 0,
+          "incorrect": 1
+        },
+        "Probity in Governance & Whistleblowing": {
+          "total": 1,
+          "correct": 0,
+          "incorrect": 1
+        },
+        "British Colonization & Drain of Wealth": {
+          "total": 1,
+          "correct": 1,
+          "incorrect": 0
+        },
+        "UNESCO Tangible & Intangible Heritage": {
+          "total": 1,
+          "correct": 0,
+          "incorrect": 1
+        },
+        "Gandhian Freedom Movements": {
+          "total": 1,
+          "correct": 0,
+          "incorrect": 0
+        }
+      },
+      "review": [
+        {
+          "question_index": 0,
+          "question_id": "fa59531b",
+          "question": "Which one of the following statements regarding 'Directive Principles' in Indian Polity & Governance is NOT correct?",
+          "options": {
+            "A": "The 42nd Constitutional Amendment Act of 1976 added three words to the Preamble: 'Socialist', 'Secular', and 'Integrity'",
+            "B": "expanded Article 21 to encompass the right to privacy (Puttaswamy case 2017), clean environment, and dignity",
+            "C": "Joint sittings of both Houses (Article 108) are presided over by the Speaker of Lok Sabha",
+            "D": "Decisions taken under 'Directive Principles' are completely immune to judicial review and exempt from audit scrutiny."
+          },
+          "user_answer": "B",
+          "correct_answer": "D",
+          "is_correct": false,
+          "is_attempted": true,
+          "explanation": "Option D is incorrect because judicial review is a fundamental feature of the Indian Constitution, and no executive or legislative action under 'Directive Principles' is immune from judicial scrutiny.",
+          "topic": "Directive Principles",
+          "difficulty": "Hard",
+          "subject": "Indian_Polity",
+          "subject_name": "Indian Polity & Governance",
+          "source_references": [
+            {
+              "document": "constitutional_framework.pdf",
+              "page": 1,
+              "relevance_score": 0.3508
+            },
+            {
+              "document": "parliamentary_governance.pdf",
+              "page": 1,
+              "relevance_score": 0.1767
+            }
+          ],
+          "pyq_pattern": "UPSC Negative Statement Identification"
+        },
+        {
+          "question_index": 1,
+          "question_id": "29fe8a42",
+          "question": "In the context of Indian & World Geography, consider the following statements regarding 'Plate Tectonics & Continental Drift':\n1. graded rift valleys (Narmada and Tapti flow westward into the Arabian Sea without forming deltas).\n2. meandering loops, and vast deltas (Sundarbans).\n3. Plate boundaries are divergent (mid-ocean ridges), convergent (subduction zones and fold mountains like the Himalayas),.\n\nWhich of the statements given above are correct?",
+          "options": {
+            "A": "1 and 2 only",
+            "B": "2 and 3 only",
+            "C": "1 and 3 only",
+            "D": "1, 2 and 3"
+          },
+          "user_answer": "B",
+          "correct_answer": "C",
+          "is_correct": false,
+          "is_attempted": true,
+          "explanation": "Statements 1 and 3 are correct as documented in official UPSC syllabus materials (indian_geography_resources.pdf). Statement 2 contains standard distractor framing.",
+          "topic": "Plate Tectonics & Continental Drift",
+          "difficulty": "Hard",
+          "subject": "Geography",
+          "subject_name": "Indian & World Geography",
+          "source_references": [
+            {
+              "document": "indian_geography_resources.pdf",
+              "page": 1,
+              "relevance_score": 0.1426
+            }
+          ],
+          "pyq_pattern": "UPSC 3-Statement Multi-Option"
+        },
+        {
+          "question_index": 2,
+          "question_id": "45f5697e",
+          "question": "In the context of Ethics, Integrity & Aptitude, consider the following statements regarding 'Probity in Governance & Whistleblowing':\n1. Conflict of Interest arises when public duties conflict with personal, familial, or financial interests; public officials must recuse.\n2. themselves and maintain transparent disclosure.\n3. Ethics defines systematic standards of right and wrong governing human actions.\n\nWhich of the statements given above are correct?",
+          "options": {
+            "A": "1 and 2 only",
+            "B": "2 and 3 only",
+            "C": "1 and 3 only",
+            "D": "1, 2 and 3"
+          },
+          "user_answer": "A",
+          "correct_answer": "D",
+          "is_correct": false,
+          "is_attempted": true,
+          "explanation": "All three statements (1, 2, and 3) are correct, reflecting genuine administrative and conceptual principles documented in probity_in_governance_case_studies.pdf.",
+          "topic": "Probity in Governance & Whistleblowing",
+          "difficulty": "Hard",
+          "subject": "Ethics",
+          "subject_name": "Ethics, Integrity & Aptitude",
+          "source_references": [
+            {
+              "document": "probity_in_governance_case_studies.pdf",
+              "page": 1,
+              "relevance_score": 0.5068
+            }
+          ],
+          "pyq_pattern": "UPSC 3-Statement Multi-Option"
+        },
+        {
+          "question_index": 3,
+          "question_id": "1b841dfb",
+          "question": "With reference to 'British Colonization & Drain of Wealth' in History of India & National Movement, consider the following statements:\n1. It is exclusively executed through executive orders without parliamentary statutory backing.\n2. Major sites include Mohenjo-daro, Harappa, Dholavira.\n\nWhich of the statements given above is/are correct?",
+          "options": {
+            "A": "1 only",
+            "B": "2 only",
+            "C": "Both 1 and 2",
+            "D": "Neither 1 nor 2"
+          },
+          "user_answer": "B",
+          "correct_answer": "B",
+          "is_correct": true,
+          "is_attempted": true,
+          "explanation": "Statement 1 is incorrect as the framework has statutory backing. Statement 2 is correct according to verified principles in ancient_medieval_india.pdf.",
+          "topic": "British Colonization & Drain of Wealth",
+          "difficulty": "Medium",
+          "subject": "History",
+          "subject_name": "History of India & National Movement",
+          "source_references": [
+            {
+              "document": "ancient_medieval_india.pdf",
+              "page": 1,
+              "relevance_score": 0.1154
+            }
+          ],
+          "pyq_pattern": "UPSC Statement Based (2 Only)"
+        },
+        {
+          "question_index": 4,
+          "question_id": "6c0bf2b7",
+          "question": "Consider the following statements regarding 'UNESCO Tangible & Intangible Heritage' in Indian Art & Culture:\n1. chakkars), Odissi (Odisha - tribhanga posture), Kuchipudi (Andhra Pradesh - tarangam brass plate balance), Manipuri.\n2. Nagara style (North India): Characterized by curvilinear shikhara (latina or phamsana), absence of boundary walls or.\n3. Rajasthani schools include Mewar (bold pigments), Bundi (nature and water bodies), and Kishangarh (famed for Bani Thani.\n\nHow many of the above statements are correct?",
+          "options": {
+            "A": "Only one",
+            "B": "Only two",
+            "C": "All three",
+            "D": "None"
+          },
+          "user_answer": "A",
+          "correct_answer": "C",
+          "is_correct": false,
+          "is_attempted": true,
+          "explanation": "All three statements are correct according to UPSC General Studies standard material (classical_dances_music_paintings.pdf).",
+          "topic": "UNESCO Tangible & Intangible Heritage",
+          "difficulty": "Easy",
+          "subject": "Art_and_Culture",
+          "subject_name": "Indian Art & Culture",
+          "source_references": [
+            {
+              "document": "classical_dances_music_paintings.pdf",
+              "page": 1,
+              "relevance_score": 0.2824
+            },
+            {
+              "document": "temple_architecture_sculpture.pdf",
+              "page": 1,
+              "relevance_score": 0.3133
+            }
+          ],
+          "pyq_pattern": "Modern UPSC 2023/2024 Pair Matching"
+        },
+        {
+          "question_index": 5,
+          "question_id": "7002822f",
+          "question": "In the context of History of India & National Movement, consider the following statements regarding 'Gandhian Freedom Movements':\n1. Alauddin Khalji introduced market control.\n2. The Early Vedic period was pastoral and egalitarian, where cattle represented wealth.\n3. the salt law, symbolizing defiance against colonial state monopoly.\n\nWhich of the statements given above are correct?",
+          "options": {
+            "A": "1 and 2 only",
+            "B": "2 and 3 only",
+            "C": "1 and 3 only",
+            "D": "1, 2 and 3"
+          },
+          "user_answer": null,
+          "correct_answer": "A",
+          "is_correct": false,
+          "is_attempted": false,
+          "explanation": "Statements 1 and 2 are authentic statutory provisions from ancient_medieval_india.pdf. Statement 3 requires qualification under general administrative exceptions.",
+          "topic": "Gandhian Freedom Movements",
+          "difficulty": "Medium",
+          "subject": "History",
+          "subject_name": "History of India & National Movement",
+          "source_references": [
+            {
+              "document": "ancient_medieval_india.pdf",
+              "page": 1,
+              "relevance_score": 0.2917
+            }
+          ],
+          "pyq_pattern": "UPSC 3-Statement Multi-Option"
+        }
+      ]
+    },
+    "questions": [
+      {
+        "question_id": "fa59531b",
+        "question": "Which one of the following statements regarding 'Directive Principles' in Indian Polity & Governance is NOT correct?",
+        "options": {
+          "A": "The 42nd Constitutional Amendment Act of 1976 added three words to the Preamble: 'Socialist', 'Secular', and 'Integrity'",
+          "B": "expanded Article 21 to encompass the right to privacy (Puttaswamy case 2017), clean environment, and dignity",
+          "C": "Joint sittings of both Houses (Article 108) are presided over by the Speaker of Lok Sabha",
+          "D": "Decisions taken under 'Directive Principles' are completely immune to judicial review and exempt from audit scrutiny."
+        },
+        "topic": "Directive Principles",
+        "difficulty": "Hard",
+        "pyq_pattern_used": "UPSC Negative Statement Identification",
+        "subject": "Indian_Polity",
+        "subject_name": "Indian Polity & Governance",
+        "correct_answer": "D",
+        "explanation": "Option D is incorrect because judicial review is a fundamental feature of the Indian Constitution, and no executive or legislative action under 'Directive Principles' is immune from judicial scrutiny.",
+        "source_references": [
+          {
+            "document": "constitutional_framework.pdf",
+            "page": 1,
+            "relevance_score": 0.3508
+          },
+          {
+            "document": "parliamentary_governance.pdf",
+            "page": 1,
+            "relevance_score": 0.1767
+          }
+        ]
+      },
+      {
+        "question_id": "29fe8a42",
+        "question": "In the context of Indian & World Geography, consider the following statements regarding 'Plate Tectonics & Continental Drift':\n1. graded rift valleys (Narmada and Tapti flow westward into the Arabian Sea without forming deltas).\n2. meandering loops, and vast deltas (Sundarbans).\n3. Plate boundaries are divergent (mid-ocean ridges), convergent (subduction zones and fold mountains like the Himalayas),.\n\nWhich of the statements given above are correct?",
+        "options": {
+          "A": "1 and 2 only",
+          "B": "2 and 3 only",
+          "C": "1 and 3 only",
+          "D": "1, 2 and 3"
+        },
+        "topic": "Plate Tectonics & Continental Drift",
+        "difficulty": "Hard",
+        "pyq_pattern_used": "UPSC 3-Statement Multi-Option",
+        "subject": "Geography",
+        "subject_name": "Indian & World Geography",
+        "correct_answer": "C",
+        "explanation": "Statements 1 and 3 are correct as documented in official UPSC syllabus materials (indian_geography_resources.pdf). Statement 2 contains standard distractor framing.",
+        "source_references": [
+          {
+            "document": "indian_geography_resources.pdf",
+            "page": 1,
+            "relevance_score": 0.1426
+          }
+        ]
+      },
+      {
+        "question_id": "45f5697e",
+        "question": "In the context of Ethics, Integrity & Aptitude, consider the following statements regarding 'Probity in Governance & Whistleblowing':\n1. Conflict of Interest arises when public duties conflict with personal, familial, or financial interests; public officials must recuse.\n2. themselves and maintain transparent disclosure.\n3. Ethics defines systematic standards of right and wrong governing human actions.\n\nWhich of the statements given above are correct?",
+        "options": {
+          "A": "1 and 2 only",
+          "B": "2 and 3 only",
+          "C": "1 and 3 only",
+          "D": "1, 2 and 3"
+        },
+        "topic": "Probity in Governance & Whistleblowing",
+        "difficulty": "Hard",
+        "pyq_pattern_used": "UPSC 3-Statement Multi-Option",
+        "subject": "Ethics",
+        "subject_name": "Ethics, Integrity & Aptitude",
+        "correct_answer": "D",
+        "explanation": "All three statements (1, 2, and 3) are correct, reflecting genuine administrative and conceptual principles documented in probity_in_governance_case_studies.pdf.",
+        "source_references": [
+          {
+            "document": "probity_in_governance_case_studies.pdf",
+            "page": 1,
+            "relevance_score": 0.5068
+          }
+        ]
+      },
+      {
+        "question_id": "1b841dfb",
+        "question": "With reference to 'British Colonization & Drain of Wealth' in History of India & National Movement, consider the following statements:\n1. It is exclusively executed through executive orders without parliamentary statutory backing.\n2. Major sites include Mohenjo-daro, Harappa, Dholavira.\n\nWhich of the statements given above is/are correct?",
+        "options": {
+          "A": "1 only",
+          "B": "2 only",
+          "C": "Both 1 and 2",
+          "D": "Neither 1 nor 2"
+        },
+        "topic": "British Colonization & Drain of Wealth",
+        "difficulty": "Medium",
+        "pyq_pattern_used": "UPSC Statement Based (2 Only)",
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "correct_answer": "B",
+        "explanation": "Statement 1 is incorrect as the framework has statutory backing. Statement 2 is correct according to verified principles in ancient_medieval_india.pdf.",
+        "source_references": [
+          {
+            "document": "ancient_medieval_india.pdf",
+            "page": 1,
+            "relevance_score": 0.1154
+          }
+        ]
+      },
+      {
+        "question_id": "6c0bf2b7",
+        "question": "Consider the following statements regarding 'UNESCO Tangible & Intangible Heritage' in Indian Art & Culture:\n1. chakkars), Odissi (Odisha - tribhanga posture), Kuchipudi (Andhra Pradesh - tarangam brass plate balance), Manipuri.\n2. Nagara style (North India): Characterized by curvilinear shikhara (latina or phamsana), absence of boundary walls or.\n3. Rajasthani schools include Mewar (bold pigments), Bundi (nature and water bodies), and Kishangarh (famed for Bani Thani.\n\nHow many of the above statements are correct?",
+        "options": {
+          "A": "Only one",
+          "B": "Only two",
+          "C": "All three",
+          "D": "None"
+        },
+        "topic": "UNESCO Tangible & Intangible Heritage",
+        "difficulty": "Easy",
+        "pyq_pattern_used": "Modern UPSC 2023/2024 Pair Matching",
+        "subject": "Art_and_Culture",
+        "subject_name": "Indian Art & Culture",
+        "correct_answer": "C",
+        "explanation": "All three statements are correct according to UPSC General Studies standard material (classical_dances_music_paintings.pdf).",
+        "source_references": [
+          {
+            "document": "classical_dances_music_paintings.pdf",
+            "page": 1,
+            "relevance_score": 0.2824
+          },
+          {
+            "document": "temple_architecture_sculpture.pdf",
+            "page": 1,
+            "relevance_score": 0.3133
+          }
+        ]
+      },
+      {
+        "question_id": "7002822f",
+        "question": "In the context of History of India & National Movement, consider the following statements regarding 'Gandhian Freedom Movements':\n1. Alauddin Khalji introduced market control.\n2. The Early Vedic period was pastoral and egalitarian, where cattle represented wealth.\n3. the salt law, symbolizing defiance against colonial state monopoly.\n\nWhich of the statements given above are correct?",
+        "options": {
+          "A": "1 and 2 only",
+          "B": "2 and 3 only",
+          "C": "1 and 3 only",
+          "D": "1, 2 and 3"
+        },
+        "topic": "Gandhian Freedom Movements",
+        "difficulty": "Medium",
+        "pyq_pattern_used": "UPSC 3-Statement Multi-Option",
+        "subject": "History",
+        "subject_name": "History of India & National Movement",
+        "correct_answer": "A",
+        "explanation": "Statements 1 and 2 are authentic statutory provisions from ancient_medieval_india.pdf. Statement 3 requires qualification under general administrative exceptions.",
+        "source_references": [
+          {
+            "document": "ancient_medieval_india.pdf",
+            "page": 1,
+            "relevance_score": 0.2917
+          }
+        ]
+      }
+    ]
+  }
+}

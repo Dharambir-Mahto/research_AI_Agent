@@ -29,6 +29,7 @@ DEFAULT_CONFIG = {
     "allow_dynamic_rag_fallback": True,
     "courses_config": DEFAULT_COURSES_CONFIG,
     "deleted_courses": [],
+    "deleted_subjects": [],
     "custom_courses": {},
     "custom_subjects": {},
     "subject_mcq_limits": {
@@ -78,14 +79,16 @@ def save_admin_config(new_config: Dict[str, Any]) -> Dict[str, Any]:
 def get_all_subjects_merged() -> Dict[str, Any]:
     """Return all built-in course subjects merged with any admin-created custom subjects."""
     cfg = load_admin_config()
-    merged = {k: dict(v) for k, v in UPSC_SUBJECTS.items()}
+    deleted_subjects = set(cfg.get("deleted_subjects") or [])
+    merged = {k: dict(v) for k, v in UPSC_SUBJECTS.items() if k not in deleted_subjects}
     for cinfo in EXAM_SERIES_REGISTRY.values():
         for sid, sinfo in (cinfo.get("subjects") or {}).items():
-            if sid not in merged:
+            if sid not in merged and sid not in deleted_subjects:
                 merged[sid] = dict(sinfo)
     custom_subjects = cfg.get("custom_subjects") or {}
     for sid, sinfo in custom_subjects.items():
-        merged[sid] = dict(sinfo)
+        if sid not in deleted_subjects:
+            merged[sid] = dict(sinfo)
     return merged
 
 
@@ -94,12 +97,15 @@ def get_all_courses_merged() -> Dict[str, Any]:
     cfg = load_admin_config()
     courses_cfg = cfg.get("courses_config") or {}
     deleted_courses = set(cfg.get("deleted_courses") or [])
+    deleted_subjects = set(cfg.get("deleted_subjects") or [])
     all_subjects = get_all_subjects_merged()
     custom_subjects = cfg.get("custom_subjects") or {}
 
     def _subjects_for_course(cid: str, base_subjects: Dict[str, Any]) -> Dict[str, Any]:
-        subj_map = {k: dict(v) for k, v in base_subjects.items()}
+        subj_map = {k: dict(v) for k, v in base_subjects.items() if k not in deleted_subjects}
         for sid, sinfo in custom_subjects.items():
+            if sid in deleted_subjects:
+                continue
             target_cid = sinfo.get("course_id")
             if not target_cid or target_cid == cid:
                 subj_map[sid] = dict(sinfo)

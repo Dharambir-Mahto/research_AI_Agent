@@ -9,11 +9,11 @@ def evaluate_test_session(session: TestSession) -> Dict[str, Any]:
     """
     Evaluate user's answers against the hidden correct answers in the session.
     """
-    total_q = len(session.questions)
+    generated_q = len(session.questions)
+    total_q = max(generated_q, int(getattr(session, "total_questions", 0) or 0))
     attempted = 0
     correct = 0
     incorrect = 0
-    unattempted = 0
 
     topic_stats = {}
     review_list = []
@@ -39,8 +39,6 @@ def evaluate_test_session(session: TestSession) -> Dict[str, Any]:
             else:
                 incorrect += 1
                 topic_stats[topic]["incorrect"] += 1
-        else:
-            unattempted += 1
 
         review_item = {
             "question_index": i,
@@ -54,27 +52,41 @@ def evaluate_test_session(session: TestSession) -> Dict[str, Any]:
             "explanation": q.explanation,
             "topic": q.topic,
             "difficulty": q.difficulty,
+            "subject": getattr(q, "subject", None) or session.subject,
+            "subject_name": getattr(q, "subject_name", None),
             "source_references": q.source_references,
             "pyq_pattern": q.pyq_pattern_used
         }
         review_list.append(review_item)
 
-    # UPSC CSE Prelims Standard Marking from Admin Configuration
-    from test_series.admin_config import load_admin_config
+    unattempted = max(0, total_q - attempted)
+
+    # Resolve Marking Scheme for the selected course (fallback to Admin Config)
+    from test_series.admin_config import load_admin_config, get_all_courses_merged
     cfg = load_admin_config()
     mark_correct = float(cfg.get("upsc_marks_per_correct", 2.0))
     mark_negative = float(cfg.get("upsc_negative_penalty", 0.66))
     pass_pct = float(cfg.get("passing_percentage", 60.0))
+
+    exam_name = getattr(session, "exam", "UPSC") or "UPSC"
+    courses = get_all_courses_merged()
+    for cid, cinfo in courses.items():
+        if exam_name in (cid, cinfo.get("short_name"), cinfo.get("name")):
+            if "marks_per_correct" in cinfo:
+                mark_correct = float(cinfo["marks_per_correct"])
+            if "negative_penalty" in cinfo:
+                mark_negative = float(cinfo["negative_penalty"])
+            break
 
     raw_upsc_score = round((correct * mark_correct) - (incorrect * mark_negative), 2)
     max_marks = round(total_q * mark_correct, 2)
     accuracy = round((correct / max(attempted, 1)) * 100, 1) if attempted > 0 else 0.0
     percentage = round((correct / max(total_q, 1)) * 100, 1)
 
-    exam_name = getattr(session, "exam", "UPSC") or "UPSC"
-
     return {
         "exam": exam_name,
+        "is_mock_test": bool(getattr(session, "is_mock_test", False)),
+        "duration_minutes": getattr(session, "duration_minutes", None),
         "total_questions": total_q,
         "attempted_questions": attempted,
         "correct_answers": correct,
