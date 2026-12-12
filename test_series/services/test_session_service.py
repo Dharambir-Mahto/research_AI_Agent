@@ -11,8 +11,9 @@ from typing import Dict, Any, Optional
 
 from test_series.models import TestSession, MCQQuestion, UPSC_SUBJECTS
 from test_series.admin_config import get_all_subjects_merged, get_all_courses_merged
-from test_series.services.mcq_generation_service import generate_upsc_mcq
+from test_series.services.mcq_generation_service import generate_upsc_mcq, MissingPYQDataError
 from test_series.services.evaluation_service import evaluate_test_session
+from test_series.services.vector_store_service import get_subject_stats
 
 SESSIONS_FILE = Path(__file__).resolve().parent.parent / "sessions.json"
 
@@ -217,11 +218,32 @@ async def start_mock_test_session(
         course = next(iter(courses.values()), {})
         exam_id = course.get("id", "UPSC")
 
+    if course.get("requires_course_pyq_upload"):
+        short_label = course.get("short_name") or exam_id
+        raise MissingPYQDataError(
+            f"No PYQ PDFs are ingested for course '{short_label}'. "
+            "Please upload and ingest Previous Year Question (PYQ) PDFs in Admin -> PDF Ingestion first."
+        )
+
     course_subjects = course.get("subjects") or {}
     enabled_ids = [sid for sid in (course.get("enabled_subjects") or []) if sid in course_subjects]
     subject_ids = enabled_ids if enabled_ids else list(course_subjects.keys())
     if not subject_ids:
         subject_ids = list(UPSC_SUBJECTS.keys())
+
+    # Only include subjects that actually have ingested PYQs; fail fast if none do
+    stats_subjects = get_subject_stats().get("subjects", {})
+    pyq_ready_subjects = [
+        sid for sid in subject_ids
+        if stats_subjects.get(sid, {}).get("pyq_chunks", 0) > 0
+    ]
+    if not pyq_ready_subjects:
+        short_label = course.get("short_name") or exam_id
+        raise MissingPYQDataError(
+            f"No PYQ PDFs are ingested for course '{short_label}'. "
+            "Please upload and ingest Previous Year Question (PYQ) PDFs in Admin -> PDF Ingestion first."
+        )
+    subject_ids = pyq_ready_subjects
 
     all_subjects_map = get_all_subjects_merged()
     mix_info = compute_mock_difficulty_mix(duration_minutes, total_questions)
@@ -238,7 +260,7 @@ async def start_mock_test_session(
     diff_pool = diff_pool[:total_questions]
     random.shuffle(diff_pool)
 
-    # Build balanced + randomized subject/topic plan across all subjects of the course
+    # Build balanced + randomized subject/topic plan across PYQ-ready subjects of the course
     subject_pool = []
     while len(subject_pool) < total_questions:
         shuffled_sids = list(subject_ids)
@@ -247,17 +269,22 @@ async def start_mock_test_session(
     subject_pool = subject_pool[:total_questions]
     random.shuffle(subject_pool)
 
+    # Per-subject pattern counter ensures every subject rotates evenly across its own detected PYQ patterns
+    subject_occurrence: Dict[str, int] = {}
     mock_plan = []
     for idx in range(total_questions):
         sid = subject_pool[idx]
         sinfo = course_subjects.get(sid) or all_subjects_map.get(sid) or {}
         topics = list(sinfo.get("topics") or [sid.replace("_", " ")])
         chosen_topic = random.choice(topics)
+        subj_q_index = subject_occurrence.get(sid, 0)
+        subject_occurrence[sid] = subj_q_index + 1
         mock_plan.append({
             "subject": sid,
             "subject_name": sinfo.get("display_name", sid.replace("_", " ")),
             "topic": chosen_topic,
             "difficulty": diff_pool[idx],
+            "subject_q_index": subj_q_index,
         })
 
     short_name = course.get("short_name") or exam_id
@@ -286,7 +313,7 @@ async def start_mock_test_session(
         topic=first_slot["topic"],
         difficulty=first_slot["difficulty"],
         previous_questions=[],
-        q_index=0,
+        q_index=first_slot.get("subject_q_index", 0),
     )
     q1.subject = first_slot["subject"]
     q1.subject_name = first_slot["subject_name"]
@@ -352,19 +379,21 @@ async def get_or_generate_question(session_id: str, q_index: int) -> Dict[str, A
             target_topic = slot["topic"]
             target_difficulty = slot["difficulty"]
             target_subject_name = slot.get("subject_name")
+            pattern_q_idx = slot.get("subject_q_index", curr_idx)
         else:
             topics = session.topic_order if getattr(session, "topic_order", None) else [session.topic or session.subject.replace("_", " ")]
             target_subject = session.subject
             target_topic = session.topic if session.topic else topics[curr_idx % len(topics)]
             target_difficulty = session.difficulty
             target_subject_name = None
+            pattern_q_idx = curr_idx
 
         new_q = await generate_upsc_mcq(
             subject=target_subject,
             topic=target_topic,
             difficulty=target_difficulty,
             previous_questions=prev_stems,
-            q_index=curr_idx
+            q_index=pattern_q_idx
         )
         new_q.subject = target_subject
         if target_subject_name:
@@ -496,4 +525,18 @@ def get_all_sessions_summary(user_id: Optional[str] = None) -> list:
         })
     summary.sort(key=lambda x: x.get("created_at") or "", reverse=True)
     return summary
+
+
+def delete_sessions_for_user(user_id: str) -> int:
+    """Delete all test sessions belonging to a specific user_id."""
+    if not user_id:
+        return 0
+    _load_sessions_from_disk()
+    to_remove = [sid for sid, sess in _active_sessions.items() if sess.user_id == user_id]
+    if not to_remove:
+        return 0
+    for sid in to_remove:
+        _active_sessions.pop(sid, None)
+    _save_sessions_to_disk()
+    return len(to_remove)
 

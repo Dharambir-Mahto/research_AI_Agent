@@ -12,9 +12,73 @@ from typing import List, Dict, Any, Optional
 from test_series.models import MCQQuestion, UPSC_SUBJECTS
 from test_series.admin_config import get_all_subjects_merged
 from test_series.services.retrieval_service import retrieve_context_for_subject
-from test_series.services.pyq_analysis_service import extract_pyq_patterns_for_subject
+from test_series.services.pyq_analysis_service import (
+    extract_pyq_patterns_for_subject,
+    select_target_pattern_for_question,
+)
 
 logger = logging.getLogger(__name__)
+
+
+class MissingPYQDataError(ValueError):
+    """Raised when a subject has no ingested PYQ data in the vector store."""
+
+
+def _extract_response_text(response: Any) -> str:
+    """Normalize LangChain/Gemini response content (str or list of content blocks) to plain text."""
+    raw = response.content if hasattr(response, "content") else response
+    if isinstance(raw, str):
+        return raw.strip()
+    if isinstance(raw, list):
+        parts: List[str] = []
+        for item in raw:
+            if isinstance(item, str):
+                parts.append(item)
+            elif isinstance(item, dict):
+                text_val = item.get("text") or item.get("content")
+                if text_val:
+                    parts.append(str(text_val))
+            elif hasattr(item, "text") and item.text:
+                parts.append(str(item.text))
+        return "\n".join(parts).strip()
+    return str(raw).strip()
+
+
+def _parse_json_from_llm_text(text: str) -> Optional[Dict[str, Any]]:
+    """Extract and parse the first valid JSON object from an LLM text response."""
+    if not text:
+        return None
+    clean = text.strip()
+    if clean.startswith("```"):
+        clean = re.sub(r"^```(?:json)?\s*", "", clean)
+        clean = re.sub(r"\s*```$", "", clean).strip()
+
+    try:
+        parsed = json.loads(clean)
+        if isinstance(parsed, dict):
+            return parsed
+    except Exception:
+        pass
+
+    start_idx = clean.find("{")
+    if start_idx != -1:
+        decoder = json.JSONDecoder()
+        try:
+            parsed, _ = decoder.raw_decode(clean[start_idx:])
+            if isinstance(parsed, dict):
+                return parsed
+        except Exception:
+            pass
+
+    match = re.search(r"\{[\s\S]*\}", clean)
+    if match:
+        try:
+            parsed = json.loads(match.group(0))
+            if isinstance(parsed, dict):
+                return parsed
+        except Exception:
+            return None
+    return None
 
 
 def build_generation_prompt(
@@ -24,9 +88,10 @@ def build_generation_prompt(
     context_chunks: List[Dict[str, Any]],
     pyq_guide: Dict[str, Any],
     previous_questions: List[str],
-    q_index: int
+    q_index: int,
+    target_pattern: Optional[Dict[str, Any]] = None,
 ) -> str:
-    """Build the prompt for Gemini LLM to generate an authentic UPSC Prelims MCQ."""
+    """Build the prompt for Gemini LLM to generate an authentic UPSC Prelims MCQ conditioned on learned PYQ patterns."""
     context_text = ""
     for i, c in enumerate(context_chunks):
         doc = c.get("document_name", "Study Material")
@@ -35,9 +100,39 @@ def build_generation_prompt(
 
     prev_q_str = "\n".join([f"- {q}" for q in previous_questions[-5:]]) if previous_questions else "None (First Question)"
 
+    if target_pattern is None:
+        target_pattern = select_target_pattern_for_question(pyq_guide, q_index=q_index)
+    if target_pattern is None:
+        raise MissingPYQDataError(
+            pyq_guide.get("pyq_missing_warning")
+            or f"No PYQs ingested for subject '{subject}'. Upload and ingest PYQs in Admin -> PDF Ingestion first."
+        )
+
+    pattern_type = target_pattern["type"]
+    pattern_label = target_pattern.get("label", pattern_type)
+    stem_template = target_pattern.get("stem_template", "")
+    option_format = target_pattern.get("option_format", [])
+
+    detected_counts = pyq_guide.get("pattern_counts") or {}
+    detected_summary = ", ".join(f"{k}: {v}" for k, v in detected_counts.items())
+
+    matched_examples = target_pattern.get("matching_examples") or []
     pyq_samples = ""
-    for sample in pyq_guide.get("sample_pyq_excerpts", []):
-        pyq_samples += f"Example Pattern:\n{sample.get('text', '')}\n"
+    if matched_examples:
+        for idx, ex in enumerate(matched_examples, 1):
+            pyq_samples += (
+                f"PYQ Example {idx} [Detected Pattern: {ex.get('pattern_type')} | Source: {ex.get('document', 'PYQ')}]:\n"
+                f"{ex.get('text', '')}\n\n"
+            )
+    else:
+        for idx, sample in enumerate(pyq_guide.get("sample_pyq_excerpts", []), 1):
+            pyq_samples += f"PYQ Example {idx} ({sample.get('document', 'PYQ')}):\n{sample.get('text', '')}\n\n"
+
+    if not pyq_samples:
+        pyq_samples = "No subject-specific PYQ excerpts available; follow standard UPSC Prelims template."
+
+    guidelines = pyq_guide.get("style_guidelines") or []
+    guidelines_str = "\n".join(f"- {g}" for g in guidelines) if guidelines else "- Use formal UPSC Prelims phrasing."
 
     entropy_salt = random.randint(10000, 999999)
 
@@ -51,22 +146,30 @@ GENERATION SEED: {entropy_salt}
 STUDY MATERIAL CONTEXT (RAG Retrieved):
 {context_text}
 
-UPSC PYQ PATTERN INSIGHTS:
+LEARNED PYQ PATTERN ANALYSIS (Extracted from Previous Year Question PDFs):
+- Detected PYQ Patterns in this Subject: {detected_summary}
+- TARGET PATTERN TO REPLICATE FOR THIS QUESTION: {pattern_type} ({pattern_label})
+- Target Stem Structure:
+{stem_template}
+- Target Option Style: {json.dumps(option_format)}
+- Style Guidelines:
+{guidelines_str}
+
+ACTUAL RETRIEVED PYQ EXAMPLES TO EMULATE:
 {pyq_samples}
 
 CRITICAL UPSC EXAM GUIDELINES:
-1. Replicate genuine UPSC Prelims style:
-   - Prefer statement-based questions ("With reference to...", "Consider the following statements: 1. ... 2. ... Which of the statements given above is/are correct?").
+1. Replicate the exact structural style and option framing of the TARGET PATTERN ({pattern_type}) learned from the PYQs above:
+   - Keep formal, neutral UPSC Prelims phrasing matching the retrieved PYQ examples.
    - Distractors must be plausible, subtle, and test conceptual depth rather than superficial trivia.
-   - Avoid trivial factual or one-liner questions.
-2. The question MUST be grounded in the provided Study Material Context.
-3. STRICT DEDUPLICATION: Do NOT generate questions similar to previously generated ones:
+   - Ensure the question and explanation are 100% self-contained, factually accurate, and grounded in the Study Material Context.
+2. STRICT DEDUPLICATION: Do NOT generate questions similar to previously generated ones:
 {prev_q_str}
 
 OUTPUT FORMAT:
 Return ONLY a valid, raw JSON object matching the exact schema below. No markdown fences, no explanatory prefix.
 {{
-  "question": "Question stem text here...",
+  "question": "Question stem text following the target PYQ pattern...",
   "options": {{
     "A": "Option A text",
     "B": "Option B text",
@@ -77,7 +180,7 @@ Return ONLY a valid, raw JSON object matching the exact schema below. No markdow
   "explanation": "Detailed explanation explaining why the correct option is right and other options/statements are incorrect based on the study material.",
   "topic": "{topic}",
   "difficulty": "{difficulty}",
-  "pyq_pattern_used": "UPSC Statement Based Multi-Statement"
+  "pyq_pattern_used": "{pattern_type}"
 }}
 """
     return prompt
@@ -133,19 +236,25 @@ def extract_clean_propositions(context_chunks: List[Dict[str, Any]], subject: st
         doc = c.get("document_name", "study_material.pdf")
         page = c.get("page_number", 1)
         text = c.get("text", "")
-        raw_parts = re.split(r'\.\s+|\n+', text)
+        # Normalize single newlines inside sentences into spaces while keeping paragraph breaks
+        normalized = re.sub(r"(?<!\n)\n(?!\n)", " ", text)
+        raw_parts = re.split(r"(?<=[.!?])\s+|\n+", normalized)
         for part in raw_parts:
             s = part.strip()
             # Clean leading bullet markers or numbers
-            s = re.sub(r'^(?:\d+\.|\*|-|[A-D]\))\s*', '', s).strip()
+            s = re.sub(r"^(?:\d+\.|\*|-|[A-D]\))\s*", "", s).strip()
             # Remove trailing period if present
-            s = re.sub(r'\.+$', '', s).strip()
+            s = re.sub(r"\.+$", "", s).strip()
 
             if len(s) < 40 or len(s) > 280:
                 continue
 
+            # Reject incomplete trailing fragments (e.g., ending with "and", "of", "the", ",")
+            if re.search(r"(?:,|\b(?:and|or|of|the|in|to|for|with|by|a|an))$", s, re.IGNORECASE):
+                continue
+
             # Header / section filters
-            if re.match(r'^(UPSC|Module|Chapter|Table of|Official|Question|Q:|Section|Paper\s*-\s*I)', s, re.IGNORECASE):
+            if re.match(r"^(UPSC|Module|Chapter|Table of|Official|Question|Q:|Section|Paper\s*-\s*I)", s, re.IGNORECASE):
                 continue
 
             lowered = s.lower()
@@ -183,17 +292,31 @@ def extract_clean_propositions(context_chunks: List[Dict[str, Any]], subject: st
     return propositions
 
 
+_PATTERN_TO_FALLBACK_ARCHETYPE = {
+    "Statement_Based_2": "2_statements",
+    "Statement_Based_Multi": "3_statements",
+    "Cause_and_Consequence": "3_statements",
+    "Pair_Matching": "pair_matching",
+    "Negative_Statement": "incorrect_statement",
+    "Conceptual_Direct": "conceptual_best_fit",
+    "Chronological_Sequence": "3_statements",
+    "Assertion_Reason": "assertion_reason",
+}
+
+
 def synthesize_rag_fallback_mcq(
     subject: str,
     topic: str,
     difficulty: str,
     context_chunks: List[Dict[str, Any]],
     q_index: int,
-    previous_questions: Optional[List[str]] = None
+    previous_questions: Optional[List[str]] = None,
+    pyq_guide: Optional[Dict[str, Any]] = None,
+    target_pattern: Optional[Dict[str, Any]] = None,
 ) -> MCQQuestion:
     """
-    Intelligent, diverse, and randomized RAG question generator.
-    Guarantees non-repeating MCQs, varied UPSC question styles, and dynamic option distribution (A/B/C/D).
+    Intelligent, diverse, and pattern-conditioned RAG fallback generator.
+    Respects the subject's detected PYQ patterns when pyq_guide/target_pattern are supplied.
     """
     previous_questions = previous_questions or []
     subj_info = get_all_subjects_merged().get(subject, {})
@@ -220,10 +343,14 @@ def synthesize_rag_fallback_mcq(
     doc_1 = p1["document"]
     p_1 = p1["page"]
 
-    # Choose question style archetype (6 distinct UPSC styles)
+    # Choose question style conditioned on the learned PYQ pattern when available
     archetypes = ["2_statements", "3_statements", "pair_matching", "incorrect_statement", "conceptual_best_fit", "assertion_reason"]
-    # Jitter archetype selection using q_index and randomness
-    chosen_archetype = random.choice(archetypes)
+    if target_pattern is None and pyq_guide:
+        target_pattern = select_target_pattern_for_question(pyq_guide, q_index=q_index)
+    if target_pattern and target_pattern.get("type") in _PATTERN_TO_FALLBACK_ARCHETYPE:
+        chosen_archetype = _PATTERN_TO_FALLBACK_ARCHETYPE[target_pattern["type"]]
+    else:
+        chosen_archetype = random.choice(archetypes)
 
     if chosen_archetype == "2_statements":
         # Randomize which statements are correct (Options A, B, C, D equally likely)
@@ -411,10 +538,16 @@ async def generate_upsc_mcq(
         top_k=4
     )
 
-    # 2. Extract PYQ pattern guidelines
-    pyq_guide = extract_pyq_patterns_for_subject(subject)
+    # 2. Extract dynamic PYQ pattern guidelines (require ingested PYQs; never silently default to UPSC patterns)
+    pyq_guide = extract_pyq_patterns_for_subject(subject, topic=topic)
+    target_pattern = select_target_pattern_for_question(pyq_guide, q_index=q_index)
+    if not pyq_guide.get("has_pyq_data") or not target_pattern:
+        raise MissingPYQDataError(
+            pyq_guide.get("pyq_missing_warning")
+            or f"No PYQ PDFs are ingested for subject '{subject}'. Please upload and ingest PYQs in Admin -> PDF Ingestion first."
+        )
 
-    # 3. Build Prompt
+    # 3. Build Pattern-Conditioned Prompt
     prompt = build_generation_prompt(
         subject=subject,
         topic=topic,
@@ -422,28 +555,31 @@ async def generate_upsc_mcq(
         context_chunks=context_chunks,
         pyq_guide=pyq_guide,
         previous_questions=previous_questions,
-        q_index=q_index
+        q_index=q_index,
+        target_pattern=target_pattern,
     )
 
-    # 4. Try LLM Generation
+    # 4. Try Live LLM Generation (with 1 retry if response JSON is malformed/empty)
     validated = None
     try:
         from main_agent import llm
-        response = await asyncio.wait_for(llm.ainvoke(prompt), timeout=7.0)
-        content = response.content if hasattr(response, "content") else str(response)
-
-        # Parse JSON
-        clean_json_str = content.strip()
-        if clean_json_str.startswith("```"):
-            clean_json_str = re.sub(r'^```(?:json)?\s*', '', clean_json_str)
-            clean_json_str = re.sub(r'\s*```$', '', clean_json_str)
-
-        match = re.search(r'\{[\s\S]*\}', clean_json_str)
-        if match:
-            parsed = json.loads(match.group(0))
-            validated = validate_mcq_payload(parsed, default_topic=topic, difficulty=difficulty)
+        for attempt in range(2):
+            response = await asyncio.wait_for(llm.ainvoke(prompt), timeout=35.0)
+            content = _extract_response_text(response)
+            parsed = _parse_json_from_llm_text(content)
+            if parsed:
+                validated = validate_mcq_payload(parsed, default_topic=topic, difficulty=difficulty)
+                if validated:
+                    break
+            if attempt == 0:
+                logger.warning("LLM response did not yield a valid MCQ JSON object; retrying once.")
+            else:
+                logger.warning(
+                    "LLM response did not contain a valid JSON MCQ object (snippet=%r); using RAG synthesis fallback.",
+                    content[:160],
+                )
     except Exception as e:
-        logger.warning(f"LLM MCQ generation unavailable ({e}), using RAG synthesis fallback.")
+        logger.warning(f"LLM MCQ generation unavailable ({type(e).__name__}: {e!r}), using RAG synthesis fallback.")
         validated = None
 
     if validated:
@@ -464,15 +600,17 @@ async def generate_upsc_mcq(
             topic=validated["topic"],
             difficulty=validated["difficulty"],
             source_references=sources,
-            pyq_pattern_used=validated.get("pyq_pattern_used", "UPSC Statement Based")
+            pyq_pattern_used=validated.get("pyq_pattern_used") or target_pattern.get("type", "Statement_Based_Multi"),
         )
 
-    # 5. Intelligent Fallback RAG Synthesis with randomized pattern & option distribution
+    # 5. Pattern-Conditioned Fallback RAG Synthesis
     return synthesize_rag_fallback_mcq(
         subject=subject,
         topic=topic,
         difficulty=difficulty,
         context_chunks=context_chunks,
         q_index=q_index,
-        previous_questions=previous_questions
+        previous_questions=previous_questions,
+        pyq_guide=pyq_guide,
+        target_pattern=target_pattern,
     )

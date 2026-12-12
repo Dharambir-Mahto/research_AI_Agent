@@ -12,6 +12,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import smtplib
 import time
 import uuid
@@ -467,3 +468,71 @@ def delete_candidate_pdf(candidate_id: str, filename: str) -> bool:
         return False
     target.unlink()
     return True
+
+
+def _count_candidate_pdfs_no_create(candidate_id: str) -> int:
+    safe_id = re.sub(r"[^a-zA-Z0-9_\-]", "", candidate_id or "")
+    if not safe_id:
+        return 0
+    folder = CANDIDATE_UPLOADS_ROOT / safe_id
+    if not folder.is_dir():
+        return 0
+    return sum(1 for f in folder.glob("*.pdf") if f.is_file())
+
+
+def list_all_candidates() -> List[Dict[str, Any]]:
+    """Return all registered candidates (sanitized), sorted newest first."""
+    candidates = _load_candidates()
+    items: List[Dict[str, Any]] = []
+    for cand in candidates.values():
+        if not isinstance(cand, dict) or not cand.get("candidate_id"):
+            continue
+        sanitized = _sanitize_candidate(cand)
+        sanitized["pdf_count"] = _count_candidate_pdfs_no_create(sanitized["candidate_id"])
+        items.append(sanitized)
+    items.sort(key=lambda c: c.get("created_at") or "", reverse=True)
+    return items
+
+
+def delete_candidate_by_id(candidate_id: str) -> Dict[str, Any]:
+    """Delete a registered candidate account, pending OTP, and personal PDF directory."""
+    cid = (candidate_id or "").strip()
+    if not cid:
+        return {"status": "error", "message": "candidate_id is required."}
+
+    candidates = _load_candidates()
+    cand = candidates.get(cid)
+    if not cand:
+        return {"status": "error", "message": "Registered user not found."}
+
+    sanitized = _sanitize_candidate(cand)
+    del candidates[cid]
+    _save_candidates(candidates)
+
+    # Clean up any pending OTP for this email
+    email_norm = (cand.get("email") or "").strip().lower()
+    if email_norm:
+        otp_store = _load_otp_store()
+        if email_norm in otp_store:
+            del otp_store[email_norm]
+            _save_otp_store(otp_store)
+
+    # Remove personal candidate upload directory if present
+    removed_pdfs = 0
+    safe_id = re.sub(r"[^a-zA-Z0-9_\-]", "", cid)
+    if safe_id:
+        root_resolved = CANDIDATE_UPLOADS_ROOT.resolve()
+        folder = (CANDIDATE_UPLOADS_ROOT / safe_id).resolve()
+        try:
+            folder.relative_to(root_resolved)
+            if folder != root_resolved and folder.is_dir():
+                removed_pdfs = sum(1 for f in folder.rglob("*") if f.is_file())
+                shutil.rmtree(folder, ignore_errors=True)
+        except ValueError:
+            pass
+
+    return {
+        "status": "success",
+        "deleted_candidate": sanitized,
+        "removed_pdfs": removed_pdfs,
+    }

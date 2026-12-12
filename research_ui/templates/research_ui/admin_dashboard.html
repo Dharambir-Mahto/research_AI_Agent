@@ -172,6 +172,15 @@
         </div>
       </button>
 
+      <button type="button" onclick="navigateSection('users')" id="navBtn-users" class="drawer-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer text-left">
+        <span class="text-base">👥</span>
+        <div class="flex-1 min-w-0">
+          <div class="truncate">Registered Users</div>
+          <div class="text-[10px] opacity-75 font-normal truncate">Manage &amp; delete user accounts</div>
+        </div>
+        <span id="drawerUsersCountBadge" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-500/15 text-rose-500">{{ registered_users_count|default:"0" }}</span>
+      </button>
+
       <div class="pt-4 mt-4 border-t border-gray-200/80 dark:border-white/[0.06]">
         <div class="px-3 pb-1.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-gray-400">Quick Links</div>
         <a href="{% url 'research_ui:test_series' %}" target="_blank" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.05] transition-colors">
@@ -281,7 +290,7 @@
         </div>
 
         <!-- Quick Navigation Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           <button onclick="navigateSection('courses')" class="p-5 rounded-2xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] hover:border-indigo-500/50 text-left transition-all cursor-pointer group">
             <div class="text-2xl mb-2">🎓</div>
             <div class="font-display font-bold text-sm text-gray-900 dark:text-white group-hover:text-indigo-500">Courses &amp; Subjects</div>
@@ -304,6 +313,12 @@
             <div class="text-2xl mb-2">📈</div>
             <div class="font-display font-bold text-sm text-gray-900 dark:text-white group-hover:text-indigo-500">Candidate Sessions</div>
             <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Inspect test attempts, scores &amp; accuracy logs.</p>
+          </button>
+
+          <button onclick="navigateSection('users')" class="p-5 rounded-2xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] hover:border-rose-500/50 text-left transition-all cursor-pointer group">
+            <div class="text-2xl mb-2">👥</div>
+            <div class="font-display font-bold text-sm text-gray-900 dark:text-white group-hover:text-rose-500">Registered Users</div>
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">View registered candidates and delete accounts.</p>
           </button>
         </div>
       </section>
@@ -329,6 +344,22 @@
             </button>
             <button type="button" onclick="saveCoursesVisibility()" id="saveCoursesBtn" class="px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition-all cursor-pointer">
               Save &amp; Publish Changes
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic PYQ Missing Alert Banner -->
+        <div id="coursesPyqAlertBanner" class="hidden p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <span class="text-lg shrink-0">⚠️</span>
+            <div>
+              <div id="coursesPyqAlertTitle" class="font-display font-bold text-xs text-amber-700 dark:text-amber-300">PYQ Not Ingested</div>
+              <p id="coursesPyqAlertBody" class="text-xs text-amber-700/90 dark:text-amber-200/90 mt-0.5"></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="coursesPyqAlertCtaBtn" onclick="goToPyqIngestionForCourse(selectedCourseId)" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 text-xs font-bold transition-colors cursor-pointer">
+              Upload PYQ PDF &rarr;
             </button>
           </div>
         </div>
@@ -873,6 +904,83 @@
         </div>
       </section>
 
+      <!-- =========================================================
+           PAGE 8: REGISTERED USERS & USER DELETION
+           ========================================================= -->
+      <section id="sectionPage-users" class="admin-section-page hidden space-y-6">
+        <!-- Summary KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="p-5 rounded-2xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-xs">
+            <div class="text-xs text-gray-500 dark:text-gray-400">Total Registered Users</div>
+            <div id="usersTotalCount" class="text-2xl font-bold font-display text-indigo-600 dark:text-indigo-400 mt-1">{{ registered_users_count|default:"0" }}</div>
+            <div class="text-[11px] text-gray-400 mt-1">Active Candidate Accounts</div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-xs">
+            <div class="text-xs text-gray-500 dark:text-gray-400">Email Accounts</div>
+            <div id="usersEmailCount" class="text-2xl font-bold font-display text-cyan-600 dark:text-cyan-400 mt-1">0</div>
+            <div class="text-[11px] text-gray-400 mt-1">Registered via Email / OTP</div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-xs">
+            <div class="text-xs text-gray-500 dark:text-gray-400">Gmail / Google Accounts</div>
+            <div id="usersGmailCount" class="text-2xl font-bold font-display text-emerald-600 dark:text-emerald-400 mt-1">0</div>
+            <div class="text-[11px] text-gray-400 mt-1">Registered via Google / Gmail</div>
+          </div>
+        </div>
+
+        <!-- Registered Users Directory Table -->
+        <div class="p-6 rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200/90 dark:border-white/[0.08] shadow-sm space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display font-bold text-base text-gray-900 dark:text-white flex items-center gap-2">
+                <span>👥</span>
+                <span>Registered Users Directory</span>
+              </h3>
+              <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                Inspect registered candidates and delete user accounts along with their personal PDFs, test sessions, and contest entries.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <input
+                type="text"
+                id="usersSearchInput"
+                oninput="renderAdminUsersFiltered()"
+                placeholder="Search name, email or ID..."
+                class="px-3.5 py-1.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-xs text-gray-900 dark:text-white focus:outline-none focus:border-indigo-500 w-52"
+              />
+              <select id="usersProviderFilter" onchange="renderAdminUsersFiltered()" class="px-3 py-1.5 rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200 dark:border-white/[0.08] text-xs text-gray-900 dark:text-white">
+                <option value="all">All Providers</option>
+                <option value="email">Email</option>
+                <option value="gmail">Gmail / Google</option>
+              </select>
+              <button type="button" onclick="loadAdminUsers()" class="px-3.5 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-semibold cursor-pointer">
+                Refresh
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-gray-50 dark:bg-white/[0.02] text-gray-500 dark:text-gray-400 border-b border-gray-100 dark:border-white/[0.06]">
+                <tr>
+                  <th class="py-2.5 px-3">User</th>
+                  <th class="py-2.5 px-3">Email</th>
+                  <th class="py-2.5 px-3">Auth Method</th>
+                  <th class="py-2.5 px-3">Candidate ID</th>
+                  <th class="py-2.5 px-3">Activity</th>
+                  <th class="py-2.5 px-3">Registered</th>
+                  <th class="py-2.5 px-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersTableBody" class="divide-y divide-gray-100 dark:divide-white/[0.04]">
+                <tr><td colspan="7" class="text-center py-8 text-gray-400">Loading registered users...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -990,6 +1098,36 @@
     </div>
   </div>
 
+  <!-- MODAL: DELETE USER CONFIRMATION -->
+  <div id="deleteUserModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden flex items-center justify-center p-4" onclick="if (event.target === this) closeDeleteUserModal()">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200 dark:border-white/[0.08] p-6 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-500 shrink-0">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-base text-gray-900 dark:text-white">Delete Registered User</h3>
+            <p class="text-[11px] text-gray-500 dark:text-gray-400">This action cannot be undone</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeDeleteUserModal()" class="text-gray-400 hover:text-gray-600 dark:hover:text-white cursor-pointer text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-3.5 rounded-2xl bg-rose-500/5 border border-rose-500/20 space-y-1 text-xs">
+        <div id="deleteUserTargetName" class="font-bold text-gray-900 dark:text-white"></div>
+        <div id="deleteUserTargetEmail" class="text-gray-600 dark:text-gray-300"></div>
+        <div id="deleteUserTargetId" class="font-mono text-[11px] text-gray-400"></div>
+      </div>
+      <p class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
+        Are you sure you want to permanently delete this registered user? Their account, personal uploaded PDFs, test sessions, and weekly contest attempts will be removed.
+      </p>
+      <div class="flex justify-end gap-2 pt-1 text-xs">
+        <button type="button" onclick="closeDeleteUserModal()" class="px-4 py-2 rounded-xl bg-gray-100 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/[0.1] text-gray-700 dark:text-gray-300 font-semibold cursor-pointer transition-colors">Cancel</button>
+        <button type="button" id="confirmDeleteUserBtn" onclick="confirmDeleteUser()" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold cursor-pointer transition-colors">Delete User</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: ADD NEW SUBJECT -->
   <div id="addSubjectModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
     <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#16181d] border border-gray-200 dark:border-white/[0.08] p-6 space-y-4 shadow-2xl">
@@ -1055,6 +1193,10 @@
       'advertisements': {
         title: 'Institute & College Advertisements',
         subtitle: 'Manage admission banners, popup ads, and enquiry redirect links'
+      },
+      'users': {
+        title: 'Registered Users Management',
+        subtitle: 'View registered candidate accounts and remove users when needed'
       }
     };
 
@@ -1128,6 +1270,8 @@
         loadWeeklyContestsAdmin();
       } else if (sectionId === 'advertisements') {
         loadAdminAds();
+      } else if (sectionId === 'users') {
+        loadAdminUsers();
       }
     };
 
@@ -1371,6 +1515,9 @@
 
       adminCourses.forEach(c => {
         const subCount = (c.enabled_subjects || []).length;
+        const pyqMissingBadge = !c.has_pyq_ingested
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300 shrink-0">⚠️ No PYQ</span>`
+          : '';
         const card = document.createElement('div');
         card.className = `p-4 rounded-2xl border transition-all ${
           c.enabled
@@ -1386,16 +1533,67 @@
                 <div class="text-[11px] text-gray-500 dark:text-gray-400">${subCount} / ${getCourseSubjects(c).length} subjects enabled</div>
               </div>
             </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
-              c.enabled ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-gray-200 dark:bg-white/[0.08] text-gray-600 dark:text-gray-400'
-            }">
-              ${c.enabled ? 'LIVE' : 'HIDDEN'}
-            </span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${pyqMissingBadge}
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                c.enabled ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' : 'bg-gray-200 dark:bg-white/[0.08] text-gray-600 dark:text-gray-400'
+              }">
+                ${c.enabled ? 'LIVE' : 'HIDDEN'}
+              </span>
+            </div>
           </div>
         `;
         grid.appendChild(card);
       });
     }
+
+    function updateCoursesPyqAlertBanner(customOverrideMsg = null) {
+      const banner = document.getElementById('coursesPyqAlertBanner');
+      const titleEl = document.getElementById('coursesPyqAlertTitle');
+      const bodyEl = document.getElementById('coursesPyqAlertBody');
+      if (!banner || !titleEl || !bodyEl) return;
+
+      if (customOverrideMsg) {
+        titleEl.textContent = 'PYQ Ingestion Required';
+        bodyEl.textContent = customOverrideMsg;
+        banner.classList.remove('hidden');
+        return;
+      }
+
+      const course = adminCourses.find(c => c.id === selectedCourseId);
+      if (course) {
+        const missing = course.missing_pyq_subjects || [];
+        if (course.requires_course_pyq_upload || !course.has_pyq_ingested) {
+          titleEl.textContent = `PYQs Not Ingested for "${course.name}"`;
+          bodyEl.textContent = `No Previous Year Question (PYQ) PDFs have been ingested for "${course.name}" yet. Upload & ingest PYQs before publishing or generating tests.`;
+          banner.classList.remove('hidden');
+          return;
+        }
+        if (missing.length > 0) {
+          const names = missing.slice(0, 4).map(m => m.display_name).join(', ');
+          const extra = missing.length > 4 ? ` (+${missing.length - 4} more)` : '';
+          titleEl.textContent = `${missing.length} Subject(s) Missing PYQs in "${course.name}"`;
+          bodyEl.textContent = `PYQ PDFs are not ingested yet for: ${names}${extra}. Tests for those subjects require PYQ ingestion first.`;
+          banner.classList.remove('hidden');
+          return;
+        }
+      }
+
+      banner.classList.add('hidden');
+    }
+
+    window.goToPyqIngestionForCourse = function(courseId) {
+      navigateSection('pdf-ingestion');
+      setTimeout(() => {
+        const cSel = document.getElementById('uploadCourseSelect');
+        if (cSel && courseId && Array.from(cSel.options).some(o => o.value === courseId)) {
+          cSel.value = courseId;
+          onIngestionCourseChange();
+        }
+        const catSel = document.getElementById('uploadCategorySelect');
+        if (catSel) catSel.value = 'previous_year_questions';
+      }, 150);
+    };
 
     function renderCoursesList() {
       const container = document.getElementById('adminCoursesList');
@@ -1405,6 +1603,12 @@
       adminCourses.forEach(course => {
         const isSelected = course.id === selectedCourseId;
         const subCount = (course.enabled_subjects || []).length;
+        const missingCount = (course.missing_pyq_subjects || []).length;
+        const pyqBadge = (!course.has_pyq_ingested || course.requires_course_pyq_upload)
+          ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300">⚠️ No PYQ</span>`
+          : (missingCount > 0
+            ? `<span class="ml-1.5 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300">⚠️ ${missingCount} missing PYQ</span>`
+            : '');
 
         const row = document.createElement('div');
         row.className = `p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
@@ -1423,7 +1627,7 @@
           <div class="flex items-center gap-3 min-w-0">
             <span class="text-xl shrink-0">${course.icon}</span>
             <div class="min-w-0">
-              <div class="font-bold text-xs text-gray-900 dark:text-white truncate">${course.name}</div>
+              <div class="font-bold text-xs text-gray-900 dark:text-white truncate flex items-center">${escapeHtml(course.name)}${pyqBadge}</div>
               <div class="text-[11px] text-gray-500 dark:text-gray-400">${subCount} subjects enabled</div>
             </div>
           </div>
@@ -1474,6 +1678,10 @@
 
       courseSubjects.forEach(subj => {
         const isChecked = enabledSet.has(subj.id);
+        const pyqCount = subj.pyq_chunks || 0;
+        const pyqTag = pyqCount > 0
+          ? `<span class="text-emerald-500">${pyqCount} PYQ</span>`
+          : `<span class="text-amber-500 font-bold">⚠️ No PYQ</span>`;
         const card = document.createElement('label');
         card.className = `p-3.5 rounded-2xl border flex items-start gap-3 cursor-pointer transition-all ${
           isChecked
@@ -1488,7 +1696,7 @@
               <span class="truncate">${subj.display_name}</span>
             </div>
             <div class="text-[10px] text-gray-500 dark:text-gray-400 mt-1 font-mono">
-              ${(subj.topics || []).length} topics &middot; ${subj.total_chunks || 0} chunks
+              ${(subj.topics || []).length} topics &middot; ${subj.total_chunks || 0} chunks &middot; ${pyqTag}
             </div>
           </div>
           <button type="button" onclick="event.preventDefault(); event.stopPropagation(); openDeleteSubjectModal('${subj.id}')" title="Delete Subject" class="p-1.5 rounded-lg text-gray-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer shrink-0">
@@ -1497,6 +1705,7 @@
         `;
         matrix.appendChild(card);
       });
+      updateCoursesPyqAlertBanner();
     }
 
     window.toggleCourseEnabled = function(courseId, isEnabled) {
@@ -1672,7 +1881,12 @@
         });
         const data = await res.json();
         if (data.status === 'success') {
-          showToast('Courses & subjects visibility updated on Candidate Portal!');
+          if (data.pyq_warnings && data.pyq_warnings.length > 0) {
+            updateCoursesPyqAlertBanner(data.pyq_warnings.join(' '));
+            showToast(data.pyq_warnings[0], '⚠️');
+          } else {
+            showToast('Courses & subjects visibility updated on Candidate Portal!');
+          }
         } else {
           showToast(data.message || 'Save failed', '⚠️');
         }
@@ -1712,7 +1926,12 @@
           closeAddCourseModal();
           selectedCourseId = data.course_id;
           await loadCoursesAndSubjects();
-          showToast(`Course "${payload.name}" added!`);
+          if (data.pyq_alert) {
+            updateCoursesPyqAlertBanner(data.pyq_alert);
+            showToast(`Course "${payload.name}" added — ⚠️ PYQs not ingested yet!`, '⚠️');
+          } else {
+            showToast(`Course "${payload.name}" added!`);
+          }
         } else {
           alert(data.message || 'Failed to add course');
         }
@@ -1740,7 +1959,12 @@
         if (data.status === 'success') {
           closeAddSubjectModal();
           await loadCoursesAndSubjects();
-          showToast(`Subject "${payload.display_name}" added!`);
+          if (data.pyq_alert) {
+            updateCoursesPyqAlertBanner(data.pyq_alert);
+            showToast(`Subject "${payload.display_name}" added — ⚠️ PYQs not ingested yet!`, '⚠️');
+          } else {
+            showToast(`Subject "${payload.display_name}" added!`);
+          }
         } else {
           alert(data.message || 'Failed to add subject');
         }
@@ -1835,7 +2059,9 @@
       }
 
       const file = fileInput.files[0];
+      const courseId = document.getElementById('uploadCourseSelect')?.value || 'all';
       const formData = new FormData();
+      formData.append('course_id', courseId);
       formData.append('subject', subject);
       formData.append('category', category);
       formData.append('file', file);
@@ -2392,6 +2618,166 @@
         }
       } catch (e) {
         showToast('Network error', '❌');
+      }
+    };
+
+    // =========================================================
+    // REGISTERED USERS MANAGEMENT & DELETION
+    // =========================================================
+    let cachedAdminUsers = [];
+    let pendingDeleteUserId = null;
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    window.loadAdminUsers = async function() {
+      const tbody = document.getElementById('adminUsersTableBody');
+      if (tbody) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-gray-400">Loading registered users...</td></tr>';
+      }
+      try {
+        const res = await fetch('/api/test-series/admin/users/');
+        const data = await res.json();
+        if (data.status !== 'success') {
+          if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-rose-400">Failed to load registered users.</td></tr>';
+          return;
+        }
+        cachedAdminUsers = data.users || [];
+        updateUsersStats();
+        renderAdminUsersFiltered();
+      } catch (e) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-rose-400">Network error loading registered users.</td></tr>';
+      }
+    };
+
+    function updateUsersStats() {
+      const total = cachedAdminUsers.length;
+      const gmailCount = cachedAdminUsers.filter(u => (u.auth_provider || '').toLowerCase() === 'gmail').length;
+      const emailCount = total - gmailCount;
+
+      const totalEl = document.getElementById('usersTotalCount');
+      const emailEl = document.getElementById('usersEmailCount');
+      const gmailEl = document.getElementById('usersGmailCount');
+      const badgeEl = document.getElementById('drawerUsersCountBadge');
+
+      if (totalEl) totalEl.textContent = total;
+      if (emailEl) emailEl.textContent = emailCount;
+      if (gmailEl) gmailEl.textContent = gmailCount;
+      if (badgeEl) badgeEl.textContent = total;
+    }
+
+    window.renderAdminUsersFiltered = function() {
+      const tbody = document.getElementById('adminUsersTableBody');
+      if (!tbody) return;
+
+      const query = (document.getElementById('usersSearchInput')?.value || '').trim().toLowerCase();
+      const provider = document.getElementById('usersProviderFilter')?.value || 'all';
+
+      const filtered = cachedAdminUsers.filter(u => {
+        const prov = (u.auth_provider || 'email').toLowerCase();
+        if (provider !== 'all' && prov !== provider) return false;
+        if (!query) return true;
+        return (
+          (u.name || '').toLowerCase().includes(query) ||
+          (u.email || '').toLowerCase().includes(query) ||
+          (u.candidate_id || '').toLowerCase().includes(query)
+        );
+      });
+
+      tbody.innerHTML = '';
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-gray-400">No registered users found.</td></tr>';
+        return;
+      }
+
+      filtered.forEach(u => {
+        const prov = (u.auth_provider || 'email').toLowerCase();
+        const provBadge = prov === 'gmail'
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-500">Gmail / Google</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cyan-500/15 text-cyan-500">Email</span>';
+        const initials = (u.name || u.email || 'U').trim().charAt(0).toUpperCase();
+        const createdText = u.created_at ? u.created_at.slice(0, 16).replace('T', ' ') : '—';
+        const sessionsCount = u.sessions_count || 0;
+        const pdfCount = u.pdf_count || 0;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-3 px-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-500 font-bold flex items-center justify-center shrink-0">${escapeHtml(initials)}</div>
+              <span class="font-semibold text-gray-900 dark:text-white">${escapeHtml(u.name || 'Candidate')}</span>
+            </div>
+          </td>
+          <td class="py-3 px-3 text-gray-700 dark:text-gray-300">${escapeHtml(u.email || '')}</td>
+          <td class="py-3 px-3">${provBadge}</td>
+          <td class="py-3 px-3 font-mono text-[11px] text-gray-500 dark:text-gray-400">${escapeHtml(u.candidate_id)}</td>
+          <td class="py-3 px-3 font-mono text-[11px] text-gray-600 dark:text-gray-300">${sessionsCount} tests &middot; ${pdfCount} PDFs</td>
+          <td class="py-3 px-3 font-mono text-[10px] text-gray-400">${escapeHtml(createdText)}</td>
+          <td class="py-3 px-3 text-right">
+            <button type="button" onclick="openDeleteUserModal('${escapeHtml(u.candidate_id)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-[11px] font-semibold transition-colors cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              <span>Delete</span>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    };
+
+    window.openDeleteUserModal = function(candidateId) {
+      const user = cachedAdminUsers.find(u => u.candidate_id === candidateId);
+      if (!user) return;
+      pendingDeleteUserId = candidateId;
+      document.getElementById('deleteUserTargetName').textContent = user.name || 'Candidate';
+      document.getElementById('deleteUserTargetEmail').textContent = user.email || '';
+      document.getElementById('deleteUserTargetId').textContent = user.candidate_id;
+      document.getElementById('deleteUserModal')?.classList.remove('hidden');
+    };
+
+    window.closeDeleteUserModal = function() {
+      pendingDeleteUserId = null;
+      document.getElementById('deleteUserModal')?.classList.add('hidden');
+    };
+
+    window.confirmDeleteUser = async function() {
+      const candidateId = pendingDeleteUserId;
+      if (!candidateId) return;
+      const targetUser = cachedAdminUsers.find(u => u.candidate_id === candidateId);
+      const btn = document.getElementById('confirmDeleteUserBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Deleting...';
+      }
+
+      try {
+        const res = await fetch('/api/test-series/admin/users/delete/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ candidate_id: candidateId })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          cachedAdminUsers = cachedAdminUsers.filter(u => u.candidate_id !== candidateId);
+          closeDeleteUserModal();
+          updateUsersStats();
+          renderAdminUsersFiltered();
+          showToast(`Deleted user "${targetUser ? targetUser.email : candidateId}".`, '🗑️');
+        } else {
+          showToast(data.message || 'Failed to delete user.', '⚠️');
+        }
+      } catch (e) {
+        showToast('Network error while deleting user.', '⚠️');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Delete User';
+        }
       }
     };
 

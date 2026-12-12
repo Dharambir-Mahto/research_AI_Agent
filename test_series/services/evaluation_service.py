@@ -97,6 +97,8 @@ def evaluate_test_session(session: TestSession) -> Dict[str, Any]:
         "upsc_marks": raw_upsc_score,
         "exam_marks": raw_upsc_score,
         "max_marks": max_marks,
+        "marks_per_correct": mark_correct,
+        "negative_penalty": mark_negative,
         "status": "Qualified" if percentage >= pass_pct else "Needs Revision",
         "topic_breakdown": topic_stats,
         "review": review_list

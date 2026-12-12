@@ -44,6 +44,8 @@ urlpatterns = [
     path("api/test-series/admin/upload-pdf/", ts_routes.upload_pdf_api, name="ts_admin_upload_pdf"),
     path("api/test-series/admin/clear-subject/", ts_routes.clear_subject_api, name="ts_admin_clear_subject"),
     path("api/test-series/admin/sessions/", ts_routes.get_admin_sessions_api, name="ts_admin_sessions"),
+    path("api/test-series/admin/users/", ts_routes.admin_list_users_api, name="ts_admin_users"),
+    path("api/test-series/admin/users/delete/", ts_routes.admin_delete_user_api, name="ts_admin_users_delete"),
 
     # Weekly Online Tests / Contests (Admin & Candidate)
     path("api/test-series/admin/weekly-contests/", ts_routes.admin_weekly_contests_list_api, name="ts_admin_weekly_contests"),

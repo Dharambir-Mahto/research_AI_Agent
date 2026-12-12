@@ -1988,23 +1988,36 @@
 
     // Results Display
     function showResultsScorecard(evalData) {
-      const examName = evalData.exam || currentExam.short_name;
-      const marksVal = (evalData.upsc_marks !== undefined ? evalData.upsc_marks : evalData.exam_marks);
+      if (!evalData) {
+        alert('Scorecard data is unavailable for this session.');
+        return;
+      }
+      const examName = evalData.exam || (currentExam && currentExam.short_name) || 'UPSC';
+      const marksCorrectLabel = evalData.marks_per_correct !== undefined
+        ? `+${Number(evalData.marks_per_correct).toFixed(2)}`
+        : ((currentExam && currentExam.marks_per_correct) || '+2.00');
+      const negPenaltyLabel = evalData.negative_penalty !== undefined
+        ? `-${Number(evalData.negative_penalty).toFixed(2)}`
+        : ((currentExam && currentExam.negative_penalty) || '-0.66');
+      const marksVal = (evalData.upsc_marks !== undefined ? evalData.upsc_marks : (evalData.exam_marks || 0));
+      const totalQ = Math.max(1, Number(evalData.total_questions || 0));
+      const attemptedQ = Number(evalData.attempted_questions || 0);
+
       document.getElementById('resUpscMarks').textContent = (marksVal >= 0 ? `+${marksVal}` : marksVal);
-      document.getElementById('resMaxMarks').textContent = evalData.max_marks;
-      document.getElementById('resAccuracy').textContent = `${evalData.accuracy_percentage}%`;
-      document.getElementById('resCorrect').textContent = evalData.correct_answers;
-      document.getElementById('resIncorrect').textContent = evalData.incorrect_answers;
-      document.getElementById('resAttemptRate').textContent = `${Math.round((evalData.attempted_questions / evalData.total_questions) * 100)}%`;
-      document.getElementById('resAttempted').textContent = evalData.attempted_questions;
-      document.getElementById('resTotal').textContent = evalData.total_questions;
-      document.getElementById('resStatus').textContent = evalData.status;
+      document.getElementById('resMaxMarks').textContent = evalData.max_marks ?? 0;
+      document.getElementById('resAccuracy').textContent = `${evalData.accuracy_percentage ?? 0}%`;
+      document.getElementById('resCorrect').textContent = evalData.correct_answers ?? 0;
+      document.getElementById('resIncorrect').textContent = evalData.incorrect_answers ?? 0;
+      document.getElementById('resAttemptRate').textContent = `${Math.round((attemptedQ / totalQ) * 100)}%`;
+      document.getElementById('resAttempted').textContent = attemptedQ;
+      document.getElementById('resTotal').textContent = evalData.total_questions ?? 0;
+      document.getElementById('resStatus').textContent = evalData.status || 'Evaluated';
 
       const titleEl = document.getElementById('resultsModalTitle');
       if (titleEl) titleEl.textContent = `${examName} Test Series Scorecard & Analysis`;
 
       const markingEl = document.getElementById('resultsMarkingSchemeText');
-      if (markingEl) markingEl.textContent = `${examName} Marking Scheme (${currentExam.marks_per_correct} / ${currentExam.negative_penalty})`;
+      if (markingEl) markingEl.textContent = `${examName} Marking Scheme (${marksCorrectLabel} / ${negPenaltyLabel})`;
 
       const scoreTitleEl = document.getElementById('resultsScoreTitle');
       if (scoreTitleEl) scoreTitleEl.textContent = `${examName} Marks`;
@@ -2025,6 +2038,7 @@
       container.scrollTop = 0;
 
       (evalData.review || []).forEach((r, idx) => {
+        const opts = r.options || {};
         const item = document.createElement('div');
         item.className = `p-6 rounded-2xl border transition-all space-y-3.5 ${
           r.is_correct 
@@ -2033,31 +2047,31 @@
         }`;
 
         let statusBadge = r.is_correct 
-          ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold text-[10px]">✓ Correct (${currentExam.marks_per_correct})</span>`
-          : (r.is_attempted ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 font-semibold text-[10px]">✗ Incorrect (${currentExam.negative_penalty})</span>` : '<span class="px-2.5 py-0.5 rounded-full bg-gray-200 dark:bg-white/[0.08] text-gray-400 text-[10px]">Unattempted (0.00)</span>');
+          ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold text-[10px]">✓ Correct (${marksCorrectLabel})</span>`
+          : (r.is_attempted ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 font-semibold text-[10px]">✗ Incorrect (${negPenaltyLabel})</span>` : '<span class="px-2.5 py-0.5 rounded-full bg-gray-200 dark:bg-white/[0.08] text-gray-400 text-[10px]">Unattempted (0.00)</span>');
 
         item.innerHTML = `
           <div class="flex items-center justify-between">
-            <span class="text-xs font-mono font-bold text-gray-900 dark:text-white">Question ${idx + 1} &middot; ${r.topic}</span>
+            <span class="text-xs font-mono font-bold text-gray-900 dark:text-white">Question ${idx + 1} &middot; ${r.topic || 'General'}</span>
             ${statusBadge}
           </div>
 
           <div class="text-sm font-medium text-gray-900 dark:text-white leading-relaxed whitespace-pre-line">
-            ${r.question}
+            ${r.question || ''}
           </div>
 
           <div class="grid grid-cols-2 gap-2 text-xs pt-1">
             <div class="p-2.5 rounded-xl ${r.is_correct ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/10 text-rose-700 dark:text-rose-300'}">
-              <span class="font-bold">Your Choice:</span> ${r.user_answer ? r.user_answer + ' - ' + (r.options[r.user_answer] || '') : 'None (Skipped)'}
+              <span class="font-bold">Your Choice:</span> ${r.user_answer ? r.user_answer + ' - ' + (opts[r.user_answer] || '') : 'None (Skipped)'}
             </div>
             <div class="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
-              <span class="font-bold">Correct Answer:</span> ${r.correct_answer} - ${r.options[r.correct_answer] || ''}
+              <span class="font-bold">Correct Answer:</span> ${r.correct_answer || ''} - ${opts[r.correct_answer] || ''}
             </div>
           </div>
 
           <div class="p-3.5 rounded-xl bg-gray-50/70 dark:bg-white/[0.03] text-xs space-y-1.5 border border-gray-100 dark:border-white/[0.04]">
             <div class="font-semibold text-gray-900 dark:text-white">${examName} Verified Explanation:</div>
-            <p class="text-gray-600 dark:text-gray-300 leading-relaxed">${r.explanation}</p>
+            <p class="text-gray-600 dark:text-gray-300 leading-relaxed">${r.explanation || ''}</p>
             ${(r.source_references && r.source_references.length > 0) ? `
               <div class="pt-2 flex items-center gap-2 text-[10px] text-gray-400 font-mono">
                 <span>Verified Source:</span>
@@ -2071,6 +2085,11 @@
 
       document.getElementById('resultsModal').classList.remove('hidden');
     }
+
+    window.renderResults = function(data) {
+      const evalData = (data && data.evaluation) ? data.evaluation : data;
+      showResultsScorecard(evalData);
+    };
 
     window.closeResultsModal = function() {
       document.getElementById('resultsModal').classList.add('hidden');
@@ -2564,8 +2583,8 @@
       try {
         const res = await fetch(`/api/test-series/session/${sessionId}/results/`);
         const data = await res.json();
-        if (data.status === 'success') {
-          renderResults(data);
+        if (data.status === 'success' && data.evaluation) {
+          showResultsScorecard(data.evaluation);
         } else {
           alert(data.message || 'Could not load results');
         }

@@ -25,6 +25,8 @@ from test_series.candidate_auth import (
     save_candidate_pdf,
     resolve_candidate_pdf_path,
     delete_candidate_pdf,
+    list_all_candidates,
+    delete_candidate_by_id,
 )
 from test_series.admin_config import (
     load_admin_config,
@@ -34,6 +36,7 @@ from test_series.admin_config import (
     get_all_courses_merged,
 )
 from test_series.services.vector_store_service import get_subject_stats, clear_subject_chunks
+from test_series.services.mcq_generation_service import MissingPYQDataError
 from test_series.services.pdf_ingestion_service import (
     load_manifest,
     ingest_subject_documents,
@@ -48,7 +51,8 @@ from test_series.services.test_session_service import (
     submit_test_session,
     get_test_results,
     get_session,
-    get_all_sessions_summary
+    get_all_sessions_summary,
+    delete_sessions_for_user,
 )
 from test_series.services.weekly_contest_service import (
     create_weekly_contest,
@@ -60,6 +64,7 @@ from test_series.services.weekly_contest_service import (
     submit_contest_for_candidate,
     get_contest_leaderboard,
     resolve_contest_banner_path,
+    remove_candidate_from_contests,
 )
 from test_series.services.advertisement_service import (
     create_advertisement,
@@ -110,7 +115,7 @@ def admin_logout_view(request):
     return resp
 
 
-VALID_ADMIN_SECTIONS = {"overview", "courses", "mcq-config", "pdf-ingestion", "analytics", "weekly-tests", "advertisements"}
+VALID_ADMIN_SECTIONS = {"overview", "courses", "mcq-config", "pdf-ingestion", "analytics", "weekly-tests", "advertisements", "users"}
 
 
 def admin_dashboard_view(request, section="overview"):
@@ -138,6 +143,7 @@ def admin_dashboard_view(request, section="overview"):
 
     enabled_courses_count = sum(1 for c in all_courses.values() if c.get("enabled"))
     enabled_subjects_total = sum(len(c.get("enabled_subjects", [])) for c in all_courses.values() if c.get("enabled"))
+    registered_users_count = len(list_all_candidates())
 
     context = {
         "active_section": active_section,
@@ -146,6 +152,7 @@ def admin_dashboard_view(request, section="overview"):
         "courses": all_courses,
         "enabled_courses_count": enabled_courses_count,
         "enabled_subjects_total": enabled_subjects_total,
+        "registered_users_count": registered_users_count,
         "stats": stats,
         "manifest": manifest,
         "sessions": sessions,
@@ -230,9 +237,12 @@ def upload_pdf_api(request):
         return JsonResponse({"status": "error", "message": f"File save failed: {e}"}, status=500)
 
     auto_ingest = request.POST.get("auto_ingest", "false").lower() == "true"
+    course_id = (request.POST.get("course_id") or "").strip()
     ingest_result = None
     if auto_ingest:
         ingest_result = ingest_subject_documents(subject, delete_after_ingest=False)
+        if category == "previous_year_questions" and isinstance(ingest_result, dict) and ingest_result.get("status") != "error":
+            _clear_course_pyq_upload_flag(course_id=course_id, subject_id=subject)
 
     return JsonResponse({
         "status": "success",
@@ -280,6 +290,110 @@ def get_admin_sessions_api(request):
     return JsonResponse({"status": "success", "sessions": sessions})
 
 
+def admin_list_users_api(request):
+    """GET /api/test-series/admin/users/ - returns all registered candidate users with activity counts."""
+    if not is_admin_authenticated(request):
+        return JsonResponse({"status": "error", "message": "Unauthorized. Admin login required."}, status=401)
+
+    users = list_all_candidates()
+    sessions = get_all_sessions_summary()
+    session_counts = {}
+    for sess in sessions:
+        uid = sess.get("user_id")
+        if uid:
+            session_counts[uid] = session_counts.get(uid, 0) + 1
+
+    for u in users:
+        u["sessions_count"] = session_counts.get(u["candidate_id"], 0)
+
+    return JsonResponse({"status": "success", "users": users, "total": len(users)})
+
+
+@csrf_exempt
+def admin_delete_user_api(request):
+    """
+    POST /api/test-series/admin/users/delete/
+    Deletes a registered candidate user and cleans up their sessions, PDFs, and contest records.
+    """
+    if not is_admin_authenticated(request):
+        return JsonResponse({"status": "error", "message": "Unauthorized. Admin login required."}, status=401)
+
+    if request.method not in ("POST", "DELETE"):
+        return HttpResponseBadRequest("POST required")
+
+    try:
+        body = json.loads(request.body.decode("utf-8")) if request.body else {}
+    except Exception:
+        return HttpResponseBadRequest("Invalid JSON")
+
+    candidate_id = (body.get("candidate_id") or request.GET.get("candidate_id") or "").strip()
+    if not candidate_id:
+        return JsonResponse({"status": "error", "message": "candidate_id is required."}, status=400)
+
+    res = delete_candidate_by_id(candidate_id)
+    if res.get("status") != "success":
+        return JsonResponse(res, status=404)
+
+    removed_sessions = delete_sessions_for_user(candidate_id)
+    removed_contest_entries = remove_candidate_from_contests(candidate_id)
+
+    return JsonResponse({
+        "status": "success",
+        "candidate_id": candidate_id,
+        "deleted_user": res["deleted_candidate"],
+        "removed_pdfs": res.get("removed_pdfs", 0),
+        "removed_sessions": removed_sessions,
+        "removed_contest_entries": removed_contest_entries,
+    })
+
+
+
+def _clear_course_pyq_upload_flag(course_id: str = "", subject_id: str = "") -> None:
+    """Clear requires_course_pyq_upload on custom courses once a PYQ PDF is ingested."""
+    cfg = load_admin_config()
+    custom_courses = cfg.get("custom_courses") or {}
+    if not custom_courses:
+        return
+    changed = False
+    for cid, cinfo in custom_courses.items():
+        if not isinstance(cinfo, dict) or not cinfo.get("requires_course_pyq_upload"):
+            continue
+        if course_id and course_id != "all" and cid == course_id:
+            cinfo["requires_course_pyq_upload"] = False
+            changed = True
+        elif not course_id or course_id == "all":
+            # Only clear if this subject has PYQs in vector store now
+            stats = get_subject_stats().get("subjects", {})
+            if subject_id and stats.get(subject_id, {}).get("pyq_chunks", 0) > 0:
+                cinfo["requires_course_pyq_upload"] = False
+                changed = True
+    if changed:
+        save_admin_config({"custom_courses": custom_courses})
+
+
+def _build_course_pyq_status(cinfo: dict, all_subjects: dict, stats: dict) -> dict:
+    """Compute PYQ ingestion status & missing PYQ subjects for a course."""
+    subj_ids = list((cinfo.get("subjects") or {}).keys())
+    pyq_chunks_total = sum(stats.get(sid, {}).get("pyq_chunks", 0) for sid in subj_ids)
+    missing_pyq_subjects = [
+        {
+            "id": sid,
+            "display_name": (all_subjects.get(sid) or {}).get("display_name", sid),
+        }
+        for sid in subj_ids
+        if stats.get(sid, {}).get("pyq_chunks", 0) == 0
+    ]
+    requires_upload = bool(cinfo.get("requires_course_pyq_upload"))
+    has_pyq_ingested = (pyq_chunks_total > 0) and not requires_upload
+    all_subjects_have_pyq = (len(missing_pyq_subjects) == 0) and not requires_upload
+    return {
+        "pyq_chunks_total": pyq_chunks_total,
+        "missing_pyq_subjects": missing_pyq_subjects,
+        "requires_course_pyq_upload": requires_upload,
+        "has_pyq_ingested": has_pyq_ingested,
+        "all_subjects_have_pyq": all_subjects_have_pyq,
+    }
+
 
 def admin_get_courses_api(request):
     """
@@ -295,6 +409,7 @@ def admin_get_courses_api(request):
 
     courses_list = []
     for cid, cinfo in all_courses.items():
+        pyq_status = _build_course_pyq_status(cinfo, all_subjects, stats)
         courses_list.append({
             "id": cinfo["id"],
             "short_name": cinfo["short_name"],
@@ -309,11 +424,13 @@ def admin_get_courses_api(request):
             "enabled_subjects": cinfo.get("enabled_subjects", []),
             "subject_ids": list(cinfo.get("subjects", {}).keys()),
             "is_custom": cinfo.get("is_custom", False),
+            **pyq_status,
         })
 
     subjects_list = []
     for sid, sinfo in all_subjects.items():
         st = stats.get(sid, {})
+        pyq_chunks = st.get("pyq_chunks", 0)
         subjects_list.append({
             "id": sid,
             "display_name": sinfo["display_name"],
@@ -322,6 +439,8 @@ def admin_get_courses_api(request):
             "description": sinfo.get("description", ""),
             "topics": sinfo.get("topics", []),
             "total_chunks": st.get("total_chunks", 0),
+            "pyq_chunks": pyq_chunks,
+            "has_pyq": pyq_chunks > 0,
         })
 
     return JsonResponse({
@@ -362,10 +481,35 @@ def admin_update_courses_api(request):
             }
 
     updated = save_admin_config({"courses_config": existing})
+
+    all_courses = get_all_courses_merged()
+    all_subjects = get_all_subjects_merged()
+    stats = get_subject_stats().get("subjects", {})
+    pyq_warnings = []
+    for cid, cinfo in all_courses.items():
+        if not cinfo.get("enabled"):
+            continue
+        pyq_status = _build_course_pyq_status(cinfo, all_subjects, stats)
+        if not pyq_status["has_pyq_ingested"]:
+            pyq_warnings.append(
+                f"Course '{cinfo['name']}' is enabled but has no PYQs ingested yet. Please upload & ingest PYQ PDFs."
+            )
+        else:
+            enabled_missing = [
+                (all_subjects.get(sid) or {}).get("display_name", sid)
+                for sid in (cinfo.get("enabled_subjects") or [])
+                if stats.get(sid, {}).get("pyq_chunks", 0) == 0
+            ]
+            if enabled_missing:
+                pyq_warnings.append(
+                    f"Course '{cinfo['name']}' has enabled subjects without PYQs ingested: {', '.join(enabled_missing)}."
+                )
+
     return JsonResponse({
         "status": "success",
         "message": "Course & subject visibility saved successfully!",
         "courses_config": updated.get("courses_config", {}),
+        "pyq_warnings": pyq_warnings,
     })
 
 
@@ -413,6 +557,7 @@ def admin_add_course_api(request):
         "marking_scheme": f"{short_name} Marking (+{marks:.2f} / -{penalty:.2f})",
         "marks_per_correct": marks,
         "negative_penalty": penalty,
+        "requires_course_pyq_upload": True,
     }
 
     courses_cfg = cfg.get("courses_config") or {}
@@ -426,7 +571,17 @@ def admin_add_course_api(request):
         "courses_config": courses_cfg,
         "deleted_courses": deleted_courses,
     })
-    return JsonResponse({"status": "success", "course_id": cid, "course": custom_courses[cid]})
+    pyq_alert = (
+        f"PYQs not ingested for '{name}'. Please upload and ingest Previous Year Question (PYQ) PDFs "
+        "in PDF Ingestion & RAG before enabling or running tests for this course."
+    )
+    return JsonResponse({
+        "status": "success",
+        "course_id": cid,
+        "course": custom_courses[cid],
+        "has_pyq_ingested": False,
+        "pyq_alert": pyq_alert,
+    })
 
 
 @csrf_exempt
@@ -525,7 +680,20 @@ def admin_add_subject_api(request):
         courses_cfg[course_id]["enabled_subjects"] = enabled_list
 
     save_admin_config({"custom_subjects": custom_subjects, "courses_config": courses_cfg})
-    return JsonResponse({"status": "success", "subject_id": sid, "subject": custom_subjects[sid]})
+    stats = get_subject_stats().get("subjects", {})
+    has_pyq = stats.get(sid, {}).get("pyq_chunks", 0) > 0
+    pyq_alert = (
+        None
+        if has_pyq
+        else f"PYQs not ingested for subject '{display_name}'. Please upload & ingest a PYQ PDF before starting tests."
+    )
+    return JsonResponse({
+        "status": "success",
+        "subject_id": sid,
+        "subject": custom_subjects[sid],
+        "has_pyq": has_pyq,
+        "pyq_alert": pyq_alert,
+    })
 
 
 @csrf_exempt
@@ -752,6 +920,8 @@ def start_test_api(request, subject):
             exam=exam
         ))
         return JsonResponse(result)
+    except MissingPYQDataError as e:
+        return JsonResponse({"status": "error", "code": "PYQ_NOT_INGESTED", "message": str(e)}, status=400)
     except Exception as e:
         return JsonResponse({"status": "error", "message": str(e)}, status=500)
 
@@ -786,6 +956,8 @@ def start_mock_test_api(request):
             total_questions=total_questions,
         ))
         return JsonResponse(result)
+    except MissingPYQDataError as e:
+        return JsonResponse({"status": "error", "code": "PYQ_NOT_INGESTED", "message": str(e)}, status=400)
     except Exception as e:
         return JsonResponse({"status": "error", "message": str(e)}, status=500)
 
@@ -921,8 +1093,12 @@ def trigger_ingest_api(request):
     try:
         if target == "all":
             result = ingest_all_upsc_subjects(delete_after_ingest=delete_after)
+            if isinstance(result, dict) and result.get("status") != "error":
+                _clear_course_pyq_upload_flag(course_id=body.get("course_id", ""))
         else:
             result = ingest_subject_documents(target, delete_after_ingest=delete_after)
+            if isinstance(result, dict) and result.get("status") != "error":
+                _clear_course_pyq_upload_flag(course_id=body.get("course_id", ""), subject_id=target)
         return JsonResponse(result)
     except Exception as e:
         return JsonResponse({"status": "error", "message": str(e)}, status=500)
@@ -1330,6 +1506,8 @@ async def admin_weekly_contests_create_api(request):
             banner_image_file=banner_file,
         )
         return JsonResponse({"status": "success", "contest": contest})
+    except MissingPYQDataError as e:
+        return JsonResponse({"status": "error", "code": "PYQ_NOT_INGESTED", "message": str(e)}, status=400)
     except Exception as e:
         return JsonResponse({"status": "error", "message": str(e)}, status=500)
 

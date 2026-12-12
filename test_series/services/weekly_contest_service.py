@@ -12,7 +12,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from test_series.admin_config import get_all_courses_merged, get_all_subjects_merged, load_admin_config
-from test_series.services.mcq_generation_service import generate_upsc_mcq
+from test_series.services.mcq_generation_service import generate_upsc_mcq, MissingPYQDataError
+from test_series.services.vector_store_service import get_subject_stats
 
 CONTESTS_FILE = Path(__file__).resolve().parent.parent / "weekly_contests.json"
 CONTEST_IMAGES_DIR = Path(__file__).resolve().parent.parent.parent / "uploads" / "contests"
@@ -85,6 +86,12 @@ async def _generate_contest_questions(
     all_subjects = get_all_subjects_merged()
 
     course_info = all_courses.get(exam) or {}
+    if course_info.get("requires_course_pyq_upload"):
+        course_label = course_info.get("short_name") or exam
+        raise MissingPYQDataError(
+            f"No PYQ PDFs are ingested for course '{course_label}'. "
+            "Please upload and ingest Previous Year Question (PYQ) PDFs in Admin -> PDF Ingestion first."
+        )
     course_subjects = list((course_info.get("subjects") or {}).keys())
     enabled_course_subjects = [
         sid for sid in (course_info.get("enabled_subjects") or []) if sid in all_subjects
@@ -99,23 +106,44 @@ async def _generate_contest_questions(
     else:
         target_subjects = list(all_subjects.keys()) or ["Indian_Polity"]
 
+    stats_subjects = get_subject_stats().get("subjects", {})
+    pyq_ready_subjects = [
+        sid for sid in target_subjects
+        if stats_subjects.get(sid, {}).get("pyq_chunks", 0) > 0
+    ]
+    if not pyq_ready_subjects:
+        course_label = course_info.get("short_name") or exam
+        raise MissingPYQDataError(
+            f"No PYQ PDFs are ingested for course '{course_label}'. "
+            "Please upload and ingest Previous Year Question (PYQ) PDFs in Admin -> PDF Ingestion first."
+        )
+    target_subjects = pyq_ready_subjects
+
     random.shuffle(target_subjects)
     diff_cycle = ["Easy", "Medium", "Hard"]
     sem = asyncio.Semaphore(5)
 
-    async def _gen_one(idx: int) -> Dict[str, Any]:
-        subj = target_subjects[idx % len(target_subjects)]
+    # Precompute per-subject pattern counter so each subject rotates evenly across its own detected PYQ patterns
+    subject_occurrence: Dict[str, int] = {}
+    generation_plan = []
+    for i in range(max(1, int(total_questions))):
+        subj = target_subjects[i % len(target_subjects)]
         subj_info = all_subjects.get(subj, {})
         topics = list(subj_info.get("topics") or [subj.replace("_", " ")])
-        topic = topics[idx % len(topics)]
-        q_diff = diff_cycle[idx % len(diff_cycle)] if (difficulty == "Mixed") else (difficulty or "Medium")
+        subj_q_index = subject_occurrence.get(subj, 0)
+        subject_occurrence[subj] = subj_q_index + 1
+        topic = topics[subj_q_index % len(topics)]
+        q_diff = diff_cycle[i % len(diff_cycle)] if (difficulty == "Mixed") else (difficulty or "Medium")
+        generation_plan.append((subj, topic, q_diff, subj_q_index))
+
+    async def _gen_one(subj: str, topic: str, q_diff: str, subj_q_index: int) -> Dict[str, Any]:
         async with sem:
             mcq = await generate_upsc_mcq(
                 subject=subj,
                 topic=topic,
                 difficulty=q_diff,
                 previous_questions=[],
-                q_index=idx,
+                q_index=subj_q_index,
             )
         q_dict = mcq.to_dict(include_answer=True)
         q_dict["subject"] = subj
@@ -123,7 +151,7 @@ async def _generate_contest_questions(
         q_dict["time_limit_seconds"] = _question_time_limit(q_diff)
         return q_dict
 
-    tasks = [_gen_one(i) for i in range(max(1, int(total_questions)))]
+    tasks = [_gen_one(subj, topic, q_diff, subj_q_index) for (subj, topic, q_diff, subj_q_index) in generation_plan]
     return await asyncio.gather(*tasks)
 
 
@@ -736,3 +764,26 @@ def get_contest_leaderboard(contest_id: str, candidate_id: Optional[str] = None)
         "my_result": my_result,
         "review": review,
     }
+
+
+def remove_candidate_from_contests(candidate_id: str) -> int:
+    """Remove a deleted candidate's attempts and dismissal records across all weekly contests."""
+    if not candidate_id:
+        return 0
+    contests = _load_contests()
+    modified = 0
+    for c in contests.values():
+        changed = False
+        attempts = c.get("attempts")
+        if isinstance(attempts, dict) and candidate_id in attempts:
+            del attempts[candidate_id]
+            changed = True
+        dismissed = c.get("dismissed_by")
+        if isinstance(dismissed, list) and candidate_id in dismissed:
+            c["dismissed_by"] = [cid for cid in dismissed if cid != candidate_id]
+            changed = True
+        if changed:
+            modified += 1
+    if modified:
+        _save_contests(contests)
+    return modified
